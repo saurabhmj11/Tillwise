@@ -45,6 +45,54 @@ try {
   await page.clock.fastForward(24 * 60 * 60 * 1000)
   await page.getByText('₹200 short', { exact: true }).waitFor({ timeout: 2000 })
   assert.equal(await page.getByLabel('Select date').inputValue(), '2026-12-30')
+  const click = (name) =>
+    page.getByRole('button', { name, exact: true }).click()
+  const selectedDate = () => page.getByLabel('Select date').inputValue()
+  const advance = async () => {
+    await page.clock.fastForward(86400000)
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+    await page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => resolve())),
+    )
+  }
+  await click('Sharma Kirana Demo shop')
+  await click('Switch to My own shop')
+  await advance()
+  assert.equal(
+    await selectedDate(),
+    '2026-12-31',
+    'personal current-day view must follow midnight',
+  )
+  for (const shop of ['personal', 'demo']) {
+    if (shop === 'demo') {
+      await click('My own shop Personal shop')
+      await click('Switch to Sharma Kirana')
+    }
+    await click('Previous day')
+    const past = await selectedDate()
+    await advance()
+    assert.equal(await selectedDate(), past, 'past selection must stay fixed')
+    await click('Next day')
+    await click('Next day')
+    const started = await selectedDate()
+    await click('Add entry')
+    await page.locator('[name=title]').fill('Midnight sale')
+    await page.locator('[name=amount]').fill('123')
+    await advance()
+    assert.equal(
+      await selectedDate(),
+      started,
+      'draft retains its starting date',
+    )
+    await click('Save entry')
+    const entries = (await snapshot())[shop].days[started].entries
+    assert.ok(
+      entries.some((e) => e.title === 'Midnight sale' && e.amount === 12300),
+    )
+    if (shop === 'demo')
+      assert.ok(entries.some((e) => e.title === 'Milk & dairy'))
+    assert.notEqual(await selectedDate(), started, 'follow today after saving')
+  }
   console.log(
     'PASS · demo rollover on reload and across midnight, saved history and personal shop intact',
   )

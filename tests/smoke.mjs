@@ -86,7 +86,59 @@ try {
     await click('Cash count · ₹9,480')
     await page.locator('[name=amount]').fill('9680')
     await click('Save')
-    await page.getByText('All matched').waitFor()
+    // One receipt has the right net value but matches none of the five sales.
+    await click('Check UPI')
+    const dayKey = await page.getByLabel('Select date').inputValue()
+    await page.locator('input[type=file]').setInputFiles({
+      name: 'wrong-receipts.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(
+        'date,time,amount,reference\n' + dayKey + ',06:01,14900,PRIVATE-REF',
+      ),
+    })
+    await page.getByText('0 matched · 6 groups to review').waitFor()
+    await click('Save UPI total ₹14,900')
+    await page.reload()
+    const warning = /Totals match, receipts unverified.*6/
+    assert.match(await page.locator('.recon').innerText(), warning)
+    await click('Close day')
+    await confirm('Close day')
+    assert.ok(await page.getByRole('dialog').isVisible())
+    await page.locator('textarea').fill('Check individual receipts tomorrow')
+    await confirm('Close day')
+    await page.reload()
+    await click('View report')
+    const savedReport = page.getByRole('dialog')
+    assert.match(await savedReport.innerText(), warning)
+    await savedReport.getByText(/06:01.*Receipt only/).waitFor()
+    const unresolved = page.waitForEvent('download')
+    await click('Download report')
+    const unresolvedText = await readFile(
+      await (await unresolved).path(),
+      'utf8',
+    )
+    assert.match(unresolvedText, /06:01.*Receipt only/)
+    assert.match(unresolvedText, /19:42.*Ledger only/)
+    assert.doesNotMatch(unresolvedText, /PRIVATE-REF/)
+    assert.doesNotMatch(
+      await page.evaluate(() => localStorage.getItem('tillwise-1')),
+      /PRIVATE-REF/,
+    )
+    await click('Dismiss')
+    await click('Reopen day')
+    await page.locator('textarea').fill('Recheck UPI')
+    await confirm('Reopen day')
+    await click('UPI total · ₹14,900')
+    await page.locator('[name=amount]').fill('14901')
+    await click('Save')
+    await click('UPI total · ₹14,901')
+    await page.locator('[name=amount]').fill('14900')
+    await click('Save')
+    await page.getByText('Totals match', { exact: true }).waitFor()
+    await nav('Close history')
+    await page.locator('.report').first().click()
+    assert.match(await savedReport.innerText(), warning)
+    await click('Dismiss')
     await nav('Sharma Kirana Demo shop')
     await click('Switch to My shop')
     await click('Add entry')
