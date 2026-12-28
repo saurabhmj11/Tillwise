@@ -1,34 +1,81 @@
 export type Channel = 'cash' | 'upi'
 export type Kind = 'Sale' | 'Credit sale' | 'Collection' | 'Expense'
-export type Entry = { id: string; time: string; title: string; kind: Kind; channel: Channel; amount: number }
-export type Day = { opening: number; cash: number | null; upi: number | null; entries: Entry[]; locked: boolean }
-export type Report = { date: string; closedAt: string; day: Day; note: string; reopened?: string }
-export type Book = { name: string; days: Record<string, Day>; reports: Report[] }
+export type Entry = {
+  id: string
+  time: string
+  title: string
+  kind: Kind
+  channel: Channel
+  amount: number
+}
+export type Day = {
+  opening: number
+  cash: number | null
+  upi: number | null
+  entries: Entry[]
+  locked: boolean
+}
+export type Report = {
+  shop: string
+  date: string
+  closedAt: string
+  day: Day
+  note: string
+  reopened?: string
+}
+export type Book = {
+  name: string
+  days: Record<string, Day>
+  reports: Report[]
+}
 
-export const freshDay = (): Day => ({ opening: 0, cash: null, upi: null, entries: [], locked: false })
-export const freshBook = (name: string): Book => ({ name, days: {}, reports: [] })
+export const freshDay = (): Day => ({
+  opening: 0,
+  cash: null,
+  upi: null,
+  entries: [],
+  locked: false,
+})
+export const freshBook = (name: string): Book => ({
+  name,
+  days: {},
+  reports: [],
+})
 
 export function dateKey(d = new Date()) {
-  return [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-')
+  return [
+    d.getFullYear(),
+    String(d.getMonth() + 1).padStart(2, '0'),
+    String(d.getDate()).padStart(2, '0'),
+  ].join('-')
 }
 
 export function shift(key: string, days: number) {
   const d = new Date(key + 'T12:00')
-  d.setDate(d.getDate()+days)
+  d.setDate(d.getDate() + days)
   return dateKey(d)
 }
 
 export function paise(value: string) {
-  if (!/^\d{1,8}(\.\d{1,2})?$/.test(value.trim())) throw Error('Enter 0 to 99,999,999.99 with up to two decimal places.')
-  const [whole, fraction=''] = value.trim().split('.')
-  return Number(whole)*100 + Number(fraction.padEnd(2,'0'))
+  if (!/^\d{1,8}(\.\d{1,2})?$/.test(value.trim()))
+    throw Error('Enter 0 to 99,999,999.99 with up to two decimal places.')
+  const [whole, fraction = ''] = value.trim().split('.')
+  return Number(whole) * 100 + Number(fraction.padEnd(2, '0'))
 }
 
 export function summarize(day: Day) {
-  let cash = day.opening, upi = 0, sales = 0, credit = 0, collections = 0, expenses = 0
+  let cash = day.opening,
+    upi = 0,
+    sales = 0,
+    credit = 0,
+    collections = 0,
+    expenses = 0
   for (const entry of day.entries) {
     const { amount, kind } = entry
-    if (kind === 'Credit sale') { credit += amount; continue }
+    if (kind === 'Credit sale') {
+      credit += amount
+      continue
+    }
     if (kind === 'Sale') sales += amount
     if (kind === 'Collection') collections += amount
     if (kind === 'Expense') expenses += amount
@@ -38,57 +85,101 @@ export function summarize(day: Day) {
   }
   const cashDiff = day.cash === null ? null : day.cash - cash
   const upiDiff = day.upi === null ? null : day.upi - upi
-  const counted = day.cash !== null && day.upi !== null ? day.cash + day.upi : null
-  return { cash, upi, sales, credit, collections, expenses, expected: cash + upi, counted,
-    cashDiff, upiDiff, variance: counted === null ? null : counted - cash - upi,
-    mismatch: Boolean(cashDiff || upiDiff) }
+  const counted =
+    day.cash !== null && day.upi !== null ? day.cash + day.upi : null
+  return {
+    cash,
+    upi,
+    sales,
+    credit,
+    collections,
+    expenses,
+    expected: cash + upi,
+    counted,
+    cashDiff,
+    upiDiff,
+    variance: counted === null ? null : counted - cash - upi,
+    mismatch: Boolean(cashDiff || upiDiff),
+  }
 }
 
 export function updateDay(book: Book, date: string, day: Day) {
   if (book.days[date]?.locked) throw Error('Reopen the day before editing.')
-  if (day.opening < 0 || (day.cash ?? 0) < 0) throw Error('Cash cannot be negative.')
-  return {...book, days: {...book.days, [date]: day}}
+  if (day.opening < 0 || (day.cash ?? 0) < 0)
+    throw Error('Cash cannot be negative.')
+  return { ...book, days: { ...book.days, [date]: day } }
 }
 
 export function closeDay(book: Book, date: string, note: string): Book {
   const day = book.days[date] ?? freshDay()
   const summary = summarize(day)
   if (summary.counted === null) throw Error('Count both channels first.')
-  if (summary.mismatch && !note.trim()) throw Error('Explain the difference before closing.')
-  const next = updateDay(book, date, {...day, locked: true})
-  const report = { date, closedAt: new Date().toISOString(), day: next.days[date], note: note.trim() }
-  return {...next, reports: [report, ...book.reports]}
+  if (summary.mismatch && !note.trim())
+    throw Error('Explain the difference before closing.')
+  const next = updateDay(book, date, { ...day, locked: true })
+  const report = {
+    shop: book.name,
+    date,
+    closedAt: new Date().toISOString(),
+    day: next.days[date],
+    note: note.trim(),
+  }
+  return { ...next, reports: [report, ...book.reports] }
 }
 
 export function reopenDay(book: Book, date: string, reason: string): Book {
   if (!reason.trim()) throw Error('Enter a reason to reopen this day.')
   const day = book.days[date]
   if (!day?.locked) throw Error('This day is already open.')
-  const reports = book.reports.map(r => r.date === date && !r.reopened ? {...r, reopened: reason.trim()} : r)
-  return {...book, days:{...book.days, [date]: {...day, locked:false}}, reports}
+  const reports = book.reports.map((r) =>
+    r.date === date && !r.reopened ? { ...r, reopened: reason.trim() } : r,
+  )
+  return {
+    ...book,
+    days: { ...book.days, [date]: { ...day, locked: false } },
+    reports,
+  }
 }
 
 export function demoBook(today: string): Book {
   const book = freshBook('Sharma Kirana')
-  const rows: [string,string,Kind,Channel,number][] = [
-    ['19:42','Grocery sale','Sale','upi',850],
-    ['19:28','Ravi Kumar','Collection','cash',650],
-    ['19:10','Milk & dairy','Sale','cash',320],
-    ['18:55','Delivery charges','Expense','cash',120],
-    ['18:20','Anita Singh','Credit sale','cash',480],
-    ['17:45','Household essentials','Sale','upi',2150],
-    ['16:30','Rice & pulses','Sale','cash',1330],
-    ['15:20','Groceries','Sale','cash',2000],
-    ['14:35','Cooking oil','Sale','upi',1750],
-    ['13:30','Pantry supplies','Sale','upi',4150],
-    ['12:45','Vegetables','Sale','cash',500],
-    ['11:15','Transport','Expense','cash',500],
-    ['10:30','Catering supplies','Sale','upi',6000],
-    ['09:50','Staples','Sale','cash',3500]
+  const rows: [string, string, Kind, Channel, number][] = [
+    ['19:42', 'Grocery sale', 'Sale', 'upi', 850],
+    ['19:28', 'Ravi Kumar', 'Collection', 'cash', 650],
+    ['19:10', 'Milk & dairy', 'Sale', 'cash', 200],
+    ['18:55', 'Delivery charges', 'Expense', 'cash', 120],
+    ['18:20', 'Anita Singh', 'Credit sale', 'cash', 480],
+    ['17:45', 'Household essentials', 'Sale', 'upi', 2150],
+    ['16:30', 'Rice & pulses', 'Sale', 'cash', 1450],
+    ['15:20', 'Groceries', 'Sale', 'cash', 2000],
+    ['14:35', 'Cooking oil', 'Sale', 'upi', 1750],
+    ['13:30', 'Pantry supplies', 'Sale', 'upi', 4150],
+    ['12:45', 'Vegetables', 'Sale', 'cash', 500],
+    ['11:15', 'Transport', 'Expense', 'cash', 500],
+    ['10:30', 'Catering supplies', 'Sale', 'upi', 6000],
+    ['09:50', 'Staples', 'Sale', 'cash', 3500],
   ]
-  book.days[today] = {opening:200000, cash:948000, upi:1490000, locked:false,
-    entries:rows.map(([time,title,kind,channel,amount],i)=>({id:String(i),time,title,kind,channel,amount:amount*100}))}
-  const yesterday = shift(today,-1)
-  book.days[yesterday] = {...freshDay(), opening:100000, cash:450000, upi:600000, entries:book.days[today].entries.slice(-2)}
+  book.days[today] = {
+    opening: 200000,
+    cash: 948000,
+    upi: 1490000,
+    locked: false,
+    entries: rows.map(([time, title, kind, channel, amount], i) => ({
+      id: String(i),
+      time,
+      title,
+      kind,
+      channel,
+      amount: amount * 100,
+    })),
+  }
+  const yesterday = shift(today, -1)
+  book.days[yesterday] = {
+    ...freshDay(),
+    opening: 100000,
+    cash: 450000,
+    upi: 600000,
+    entries: book.days[today].entries.slice(-2),
+  }
   return closeDay(book, yesterday, 'Both channels checked at the counter.')
 }

@@ -1,327 +1,1098 @@
 import { createRoot } from 'react-dom/client'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode, FormEvent } from 'react'
-import { CalendarDays, Store, ArrowRight, Plus, ChevronLeft, ChevronRight, ChevronsUpDown,
-  History, ListOrdered, Settings, CircleHelp, Calculator, LockKeyhole, Banknote, ScanLine,
-  Pencil, CircleCheck, Info, X, Download, ReceiptText, ArrowDownLeft, ArrowUpRight,
-  Menu, AlertCircle, BookOpen, Check, Wallet, PanelTop, Search, Trash2, ShieldCheck } from 'lucide-react'
-import {dateKey, shift, freshDay, freshBook, demoBook, summarize, closeDay, reopenDay, updateDay, paise} from './ledger'
-import type {Book, Channel, Entry, Kind, Report, Day} from './ledger'
+import {
+  CalendarDays,
+  Store,
+  ArrowRight,
+  Plus,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsUpDown,
+  History,
+  ListOrdered,
+  Settings,
+  CircleHelp,
+  Calculator,
+  LockKeyhole,
+  Banknote,
+  ScanLine,
+  Pencil,
+  CircleCheck,
+  Info,
+  X,
+  Download,
+  ReceiptText,
+  ArrowDownLeft,
+  ArrowUpRight,
+  Menu,
+  AlertCircle,
+  BookOpen,
+  Check,
+  PanelTop,
+  Search,
+  Trash2,
+  ShieldCheck,
+} from 'lucide-react'
+import {
+  dateKey,
+  shift,
+  freshDay,
+  freshBook,
+  demoBook,
+  summarize,
+  closeDay,
+  reopenDay,
+  updateDay,
+  paise,
+} from './ledger'
+import type { Book, Channel, Entry, Kind, Report, Day } from './ledger'
 import '@fontsource-variable/dm-sans'
 import './style.css'
 
-const fmt = new Intl.NumberFormat('en-IN', {maximumFractionDigits:2})
-const money = (n:number) => (n < 0 ? '−' : '')+'₹'+fmt.format(Math.abs(n)/100)
-const dateLabel = (key:string) => new Date(key+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})
-const channelName = (key:Channel) => key==='cash'?'Cash':'UPI'
-const kinds:Kind[] = ['Sale','Expense','Credit sale','Collection']
-const channels:Channel[] = ['cash','upi']
-const pages = ['Daily close','Transactions','Close history'] as const
-const navIcons = [PanelTop,ListOrdered,History]
+const fmt = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 })
+const money = (n: number) =>
+  (n < 0 ? '−' : '') + '₹' + fmt.format(Math.abs(n) / 100)
+const dateLabel = (key: string) =>
+  new Date(key + 'T12:00').toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
+const channelName = (key: Channel) => (key === 'cash' ? 'Cash' : 'UPI')
+const kinds: Kind[] = ['Sale', 'Expense', 'Credit sale', 'Collection']
+const channels: Channel[] = ['cash', 'upi']
+const pages = ['Daily close', 'Transactions', 'Close history'] as const
+const navIcons = [PanelTop, ListOrdered, History]
 const key = 'tillwise-1'
-type State = {active:'demo'|'personal'; demo:Book; personal:Book}
+type State = { active: 'demo' | 'personal'; demo: Book; personal: Book }
 const load = (): State => {
   const saved = localStorage.getItem(key)
-  if(saved) return JSON.parse(saved)
-  return {active:'demo',demo:demoBook(dateKey()),personal:freshBook('My shop')}
+  if (saved) return JSON.parse(saved)
+  return {
+    active: 'demo',
+    demo: demoBook(dateKey()),
+    personal: freshBook('My shop'),
+  }
 }
 
-function Modal({title,children,dismiss}:{title:string;children:ReactNode;dismiss:()=>void}) {
+function Modal({
+  title,
+  children,
+  dismiss,
+}: {
+  title: string
+  children: ReactNode
+  dismiss: () => void
+}) {
   const ref = useRef<HTMLDialogElement>(null)
-  useEffect(()=>{ref.current?.showModal()},[])
-  return <dialog ref={ref} onCancel={dismiss} aria-label={title}>
-    <header><h2>{title}</h2><button aria-label="Dismiss" onClick={dismiss}><X/></button></header>{children}
-  </dialog>
+  useEffect(() => {
+    ref.current?.showModal()
+  }, [])
+  return (
+    <dialog ref={ref} onCancel={dismiss} aria-label={title}>
+      <header>
+        <h2>{title}</h2>
+        <button aria-label="Dismiss" onClick={dismiss}>
+          <X />
+        </button>
+      </header>
+      {children}
+    </dialog>
+  )
 }
 
-function Difference({value}:{value:number|null}){
-  if(value===null) return <span className="muted">Pending</span>
-  return value===0 ? <span className="positive row"><CircleCheck/>Matched</span> :
-    <span className="short">{money(Math.abs(value))} {value<0?'short':'over'}</span>
+function Difference({ value }: { value: number | null }) {
+  if (value === null) return <span className="muted">Pending</span>
+  return value === 0 ? (
+    <span className="positive row">
+      <CircleCheck />
+      Matched
+    </span>
+  ) : (
+    <span className="short">
+      {money(Math.abs(value))} {value < 0 ? 'short' : 'over'}
+    </span>
+  )
 }
 
-function ReportView({day}:{day:Day}){
-  const totals=summarize(day)
-  return <div className="preview">{channels.map(c=><div key={c} className="spread">
-    <div><b>{channelName(c)}</b><p>{money(day[c]!)} counted · {money(totals[c])} expected</p></div>
-    <Difference value={c==='cash'?totals.cashDiff:totals.upiDiff}/>
-  </div>)}</div>
+function ReportView({ day }: { day: Day }) {
+  const totals = summarize(day)
+  return (
+    <div className="preview">
+      {channels.map((c) => (
+        <div key={c} className="spread">
+          <div>
+            <b>{channelName(c)}</b>
+            <p>
+              {money(day[c]!)} counted · {money(totals[c])} expected
+            </p>
+          </div>
+          <Difference value={c === 'cash' ? totals.cashDiff : totals.upiDiff} />
+        </div>
+      ))}
+    </div>
+  )
 }
 
-function download(report:Report, name:string){
-  const {day,date,closedAt,note,reopened}=report
-  const totals=summarize(day)
-  const lines=[
-    name+' | '+date, 'Closed '+closedAt, 'Opening cash '+money(day.opening),
-    ...channels.map(c=>channelName(c)+' expected '+money(totals[c])+' | counted '+money(day[c]!)+' | difference '+money(day[c]!-totals[c])),
-    'Net difference '+money(totals.variance!), 'Closing note: '+(note||'—'),
-    ...(reopened?['Reopened: '+reopened]:[]), '', 'Entries',
-    ...day.entries.map(e=>[e.time,e.title,e.kind,e.kind==='Credit sale'?'Khata':channelName(e.channel),money(e.amount)].join(' | '))
+function download(report: Report) {
+  const { day, date, closedAt, note, reopened, shop: name } = report
+  const totals = summarize(day)
+  const lines = [
+    name + ' | ' + date,
+    'Closed ' + closedAt,
+    'Opening cash ' + money(day.opening),
+    ...channels.map(
+      (c) =>
+        channelName(c) +
+        ' expected ' +
+        money(totals[c]) +
+        ' | counted ' +
+        money(day[c]!) +
+        ' | difference ' +
+        money(day[c]! - totals[c]),
+    ),
+    'Net difference ' + money(totals.variance!),
+    'Closing note: ' + (note || '—'),
+    ...(reopened ? ['Reopened: ' + reopened] : []),
+    '',
+    'Entries',
+    ...day.entries.map((e) =>
+      [
+        e.time,
+        e.title,
+        e.kind,
+        e.kind === 'Credit sale' ? 'Khata' : channelName(e.channel),
+        money(e.amount),
+      ].join(' | '),
+    ),
   ]
   const link = document.createElement('a')
-  link.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}))
-  link.download='Tillwise-'+date+'.txt'
+  link.href = URL.createObjectURL(
+    new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' }),
+  )
+  link.download = 'Tillwise-' + date + '.txt'
   link.click()
-  setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000)
 }
 
-function App(){
-  const [state,setState]=useState(load)
-  const [date,setDate]=useState(dateKey())
-  const [page,setPage]=useState<number>(0)
-  const [menu,setMenu]=useState(false)
-  const [query,setQuery]=useState('')
-  const [filter,setFilter]=useState('All')
-  const [modal,setModal]=useState('')
-  const [error,setError]=useState('')
-  const [entry,setEntry]=useState<Entry>()
-  const [kind,setKind]=useState<Kind>('Sale')
-  const [selected,setSelected]=useState<Report>()
-  const [counts,setCounts]=useState<Record<number,number>>({})
-  const [notice,setNotice]=useState('')
-  const picker=useRef<HTMLInputElement>(null)
-  const book=state[state.active]
-  const demo=state.active==='demo'
-  const day=book.days[date]??freshDay()
-  const s=summarize(day)
-  const cashCount=Object.entries(counts).reduce((sum,[denom,count])=>sum+Number(denom)*count,0)*100
-  const current=book.reports.find(r=>r.date===date&&!r.reopened)
-  useEffect(()=>{
-    if(!notice) return
-    const id=setTimeout(()=>setNotice(''),3400)
-    return ()=>clearTimeout(id)
-  },[notice])
-  useEffect(()=>{
-    function refresh(e:StorageEvent){
-      if(e.key===key){setState(load());setModal('');setNotice('Records updated in another tab.')}
+function App() {
+  const [state, setState] = useState(load)
+  const [date, setDate] = useState(dateKey())
+  const [page, setPage] = useState<number>(0)
+  const [menu, setMenu] = useState(false)
+  const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState('All')
+  const [modal, setModal] = useState('')
+  const [error, setError] = useState('')
+  const [entry, setEntry] = useState<Entry>()
+  const [kind, setKind] = useState<Kind>('Sale')
+  const [selected, setSelected] = useState<Report>()
+  const [counts, setCounts] = useState<Record<number, number>>({})
+  const [notice, setNotice] = useState('')
+  const picker = useRef<HTMLInputElement>(null)
+  const book = state[state.active]
+  const demo = state.active === 'demo'
+  const day = book.days[date] ?? freshDay()
+  const s = summarize(day)
+  const cashCount =
+    Object.entries(counts).reduce(
+      (sum, [denom, count]) => sum + Number(denom) * count,
+      0,
+    ) * 100
+  const current = book.reports.find((r) => r.date === date && !r.reopened)
+  useEffect(() => {
+    if (!notice) return
+    const id = setTimeout(() => setNotice(''), 3400)
+    return () => clearTimeout(id)
+  }, [notice])
+  useEffect(() => {
+    function refresh(e: StorageEvent) {
+      if (e.key === key) {
+        setState(load())
+        setModal('')
+        setNotice('Records updated in another tab.')
+      }
     }
-    window.addEventListener('storage',refresh)
-    return ()=>window.removeEventListener('storage',refresh)
-  },[])
-  function open(title=''){setMenu(false);setModal(title);setError('')}
-  function go(p:number){setPage(p);setQuery('');setFilter('All');open()}
-  function save(next:State){
-    try{localStorage.setItem(key,JSON.stringify(next))}
-    catch{throw Error('Could not save on this device. Check browser storage space.')}
+    window.addEventListener('storage', refresh)
+    return () => window.removeEventListener('storage', refresh)
+  }, [])
+  function open(title = '') {
+    setMenu(false)
+    setModal(title)
+    setError('')
+  }
+  function go(p: number) {
+    setPage(p)
+    setQuery('')
+    setFilter('All')
+    open()
+  }
+  function save(next: State) {
+    try {
+      localStorage.setItem(key, JSON.stringify(next))
+    } catch {
+      throw Error('Could not save on this device. Check browser storage space.')
+    }
     setState(next)
     open()
   }
-  function saveBook(next:Book){save({...state,[state.active]:next})}
-  function saveDay(patch:Partial<Day>){saveBook(updateDay(book,date,{...day,...patch}))}
-  function changeStore(){
-    try{
-      save({...state,active:demo?'personal':'demo'})
-      setDate(dateKey());go(0)
-    }catch(err){setError((err as Error).message)}
+  function saveBook(next: Book) {
+    save({ ...state, [state.active]: next })
   }
-  function edit(e?:Entry){
-    setEntry(e);setKind(e?.kind??'Sale')
-    open(e?'Transaction details':'Add entry')
+  function saveDay(patch: Partial<Day>) {
+    saveBook(updateDay(book, date, { ...day, ...patch }))
   }
-  function submit(e:FormEvent<HTMLFormElement>){
+  function changeStore() {
+    try {
+      save({ ...state, active: demo ? 'personal' : 'demo' })
+      setDate(dateKey())
+      go(0)
+    } catch (err) {
+      setError((err as Error).message)
+    }
+  }
+  function edit(e?: Entry) {
+    setEntry(e)
+    setKind(e?.kind ?? 'Sale')
+    open(e ? 'Transaction details' : 'Add entry')
+  }
+  function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const data=new FormData(e.currentTarget)
-    const field=(name:string)=>String(data.get(name)??'').trim()
-    const amount=()=>paise(field('amount'))
-    try{
-      if(modal==='Add entry'||modal==='Transaction details'){
-        if(!amount())throw Error('Enter an amount above zero.')
-        const record:Entry={
-          id:entry?.id??crypto.randomUUID(),time:field('time'),kind,amount:amount(),
-          title:field('title')||kind,channel:field('channel')==='upi'?'upi':'cash'
+    const data = new FormData(e.currentTarget)
+    const field = (name: string) => String(data.get(name) ?? '').trim()
+    const amount = () => paise(field('amount'))
+    try {
+      if (modal === 'Add entry' || modal === 'Transaction details') {
+        if (!amount()) throw Error('Enter an amount above zero.')
+        const record: Entry = {
+          id: entry?.id ?? crypto.randomUUID(),
+          time: field('time'),
+          kind,
+          amount: amount(),
+          title: field('title') || kind,
+          channel: field('channel') === 'upi' ? 'upi' : 'cash',
         }
-        const entries=[record,...day.entries.filter(item=>item.id!==record.id)]
-        saveDay({entries:entries.sort((a,b)=>b.time.localeCompare(a.time))})
+        const entries = [
+          record,
+          ...day.entries.filter((item) => item.id !== record.id),
+        ]
+        saveDay({
+          entries: entries.sort((a, b) => b.time.localeCompare(a.time)),
+        })
         setNotice('Entry saved')
-      }else if(modal==='Delete entry'){
-        saveDay({entries:day.entries.filter(item=>item.id!==entry?.id)})
-      }else if(modal==='Opening cash') saveDay({opening:amount()})
-      else if(modal==='Cash count') saveDay({cash:amount()})
-      else if(modal==='UPI total'){
-        const raw=field('amount')
-        saveDay({upi:raw.startsWith('-')?-paise(raw.slice(1)):amount()})
-      }else if(modal==='Cash calculator') saveDay({cash:cashCount})
-      else if(modal==='Close day'){
-        saveBook(closeDay(book,date,field('note')))
+      } else if (modal === 'Delete entry') {
+        saveDay({
+          entries: day.entries.filter((item) => item.id !== entry?.id),
+        })
+      } else if (modal === 'Opening cash') saveDay({ opening: amount() })
+      else if (modal === 'Cash count') saveDay({ cash: amount() })
+      else if (modal === 'UPI total') {
+        const raw = field('amount')
+        saveDay({ upi: raw.startsWith('-') ? -paise(raw.slice(1)) : amount() })
+      } else if (modal === 'Cash calculator') saveDay({ cash: cashCount })
+      else if (modal === 'Close day') {
+        saveBook(closeDay(book, date, field('note')))
         setNotice('Day closed. Report saved to close history.')
-      }else if(modal==='Reopen day') saveBook(reopenDay(book,date,field('note')))
-      else if(modal==='Settings'){
-        if(!field('name'))throw Error('Enter a shop name.')
-        saveBook({...book,name:field('name')})
+      } else if (modal === 'Reopen day')
+        saveBook(reopenDay(book, date, field('note')))
+      else if (modal === 'Settings') {
+        if (!field('name')) throw Error('Enter a shop name.')
+        saveBook({ ...book, name: field('name') })
       }
-    }catch(err){setError((err as Error).message)}
+    } catch (err) {
+      setError((err as Error).message)
+    }
   }
-  const entries=page===0?day.entries.slice(0,5):day.entries.filter(e=>
-    (filter==='All'||filter===e.kind) && [e.title,e.kind,e.kind==='Credit sale'?'Khata':channelName(e.channel),e.amount/100].join(' ').toLowerCase().includes(query.toLowerCase()))
-  function amountField(label:string, value?:number|null){
-    return <label>{label}<input autoFocus name="amount" required inputMode={modal==='UPI total'?'text':'decimal'}
-      placeholder="0.00" defaultValue={value==null?'':value/100} onFocus={e=>e.target.select()}/></label>
+  const entries =
+    page === 0
+      ? day.entries.slice(0, 5)
+      : day.entries.filter(
+          (e) =>
+            (filter === 'All' || filter === e.kind) &&
+            [
+              e.title,
+              e.kind,
+              e.kind === 'Credit sale' ? 'Khata' : channelName(e.channel),
+              e.amount / 100,
+            ]
+              .join(' ')
+              .toLowerCase()
+              .includes(query.toLowerCase()),
+        )
+  function amountField(label: string, value?: number | null) {
+    return (
+      <label>
+        {label}
+        <input
+          autoFocus
+          name="amount"
+          required
+          inputMode={modal === 'UPI total' ? 'text' : 'decimal'}
+          placeholder="0.00"
+          defaultValue={value == null ? '' : value / 100}
+          onFocus={(e) => e.target.select()}
+        />
+      </label>
+    )
   }
-  function counter(c:Channel){
-    const label=c==='cash'?'Cash count':'UPI total'
-    return <button disabled={day.locked} className="counter" aria-label={label} onClick={()=>open(label)}>
-      {day[c]===null?'Enter amount':money(day[c])}{!day.locked&&<Pencil/>}</button>
+  function counter(c: Channel) {
+    const label = c === 'cash' ? 'Cash count' : 'UPI total'
+    return (
+      <button
+        disabled={day.locked}
+        className="counter"
+        aria-label={label}
+        onClick={() => open(label)}
+      >
+        {day[c] === null ? 'Enter amount' : money(day[c])}
+        {!day.locked && <Pencil />}
+      </button>
+    )
   }
-  const isEntry=modal==='Transaction details'||modal==='Add entry'
-  return <>
-    {menu&&<button className="scrim" aria-label="Hide menu" onClick={()=>setMenu(false)}/>}
-    <aside className={menu?'visible':''}>
-      <div className="brand row"><span className="logo"><ReceiptText/></span>Tillwise</div>
-      <button className="store" onClick={()=>open('Switch shop')}><Store/><span><b>{book.name}</b><small>{demo?'Demo shop':'Personal shop'}</small></span><ChevronsUpDown/></button>
-      <nav>{pages.map((name,i)=>{const Icon=navIcons[i];return <button key={name} aria-current={i===page?'page':undefined} onClick={()=>go(i)}><Icon/>{name}</button>})}</nav>
-      <div className="spacer"/>
-      <nav><button onClick={()=>open('Guide')}><CircleHelp/>How it works</button><button onClick={()=>open('Settings')}><Settings/>Settings</button></nav>
-      <div className="local row"><ShieldCheck/><span>Saved on this device</span></div>
-    </aside>
-    <main><div className="wrap">
-      <header className="top">
-        <div className="row"><button className="hamburger" onClick={()=>setMenu(true)} aria-label="Show menu"><Menu/></button>
-          <h1>{pages[page]}</h1>{page!==2&&<span className={'pill '+(day.locked?'locked':'')}><i/>{day.locked?'Closed':'Open'}</span>}
+  const isEntry = modal === 'Transaction details' || modal === 'Add entry'
+  return (
+    <>
+      {menu && (
+        <button
+          className="scrim"
+          aria-label="Hide menu"
+          onClick={() => setMenu(false)}
+        />
+      )}
+      <aside className={menu ? 'visible' : ''}>
+        <div className="brand row">
+          <span className="logo">
+            <ReceiptText />
+          </span>
+          Tillwise
         </div>
-        {page!==2&&<div className="actions row">
-          <div className="date row">
-            <button aria-label="Previous day" onClick={()=>setDate(shift(date,-1))}><ChevronLeft/></button>
-            <button onClick={()=>picker.current?.showPicker()}><CalendarDays/>{date===dateKey()?'Today, ':''}{dateLabel(date)}</button>
-            <input aria-label="Select date" ref={picker} type="date" max={dateKey()} value={date} onChange={e=>{if(e.target.value&&e.target.value<=dateKey())setDate(e.target.value)}}/>
-            <button aria-label="Next day" disabled={date>=dateKey()} onClick={()=>setDate(shift(date,1))}><ChevronRight/></button>
-          </div>
-          {!day.locked&&<button className="primary" onClick={()=>edit()}><Plus/>Add entry</button>}
-          {day.locked&&<button className="outline" onClick={()=>open('Reopen day')}>Reopen day</button>}
-        </div>}
-      </header>
-      {page===0&&<>
-        <section className="hero">
-          <div className="row">Expected balance<button aria-label="Explain expected balance" onClick={()=>open('Guide')}><Info/></button></div>
-          <strong>{money(s.expected)}</strong>
-          <div className="split row"><span><Banknote/>Cash <b>{money(s.cash)}</b></span><i/><span><ScanLine/>UPI <b>{money(s.upi)}</b></span></div>
-        </section>
-        <div className="columns">
-          <section className="card recon">
-            <header><h2>Reconciliation</h2>{!day.locked&&<button className="link" onClick={()=>{setCounts({});open('Cash calculator')}}><Calculator/>Count cash</button>}</header>
-            <div className="grid head"><span>Payment</span><span>Expected</span><span>Actual</span><span>Difference</span></div>
-            {channels.map(c=><div className="grid channel" key={c}>
-              <span className="row"><span className={'glyph '+c}>{c==='cash'?<Banknote/>:<ScanLine/>}</span>{channelName(c)}</span>
-              <span>{money(s[c])}</span>{counter(c)}
-              <Difference value={c==='cash'?s.cashDiff:s.upiDiff}/>
-            </div>)}
-            <footer className="spread">
-              {day.locked?<span className="row positive"><LockKeyhole/>Day closed</span>:s.counted===null?
-                <span className="muted">Enter both actual amounts</span>:s.mismatch?
-                <button className="short" onClick={()=>open('Review difference')}><AlertCircle/>Review difference<ChevronRight/></button>:
-                <span className="row positive"><CircleCheck/>All matched</span>}
-              {day.locked?<button className="primary" onClick={()=>{setSelected(current);open('Closing report')}}>View report<ArrowRight/></button>:
-                <button className="primary" disabled={s.counted===null} onClick={()=>open('Close day')}><LockKeyhole/>Close day</button>}
-            </footer>
-          </section>
-          <section className="card summary">
-            <header><h2>Day summary</h2><button className="muted" aria-label="Explain summary" onClick={()=>open('Guide')}><Info/></button></header>
-            <div className="lines">
-              <div><span>Opening cash{!day.locked&&<button aria-label="Edit opening cash" onClick={()=>open('Opening cash')}><Pencil/></button>}</span><b>{money(day.opening)}</b></div>
-              <div><span>Paid sales</span><b>{money(s.sales)}</b></div>
-              <div><span>Credit collected</span><b>{money(s.collections)}</b></div>
-              <div><span>Expenses</span><b className={s.expenses?'short':''}>{money(-s.expenses)}</b></div>
-              <div><span>Credit sales <small>Excluded</small></span><b>{money(s.credit)}</b></div>
-            </div>
-          </section>
-        </div>
-      </>}
-      {page!==2?<section className="card list">
-        {page===0?<header><h2>Recent transactions</h2><button className="link" onClick={()=>go(1)}>View all<ArrowRight/></button></header>:
-        <header className="filters"><div className="row"><Search/><input type="search" aria-label="Search transactions" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search transactions"/></div>
-          <select aria-label="Filter entries" value={filter} onChange={e=>setFilter(e.target.value)}><option value="All">All types</option>{kinds.map(k=><option key={k}>{k}</option>)}</select></header>}
-        <div className="tx head"><span>Transaction</span><span>Type</span><span>Payment</span><span>Time</span><span>Amount</span></div>
-        {entries.map(e=><button key={e.id} className="tx" onClick={()=>edit(e)}>
-          <span className="row"><span className={'glyph '+(e.kind==='Expense'?'expense':e.kind==='Credit sale'?'credit':'')}>
-            {e.kind==='Expense'?<ArrowUpRight/>:e.kind==='Credit sale'?<BookOpen/>:<ArrowDownLeft/>}</span><b>{e.title}</b></span>
-          <span>{e.kind}</span><span className="row">{e.kind==='Credit sale'?<><BookOpen/>Khata</>:e.channel==='cash'?<><Banknote/>Cash</>:<><ScanLine/>UPI</>}</span>
-          <span>{e.time}</span><b className={e.kind==='Expense'?'short':''}>{money(e.amount*(e.kind==='Expense'?-1:1))}</b>
-        </button>)}
-        {!entries.length&&<p className="empty">{day.entries.length?'No matching entries.':'No entries for this day.'}</p>}
-      </section>:<section className="card list">
-        <header><h2>Closing reports</h2></header>
-        {book.reports.map(r=><button className="report" key={r.closedAt} onClick={()=>{setSelected(r);open('Closing report')}}>
-          <b>{dateLabel(r.date)}</b><span>{r.reopened?'Reopened':summarize(r.day).mismatch?'With difference':'Matched'}</span>
-          <b>{money(summarize(r.day).counted!)}</b><ChevronRight/></button>)}
-        {!book.reports.length&&<p className="empty">Close a day to save your first report.</p>}
-      </section>}
-      {demo&&<button className="demo" onClick={()=>open('Switch shop')}>Using sample data · Switch to your shop <ArrowRight/></button>}
-    </div></main>
-    {notice&&<div role="status" className="toast">{notice}</div>}
-    {modal&&<Modal title={modal} dismiss={()=>open()}>
-      <form onSubmit={submit}>
-        {isEntry&&<fieldset disabled={day.locked}>
-          <label>Entry type<select value={kind} onChange={e=>setKind(e.target.value as Kind)}>{kinds.map(k=><option key={k}>{k}</option>)}</select></label>
-          {kind==='Credit sale'&&<p>Recorded on khata. No money received today.</p>}
-          {kind==='Collection'&&<p>Payment received against an earlier credit sale.</p>}
-          {amountField('Amount (₹)',entry?.amount)}
-          <label>Description<input name="title" maxLength={60} placeholder="e.g. Grocery sale" defaultValue={entry?.title}/></label>
-          <div className="row">
-            {kind!=='Credit sale'&&<label>Payment<select name="channel" defaultValue={entry?.channel}><option value="cash">Cash</option><option value="upi">UPI</option></select></label>}
-            <label>Time<input type="time" name="time" required defaultValue={entry?.time??new Date().toTimeString().slice(0,5)}/></label>
-          </div>
-        </fieldset>}
-        {modal==='Delete entry'&&<p>Remove {entry?.title} for {money(entry!.amount)} from {dateLabel(date)}? This cannot be undone.</p>}
-        {modal==='Cash count'&&amountField('Cash in the drawer, including opening cash (₹)',day.cash)}
-        {modal==='Opening cash'&&amountField('Cash in the drawer at the start of the day (₹)',day.opening)}
-        {modal==='UPI total'&&amountField('UPI received minus UPI expenses (₹)',day.upi)}
-        {modal==='Cash calculator'&&<>
-          <p>Enter the number of notes and coins in the drawer. Only the total is saved.</p>
-          <div className="denoms">{[500,200,100,50,20,10,5,2,1].map(d=><label key={d}>₹{d}
-            <input type="number" step="1" min="0" max="99999" placeholder="0" onChange={e=>setCounts({...counts,[d]:Number(e.target.value)})}/></label>)}</div>
-          <div className="spread">Cash counted <b>{money(cashCount)}</b></div></>}
-        {modal==='Close day'&&<>
-          <p>Save the report for {dateLabel(date)} and lock its entries. You can reopen the day with a reason.</p>
-          <ReportView day={day}/>
-          <label>{s.mismatch?'Explain the difference':'Closing note (optional)'}<textarea name="note" maxLength={400} required={s.mismatch}/></label>
-        </>}
-        {modal==='Reopen day'&&<label>Why are you reopening {dateLabel(date)}?<textarea required name="note" maxLength={400}/></label>}
-        {modal==='Review difference'&&<>
-          <ReportView day={day}/>
-          {s.variance===0&&<p>The differences cancel out. Check for a payment entered under the wrong channel.</p>}
-          {channels.map(c=>{
-            const diff=c==='cash'?s.cashDiff:s.upiDiff
-            if(!diff)return null
-            const possible=day.entries.filter(e=>e.kind!=='Credit sale'&&e.amount===Math.abs(diff))
-            return <div key={c}><b>{channelName(c)}</b>
-            <p>{c==='cash'?'Recount notes and coins, check the opening float and look for unrecorded expenses.':'Check the date, pending transfers and expenses in your UPI app.'}</p>
-            {possible.length>0&&<p>Entries of the same amount to check: {possible.map(e=>e.title+' at '+e.time).join(', ')}.</p>}</div>
+        <button className="store" onClick={() => open('Switch shop')}>
+          <Store />
+          <span>
+            <b>{book.name}</b>
+            <small>{demo ? 'Demo shop' : 'Personal shop'}</small>
+          </span>
+          <ChevronsUpDown />
+        </button>
+        <nav>
+          {pages.map((name, i) => {
+            const Icon = navIcons[i]
+            return (
+              <button
+                key={name}
+                aria-current={i === page ? 'page' : undefined}
+                onClick={() => go(i)}
+              >
+                <Icon />
+                {name}
+              </button>
+            )
           })}
-          <button type="button" className="primary" onClick={()=>go(1)}>Check transactions<ArrowRight/></button>
-        </>}
-        {modal==='Closing report'&&selected&&<>
-          <b>{book.name} · {dateLabel(selected.date)}</b><p>Saved {new Date(selected.closedAt).toLocaleString()}</p>
-          <ReportView day={selected.day}/>
-          {selected.note&&<p>{selected.note}</p>}
-          {selected.reopened&&<p>Reopened · {selected.reopened}</p>}
-          <button type="button" className="primary" onClick={()=>download(selected,book.name)}><Download/>Download report</button>
-          <button type="button" onClick={()=>{setDate(selected.date);go(0)}}>Open day<ArrowRight/></button>
-        </>}
-        {modal==='Switch shop'&&<>
-          <p>Sample data and your own entries stay separate. Both are stored in this browser on this device.</p>
-          <button type="button" className="primary" onClick={changeStore}><Store/>Switch to {demo?state.personal.name:state.demo.name}</button>
-        </>}
-        {modal==='Settings'&&<>
-          <label>Shop name<input name="name" maxLength={32} required defaultValue={book.name}/></label>
-          <p>{demo?'You are editing the demo shop. ':''}Records stay in this browser. Clearing site data can remove them. Download reports from Close history to keep a copy.</p>
-          <button className="link" type="button" onClick={()=>open('Switch shop')}>Switch shop<ArrowRight/></button>
-        </>}
-        {modal==='Guide'&&<>
-          <b>1. Set the opening cash</b><p>Use the pencil in Day summary to enter the float you started with.</p>
-          <b>2. Record the day</b><p>Expected balance equals opening cash plus paid sales and credit collections, less expenses. Credit sales remain separate until paid.</p>
-          <b>3. Compare both channels</b><p>Enter all cash in the drawer and the net UPI amount for the day. Check any difference against Transactions. Tap an entry to edit it.</p>
-          <b>4. Close and download</b><p>Add a note for any difference. Save your report from Close history. Data stays in this browser.</p>
-        </>}
-        {error&&<p className="short" role="alert">{error}</p>}
-        {!['Guide','Review difference','Switch shop','Closing report'].includes(modal)&&!(isEntry&&day.locked)&&
-          <footer className="row">
-            {isEntry&&entry&&<button type="button" aria-label="Delete entry" className="short" onClick={()=>open('Delete entry')}><Trash2/></button>}
-            <button type="button" onClick={()=>open()}>Cancel</button>
-            <button className={'primary '+(modal==='Delete entry'?'danger':'')}>{modal==='Close day'||modal==='Reopen day'||modal==='Delete entry'?modal:isEntry?'Save entry':modal==='Cash calculator'?'Use total':'Save'}<Check/></button>
-          </footer>}
-      </form>
-    </Modal>}
-  </>
+        </nav>
+        <div className="spacer" />
+        <nav>
+          <button onClick={() => open('Guide')}>
+            <CircleHelp />
+            How it works
+          </button>
+          <button onClick={() => open('Settings')}>
+            <Settings />
+            Settings
+          </button>
+        </nav>
+        <div className="local row">
+          <ShieldCheck />
+          <span>Saved on this device</span>
+        </div>
+      </aside>
+      <main>
+        <div className="wrap">
+          <header className="top">
+            <div className="row">
+              <button
+                className="hamburger"
+                onClick={() => setMenu(true)}
+                aria-label="Show menu"
+              >
+                <Menu />
+              </button>
+              <h1>{pages[page]}</h1>
+              {page !== 2 && (
+                <span className={'pill ' + (day.locked ? 'locked' : '')}>
+                  <i />
+                  {day.locked ? 'Closed' : 'Open'}
+                </span>
+              )}
+            </div>
+            {page !== 2 && (
+              <div className="actions row">
+                <div className="date row">
+                  <button
+                    aria-label="Previous day"
+                    onClick={() => setDate(shift(date, -1))}
+                  >
+                    <ChevronLeft />
+                  </button>
+                  <button onClick={() => picker.current?.showPicker()}>
+                    <CalendarDays />
+                    {date === dateKey() ? 'Today, ' : ''}
+                    {dateLabel(date)}
+                  </button>
+                  <input
+                    aria-label="Select date"
+                    ref={picker}
+                    type="date"
+                    max={dateKey()}
+                    value={date}
+                    onChange={(e) => {
+                      if (e.target.value && e.target.value <= dateKey())
+                        setDate(e.target.value)
+                    }}
+                  />
+                  <button
+                    aria-label="Next day"
+                    disabled={date >= dateKey()}
+                    onClick={() => setDate(shift(date, 1))}
+                  >
+                    <ChevronRight />
+                  </button>
+                </div>
+                {!day.locked && (
+                  <button className="primary" onClick={() => edit()}>
+                    <Plus />
+                    Add entry
+                  </button>
+                )}
+                {day.locked && (
+                  <button
+                    className="outline"
+                    onClick={() => open('Reopen day')}
+                  >
+                    Reopen day
+                  </button>
+                )}
+              </div>
+            )}
+          </header>
+          {page === 0 && (
+            <>
+              <section className="hero">
+                <div className="row">
+                  Expected balance
+                  <button
+                    aria-label="Explain expected balance"
+                    onClick={() => open('Guide')}
+                  >
+                    <Info />
+                  </button>
+                </div>
+                <strong>{money(s.expected)}</strong>
+                <div className="split row">
+                  <span>
+                    <Banknote />
+                    Cash <b>{money(s.cash)}</b>
+                  </span>
+                  <i />
+                  <span>
+                    <ScanLine />
+                    UPI <b>{money(s.upi)}</b>
+                  </span>
+                </div>
+              </section>
+              <div className="columns">
+                <section className="card recon">
+                  <header>
+                    <h2>Reconciliation</h2>
+                    {!day.locked && (
+                      <button
+                        className="link"
+                        onClick={() => {
+                          setCounts({})
+                          open('Cash calculator')
+                        }}
+                      >
+                        <Calculator />
+                        Count cash
+                      </button>
+                    )}
+                  </header>
+                  <div className="grid head">
+                    <span>Payment</span>
+                    <span>Expected</span>
+                    <span>Actual</span>
+                    <span>Difference</span>
+                  </div>
+                  {channels.map((c) => (
+                    <div className="grid channel" key={c}>
+                      <span className="row">
+                        <span className={'glyph ' + c}>
+                          {c === 'cash' ? <Banknote /> : <ScanLine />}
+                        </span>
+                        {channelName(c)}
+                      </span>
+                      <span>{money(s[c])}</span>
+                      {counter(c)}
+                      <Difference
+                        value={c === 'cash' ? s.cashDiff : s.upiDiff}
+                      />
+                    </div>
+                  ))}
+                  <footer className="spread">
+                    {day.locked ? (
+                      <span className="row positive">
+                        <LockKeyhole />
+                        Day closed
+                      </span>
+                    ) : s.counted === null ? (
+                      <span className="muted">Enter both actual amounts</span>
+                    ) : s.mismatch ? (
+                      <button
+                        className="short"
+                        onClick={() => open('Review difference')}
+                      >
+                        <AlertCircle />
+                        Review difference
+                        <ChevronRight />
+                      </button>
+                    ) : (
+                      <span className="row positive">
+                        <CircleCheck />
+                        All matched
+                      </span>
+                    )}
+                    {day.locked ? (
+                      <button
+                        className="primary"
+                        onClick={() => {
+                          setSelected(current)
+                          open('Closing report')
+                        }}
+                      >
+                        View report
+                        <ArrowRight />
+                      </button>
+                    ) : (
+                      <button
+                        className="primary"
+                        disabled={s.counted === null}
+                        onClick={() => open('Close day')}
+                      >
+                        <LockKeyhole />
+                        Close day
+                      </button>
+                    )}
+                  </footer>
+                </section>
+                <section className="card summary">
+                  <header>
+                    <h2>Day summary</h2>
+                    <button
+                      className="muted"
+                      aria-label="Explain summary"
+                      onClick={() => open('Guide')}
+                    >
+                      <Info />
+                    </button>
+                  </header>
+                  <div className="lines">
+                    <div>
+                      <span>
+                        Opening cash
+                        {!day.locked && (
+                          <button
+                            aria-label="Edit opening cash"
+                            onClick={() => open('Opening cash')}
+                          >
+                            <Pencil />
+                          </button>
+                        )}
+                      </span>
+                      <b>{money(day.opening)}</b>
+                    </div>
+                    <div>
+                      <span>Paid sales</span>
+                      <b>{money(s.sales)}</b>
+                    </div>
+                    <div>
+                      <span>Credit collected</span>
+                      <b>{money(s.collections)}</b>
+                    </div>
+                    <div>
+                      <span>Expenses</span>
+                      <b className={s.expenses ? 'short' : ''}>
+                        {money(-s.expenses)}
+                      </b>
+                    </div>
+                    <div>
+                      <span>
+                        Credit sales <small>Excluded</small>
+                      </span>
+                      <b>{money(s.credit)}</b>
+                    </div>
+                  </div>
+                </section>
+              </div>
+            </>
+          )}
+          {page !== 2 ? (
+            <section className="card list">
+              {page === 0 ? (
+                <header>
+                  <h2>Recent transactions</h2>
+                  <button className="link" onClick={() => go(1)}>
+                    View all
+                    <ArrowRight />
+                  </button>
+                </header>
+              ) : (
+                <header className="filters">
+                  <div className="row">
+                    <Search />
+                    <input
+                      type="search"
+                      aria-label="Search transactions"
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      placeholder="Search transactions"
+                    />
+                  </div>
+                  <select
+                    aria-label="Filter entries"
+                    value={filter}
+                    onChange={(e) => setFilter(e.target.value)}
+                  >
+                    <option value="All">All types</option>
+                    {kinds.map((k) => (
+                      <option key={k}>{k}</option>
+                    ))}
+                  </select>
+                </header>
+              )}
+              <div className="tx head">
+                <span>Transaction</span>
+                <span>Type</span>
+                <span>Payment</span>
+                <span>Time</span>
+                <span>Amount</span>
+              </div>
+              {entries.map((e) => (
+                <button key={e.id} className="tx" onClick={() => edit(e)}>
+                  <span className="row">
+                    <span
+                      className={
+                        'glyph ' +
+                        (e.kind === 'Expense'
+                          ? 'expense'
+                          : e.kind === 'Credit sale'
+                            ? 'credit'
+                            : '')
+                      }
+                    >
+                      {e.kind === 'Expense' ? (
+                        <ArrowUpRight />
+                      ) : e.kind === 'Credit sale' ? (
+                        <BookOpen />
+                      ) : (
+                        <ArrowDownLeft />
+                      )}
+                    </span>
+                    <b>{e.title}</b>
+                  </span>
+                  <span>{e.kind}</span>
+                  <span className="row">
+                    {e.kind === 'Credit sale' ? (
+                      <>
+                        <BookOpen />
+                        Khata
+                      </>
+                    ) : e.channel === 'cash' ? (
+                      <>
+                        <Banknote />
+                        Cash
+                      </>
+                    ) : (
+                      <>
+                        <ScanLine />
+                        UPI
+                      </>
+                    )}
+                  </span>
+                  <span>{e.time}</span>
+                  <b className={e.kind === 'Expense' ? 'short' : ''}>
+                    {money(e.amount * (e.kind === 'Expense' ? -1 : 1))}
+                  </b>
+                </button>
+              ))}
+              {!entries.length && (
+                <p className="empty">
+                  {day.entries.length
+                    ? 'No matching entries.'
+                    : 'No entries for this day.'}
+                </p>
+              )}
+            </section>
+          ) : (
+            <section className="card list">
+              <header>
+                <h2>Closing reports</h2>
+              </header>
+              {book.reports.map((r) => (
+                <button
+                  className="report"
+                  key={r.closedAt}
+                  onClick={() => {
+                    setSelected(r)
+                    open('Closing report')
+                  }}
+                >
+                  <b>{dateLabel(r.date)}</b>
+                  <span>
+                    {r.reopened
+                      ? 'Reopened'
+                      : summarize(r.day).mismatch
+                        ? 'With difference'
+                        : 'Matched'}
+                  </span>
+                  <b>{money(summarize(r.day).counted!)}</b>
+                  <ChevronRight />
+                </button>
+              ))}
+              {!book.reports.length && (
+                <p className="empty">Close a day to save your first report.</p>
+              )}
+            </section>
+          )}
+          {demo && (
+            <button className="demo" onClick={() => open('Switch shop')}>
+              Using sample data · Switch to your shop <ArrowRight />
+            </button>
+          )}
+        </div>
+      </main>
+      {notice && (
+        <div role="status" className="toast">
+          {notice}
+        </div>
+      )}
+      {modal && (
+        <Modal title={modal} dismiss={() => open()}>
+          <form onSubmit={submit}>
+            {isEntry && (
+              <fieldset disabled={day.locked}>
+                <label>
+                  Entry type
+                  <select
+                    value={kind}
+                    onChange={(e) => setKind(e.target.value as Kind)}
+                  >
+                    {kinds.map((k) => (
+                      <option key={k}>{k}</option>
+                    ))}
+                  </select>
+                </label>
+                {kind === 'Credit sale' && (
+                  <p>Recorded on khata. No money received today.</p>
+                )}
+                {kind === 'Collection' && (
+                  <p>Payment received against an earlier credit sale.</p>
+                )}
+                {amountField('Amount (₹)', entry?.amount)}
+                <label>
+                  Description
+                  <input
+                    name="title"
+                    maxLength={60}
+                    placeholder="e.g. Grocery sale"
+                    defaultValue={entry?.title}
+                  />
+                </label>
+                <div className="row">
+                  {kind !== 'Credit sale' && (
+                    <label>
+                      Payment
+                      <select name="channel" defaultValue={entry?.channel}>
+                        <option value="cash">Cash</option>
+                        <option value="upi">UPI</option>
+                      </select>
+                    </label>
+                  )}
+                  <label>
+                    Time
+                    <input
+                      type="time"
+                      name="time"
+                      required
+                      defaultValue={
+                        entry?.time ?? new Date().toTimeString().slice(0, 5)
+                      }
+                    />
+                  </label>
+                </div>
+              </fieldset>
+            )}
+            {modal === 'Delete entry' && (
+              <p>
+                Remove {entry?.title} for {money(entry!.amount)} from{' '}
+                {dateLabel(date)}? This cannot be undone.
+              </p>
+            )}
+            {modal === 'Cash count' &&
+              amountField(
+                'Cash in the drawer, including opening cash (₹)',
+                day.cash,
+              )}
+            {modal === 'Opening cash' &&
+              amountField(
+                'Cash in the drawer at the start of the day (₹)',
+                day.opening,
+              )}
+            {modal === 'UPI total' &&
+              amountField('UPI received minus UPI expenses (₹)', day.upi)}
+            {modal === 'Cash calculator' && (
+              <>
+                <p>
+                  Enter the number of notes and coins in the drawer. Only the
+                  total is saved.
+                </p>
+                <div className="denoms">
+                  {[500, 200, 100, 50, 20, 10, 5, 2, 1].map((d) => (
+                    <label key={d}>
+                      ₹{d}
+                      <input
+                        type="number"
+                        step="1"
+                        min="0"
+                        max="99999"
+                        placeholder="0"
+                        onChange={(e) =>
+                          setCounts({ ...counts, [d]: Number(e.target.value) })
+                        }
+                      />
+                    </label>
+                  ))}
+                </div>
+                <div className="spread">
+                  Cash counted <b>{money(cashCount)}</b>
+                </div>
+              </>
+            )}
+            {modal === 'Close day' && (
+              <>
+                <p>
+                  Save the report for {dateLabel(date)} and lock its entries.
+                  You can reopen the day with a reason.
+                </p>
+                <ReportView day={day} />
+                <label>
+                  {s.mismatch
+                    ? 'Explain the difference'
+                    : 'Closing note (optional)'}
+                  <textarea name="note" maxLength={400} required={s.mismatch} />
+                </label>
+              </>
+            )}
+            {modal === 'Reopen day' && (
+              <label>
+                Why are you reopening {dateLabel(date)}?
+                <textarea required name="note" maxLength={400} />
+              </label>
+            )}
+            {modal === 'Review difference' && (
+              <>
+                <ReportView day={day} />
+                {s.variance === 0 && (
+                  <p>
+                    The differences cancel out. Check for a payment entered
+                    under the wrong channel.
+                  </p>
+                )}
+                {channels.map((c) => {
+                  const diff = c === 'cash' ? s.cashDiff : s.upiDiff
+                  if (!diff) return null
+                  const possible = day.entries.filter(
+                    (e) =>
+                      e.kind !== 'Credit sale' && e.amount === Math.abs(diff),
+                  )
+                  return (
+                    <div key={c}>
+                      <b>{channelName(c)}</b>
+                      <p>
+                        {c === 'cash'
+                          ? 'Recount notes and coins, check the opening float and look for unrecorded expenses.'
+                          : 'Check the date, pending transfers and expenses in your UPI app.'}
+                      </p>
+                      {possible.length > 0 && (
+                        <p>
+                          Entries of the same amount to check:{' '}
+                          {possible
+                            .map((e) => e.title + ' at ' + e.time)
+                            .join(', ')}
+                          .
+                        </p>
+                      )}
+                    </div>
+                  )
+                })}
+                <button type="button" className="primary" onClick={() => go(1)}>
+                  Check transactions
+                  <ArrowRight />
+                </button>
+              </>
+            )}
+            {modal === 'Closing report' && selected && (
+              <>
+                <b>
+                  {selected.shop} · {dateLabel(selected.date)}
+                </b>
+                <p>Saved {new Date(selected.closedAt).toLocaleString()}</p>
+                <ReportView day={selected.day} />
+                {selected.note && <p>{selected.note}</p>}
+                {selected.reopened && <p>Reopened · {selected.reopened}</p>}
+                <button
+                  type="button"
+                  className="primary"
+                  onClick={() => download(selected)}
+                >
+                  <Download />
+                  Download report
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDate(selected.date)
+                    go(0)
+                  }}
+                >
+                  Open day
+                  <ArrowRight />
+                </button>
+              </>
+            )}
+            {modal === 'Switch shop' && (
+              <>
+                <p>
+                  Sample data and your own entries stay separate. Both are
+                  stored in this browser on this device.
+                </p>
+                <button type="button" className="primary" onClick={changeStore}>
+                  <Store />
+                  Switch to {demo ? state.personal.name : state.demo.name}
+                </button>
+              </>
+            )}
+            {modal === 'Settings' && (
+              <>
+                <label>
+                  Shop name
+                  <input
+                    name="name"
+                    maxLength={32}
+                    required
+                    defaultValue={book.name}
+                  />
+                </label>
+                <p>
+                  {demo ? 'You are editing the demo shop. ' : ''}Records stay in
+                  this browser. Clearing site data can remove them. Download
+                  reports from Close history to keep a copy.
+                </p>
+                <button
+                  className="link"
+                  type="button"
+                  onClick={() => open('Switch shop')}
+                >
+                  Switch shop
+                  <ArrowRight />
+                </button>
+              </>
+            )}
+            {modal === 'Guide' && (
+              <>
+                <b>1. Set the opening cash</b>
+                <p>
+                  Use the pencil in Day summary to enter the float you started
+                  with.
+                </p>
+                <b>2. Record the day</b>
+                <p>
+                  Expected balance equals opening cash plus paid sales and
+                  credit collections, less expenses. Credit sales remain
+                  separate until paid.
+                </p>
+                <b>3. Compare both channels</b>
+                <p>
+                  Enter all cash in the drawer and the net UPI amount for the
+                  day. Check any difference against Transactions. Tap an entry
+                  to edit it.
+                </p>
+                <b>4. Close and download</b>
+                <p>
+                  Add a note for any difference. Save your report from Close
+                  history. Data stays in this browser.
+                </p>
+              </>
+            )}
+            {error && (
+              <p className="short" role="alert">
+                {error}
+              </p>
+            )}
+            {![
+              'Guide',
+              'Review difference',
+              'Switch shop',
+              'Closing report',
+            ].includes(modal) &&
+              !(isEntry && day.locked) && (
+                <footer className="row">
+                  {isEntry && entry && (
+                    <button
+                      type="button"
+                      aria-label="Delete entry"
+                      className="short"
+                      onClick={() => open('Delete entry')}
+                    >
+                      <Trash2 />
+                    </button>
+                  )}
+                  <button type="button" onClick={() => open()}>
+                    Cancel
+                  </button>
+                  <button
+                    className={
+                      'primary ' + (modal === 'Delete entry' ? 'danger' : '')
+                    }
+                  >
+                    {modal === 'Close day' ||
+                    modal === 'Reopen day' ||
+                    modal === 'Delete entry'
+                      ? modal
+                      : isEntry
+                        ? 'Save entry'
+                        : modal === 'Cash calculator'
+                          ? 'Use total'
+                          : 'Save'}
+                    <Check />
+                  </button>
+                </footer>
+              )}
+          </form>
+        </Modal>
+      )}
+    </>
+  )
 }
 
-const root=createRoot(document.getElementById('root')!)
-try{load();root.render(<App/>)}catch{root.render(<p>Cannot access saved records. Check browser storage permissions or try a different browser. No records were overwritten.</p>)}
+const root = createRoot(document.getElementById('root')!)
+try {
+  load()
+  root.render(<App />)
+} catch {
+  root.render(
+    <p>
+      Cannot access saved records. Check browser storage permissions or try a
+      different browser. No records were overwritten.
+    </p>,
+  )
+}
