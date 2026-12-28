@@ -1,27 +1,35 @@
 # Tillwise · Codex Evidence Pack
 
-**Closing book 1.1.1 · Local release candidate · Solo project by [saurabhmj11](https://github.com/saurabhmj11) · Workshop 28 December 2026**
+**Closing book 1.1.1 · Solo project by [saurabhmj11](https://github.com/saurabhmj11) · Workshop 28 December 2026**
 
-[Four-page PDF](../output/pdf/Tillwise-Evidence.pdf) · [Run the example](../README.md) · [Published 1.1.0](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.1.0) · [Earlier CI and deployment](https://github.com/saurabhmj11/Tillwise/actions/runs/52331670055)
+[Four-page PDF](../output/pdf/Tillwise-Evidence.pdf) · [Run the example](../README.md) · [Live demo](https://saurabhmj11.github.io/Tillwise/) · [Download 1.1.1](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.1.1)
+
+## Midnight test failure and recovery
+
+On `4815685`, GitHub Actions passed the two offline browser widths, then failed at `tests/rollover.mjs:94` on [attempt 1](https://github.com/saurabhmj11/Tillwise/actions/runs/52339005091/attempts/1) and [attempt 2](https://github.com/saurabhmj11/Tillwise/actions/runs/52339005091/attempts/2). Both reported `AssertionError [ERR_ASSERTION]: follow today after saving`. The date picker still read `2027-01-01` immediately after saving the personal-shop draft. Pages skipped deployment.
+
+The entry had already passed the check that it was saved on its starting date. The test read the screen once while closing the dialog also triggered a date update. [Commit f480edf](https://github.com/saurabhmj11/Tillwise/commit/f480edfa1d0f282fed39a7faf5c7f659d1279787) changed only the test. It now waits up to two seconds for the exact next date, 2 January 2027 in the personal shop and 4 January in the demo. It still checks the original date and amount of each saved draft. The original failure did not reproduce locally, so the timing explanation remains an inference.
+
+[GitHub Actions run 52340153288](https://github.com/saurabhmj11/Tillwise/actions/runs/52340153288) passed all 24 Node tests, both offline widths and the midnight test on `f480edf`. Pages deployed successfully. In a fresh Chrome session, `npm run verify:live` received HTTP 200, checked that the correction button was disabled until confirmation, applied the sample change to ₹15,100 UPI and found **All matched** after reload. The hosted HTML and the downloaded GitHub build matched the local SHA-256 below.
 
 ## Local verification of 1.1.1
 
-The candidate was built in a separate checkout based on `fef3f49` (v1.1.0). The first regression tests and fixes are `62f05d8` and `8592905`. The review tests and fixes follow in `b23744a` and `2403dd9`. These results cover Windows, Node 24.21.0, npm 11.19.0 and offline Chrome. No 1.1.1 CI, deployment or hosted verification was run during this check.
+The closing book was built in a separate checkout based on `fef3f49` (v1.1.0). The first regression tests and fixes are `62f05d8` and `8592905`. The review tests and fixes follow in `b23744a` and `2403dd9`. These results cover Windows, Node 24.21.0, npm 11.19.0 and offline Chrome.
 
 | Command run | Observed result |
 | --- | --- |
 | `npm ci --no-audit --no-fund` | Installed 28 packages. npm warned about the esbuild postinstall script policy. |
 | `npm run check` | 24 passed, 0 failed, 0 skipped. TypeScript, Vite and the notices step succeeded. Vite ignored two Lucide `use client` directives. |
 | `npm run smoke` | Offline browser flows passed at 1440 and 390 pixels. The separate simulated-clock test passed in the Asia/Kolkata time zone. |
-| `npm run evidence` | Generated the [PDF](../output/pdf/Tillwise-Evidence.pdf) from the [print layout](evidence-print.html). Rendered all four pages separately with `pdftoppm` for visual inspection. PyMuPDF found 16 public HTTPS links and zero embedded files. |
+| `npm run evidence` | Generated the [PDF](../output/pdf/Tillwise-Evidence.pdf) from the [print layout](evidence-print.html). Rendered all four pages separately with `pdftoppm` for visual inspection. PyMuPDF found 18 public HTTPS links and zero embedded files. |
 
-The resulting `dist/index.html` including notices was 381,038 bytes. Its local SHA-256 was `F09E0312E3A1BE858952C82736BE4E38F4D1E44D48A8ABE6E0DD13F8CCEAC489`. This identifies the tested file only.
+The resulting `dist/index.html` including notices was 381,038 bytes. Its local SHA-256 was `F09E0312E3A1BE858952C82736BE4E38F4D1E44D48A8ABE6E0DD13F8CCEAC489`. The checksum applies to the HTML file inside the ZIP.
 
 At each width, axe scanned the dashboard, rejected CSV, comparison and report using the WCAG 2.0 and 2.1 A/AA tags. All eight scans returned zero findings. The two browser flows recorded zero HTTP(S) requests and zero page errors. These checks used browser viewports and synthetic data. They establish neither accessibility certification nor real-device coverage.
 
 ## Review findings and regression tests
 
-The failing checks were run before the fixes in the development checkout. Commit IDs here refer to the corresponding changes in the isolated candidate history.
+The failing checks were run before the fixes in the development checkout. Commit IDs here refer to the corresponding changes in the closing-book history.
 
 ### Finding 1 · A balanced total hid six unresolved groups
 
@@ -58,7 +66,7 @@ Five receipts pair uniquely. The sixth matches a ₹200 cash sale at 19:10. Conf
 | Test | Ran deterministic calculations in Node. Compared grouped matching with removing one exact match at a time. Used Playwright to test a real file input, a cancelled preview, locked days, reload, download and isolation of the demo. | [Unit cases](../tests/ledger.test.ts) · [Generated cases](../tests/receipts.test.ts) · [Browser tests](../tests/smoke.mjs) |
 | Review | Reproduced the false receipt confirmation and wrong-day sale. Checked the resulting report, cleared comparisons and draft dates. | [Receipt tests](../tests/receipt-status.test.ts) · [Midnight checks](../tests/rollover.mjs) |
 | Document | Described the CSV contract, data boundaries and example. Generated a linked PDF from HTML with browser screenshots and checked all four rendered pages. | [Guide](../README.md) · [Contributor rules](../AGENTS.md) · [PDF generator](../scripts/evidence.mjs) |
-| Ship | Published 1.1.0 to GitHub Pages and checked that hosted example. Built and tested 1.1.1 as a single local HTML file. | [Earlier deployment](https://github.com/saurabhmj11/Tillwise/actions/runs/52331670055) · [Notices](../scripts/notices.mjs) |
+| Ship | Verified the single-file build against the hosted demo and checked the sample correction after reload. | [Passing deployment](https://github.com/saurabhmj11/Tillwise/actions/runs/52340153288) · [Live check](../tests/live.mjs) |
 | Automate | GitHub Actions tests pushes and PRs. The deployment job depends on successful tests and publishes only the app build on main. | [Workflow](../.github/workflows/verify.yml) · [Deployment change](https://github.com/saurabhmj11/Tillwise/commit/69c7cb2) |
 
 ## Model and reasoning-effort record

@@ -4,7 +4,9 @@
 
 Tillwise is a closing book for small shops that take cash, UPI and credit. Compare the register against a counted drawer and a day of UPI receipts. See the effect of a correction before committing it. Everything runs locally in the browser.
 
-**Closing book 1.1.1 · Local release candidate.** To try these fixes, build this checkout and open `dist/index.html` in Chrome. The [hosted demo](https://saurabhmj11.github.io/Tillwise/) and [published 1.1.0 ZIP](https://github.com/saurabhmj11/Tillwise/releases/download/v1.1.0/Tillwise-1.1.0.zip) are separate from this local check.
+**Closing book 1.1.1** · [Try the live demo](https://saurabhmj11.github.io/Tillwise/) · [Download the offline ZIP](https://github.com/saurabhmj11/Tillwise/releases/download/v1.1.1/Tillwise-1.1.1.zip)
+
+For offline use, extract the ZIP and open `index.html` in Chrome.
 
 [Local checks](#local-checks-for-111) · [Codex evidence pack](docs/evidence.md) · [Four-page PDF](output/pdf/Tillwise-Evidence.pdf)
 
@@ -68,6 +70,6 @@ npm run smoke
 npm run evidence
 ```
 
-All 24 Node tests passed. TypeScript and the single-file production build passed. Offline Chrome passed at 1440 and 390 pixels, with zero findings across eight automated axe scans. A simulated clock tested midnight in both shops. The evidence command generates the PDF. These results cover the local build only. [Detailed results and limits](docs/evidence.md)
+All 24 Node tests passed. TypeScript and the single-file production build passed. Offline Chrome passed at 1440 and 390 pixels, with zero findings across eight automated axe scans. A simulated clock tested midnight in both shops. The evidence command generates the PDF. After [GitHub Actions deployed the build](https://github.com/saurabhmj11/Tillwise/actions/runs/52340153288), `npm run verify:live` confirmed the sample payment and checked that it stayed matched after reload. [Detailed results and limits](docs/evidence.md)
 
 [AGENTS.md](AGENTS.md) · [Plan](docs/plan.md) · [Automated runs](https://github.com/saurabhmj11/Tillwise/actions) · [Releases](https://github.com/saurabhmj11/Tillwise/releases)
