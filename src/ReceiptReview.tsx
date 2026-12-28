@@ -7,9 +7,9 @@ import {
   FileSpreadsheet,
   LockKeyhole,
 } from 'lucide-react'
-import type { Day } from './ledger'
+import type { Day, ReceiptCheck } from './ledger'
 import {
-  confirmCorrection,
+  compareForSave,
   inspectReceipts,
   parseCSV,
   sampleCSV,
@@ -28,7 +28,7 @@ export function ReceiptReview({
   day: Day
   date: string
   demo: boolean
-  onSave: (next: Day) => void
+  onSave: (next: Day, comparison: ReceiptCheck) => void
 }) {
   const [payments, setPayments] = useState<Payment[]>()
   const [problem, setProblem] = useState('')
@@ -61,9 +61,8 @@ export function ReceiptReview({
   function apply(move: boolean) {
     if (!payments || !review) return
     try {
-      onSave(
-        move ? confirmCorrection(day, payments) : { ...day, upi: review.total },
-      )
+      const { next, comparison } = compareForSave(day, payments, move)
+      onSave(next, comparison)
     } catch (err) {
       setProblem((err as Error).message)
     }
@@ -233,8 +232,9 @@ export function ReceiptReview({
                 </p>
               )}
               <p>
-                Check the full day is included before saving. This updates the
-                UPI count only. Entries stay unchanged.
+                Check the full day is included before saving. The UPI count and
+                comparison results will be saved without references. Entries
+                stay unchanged.
               </p>
               <button
                 type="button"

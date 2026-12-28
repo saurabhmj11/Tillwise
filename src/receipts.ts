@@ -1,5 +1,5 @@
 import { paise, summarize } from './ledger.ts'
-import type { Day, Entry } from './ledger.ts'
+import type { Day, Entry, ReceiptCheck, ReceiptIssue } from './ledger.ts'
 
 export type Payment = { time: string; amount: number }
 export const header = 'date,time,amount,reference'
@@ -50,11 +50,6 @@ export function parseCSV(text: string, date: string): Payment[] {
 }
 
 type Group = Payment & { receipts: number; cash: Entry[]; upi: Entry[] }
-type Issue = Payment & {
-  reason: 'Ambiguous' | 'Receipt only' | 'Ledger only'
-  receipts: number
-  upi: number
-}
 export function inspectReceipts(day: Day, payments: Payment[]) {
   const groups = new Map<string, Group>()
   function group(time: string, amount: number) {
@@ -74,7 +69,7 @@ export function inspectReceipts(day: Day, payments: Payment[]) {
     total += p.amount
     group(p.time, p.amount).receipts++
   }
-  const issues: Issue[] = []
+  const issues: ReceiptIssue[] = []
   let pairs = 0
   let possible: Entry | undefined
   for (const { time, amount, upi, cash, receipts } of groups.values()) {
@@ -105,6 +100,15 @@ export function inspectReceipts(day: Day, payments: Payment[]) {
       ? possible
       : undefined
   return { total, pairs, issues, candidate, before }
+}
+
+// Persist only group summaries. A confirmed move must be checked against the
+// corrected entries, not the preview that proposed the change.
+export function compareForSave(day: Day, payments: Payment[], move: boolean) {
+  const next = move ? confirmCorrection(day, payments) : day
+  const { total, pairs, issues } = inspectReceipts(next, payments)
+  const comparison: ReceiptCheck = { pairs, issues }
+  return { next: { ...next, upi: total }, comparison }
 }
 
 export function confirmCorrection(day: Day, payments: Payment[]): Day {

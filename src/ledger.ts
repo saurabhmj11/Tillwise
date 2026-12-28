@@ -8,12 +8,21 @@ export type Entry = {
   channel: Channel
   amount: number
 }
+export type ReceiptIssue = {
+  time: string
+  amount: number
+  reason: 'Ambiguous' | 'Receipt only' | 'Ledger only'
+  receipts: number
+  upi: number
+}
+export type ReceiptCheck = { pairs: number; issues: ReceiptIssue[] }
 export type Day = {
   opening: number
   cash: number | null
   upi: number | null
   entries: Entry[]
   locked: boolean
+  receiptCheck?: ReceiptCheck
   corrections?: {
     entryId?: string
     kind?: Kind
@@ -95,6 +104,8 @@ export function summarize(day: Day) {
   const upiDiff = day.upi === null ? null : day.upi - upi
   const counted =
     day.cash !== null && day.upi !== null ? day.cash + day.upi : null
+  const issueCount = day.receiptCheck?.issues.length ?? 0
+  const mismatch = Boolean(cashDiff || upiDiff)
   return {
     cash,
     upi,
@@ -107,7 +118,9 @@ export function summarize(day: Day) {
     cashDiff,
     upiDiff,
     variance: counted === null ? null : counted - cash - upi,
-    mismatch: Boolean(cashDiff || upiDiff),
+    mismatch,
+    issueCount,
+    requiresNote: mismatch || issueCount > 0,
   }
 }
 
@@ -134,20 +147,51 @@ function validCorrections(previous: Day | undefined, day: Day) {
   return { ...day, corrections }
 }
 
-export function updateDay(book: Book, date: string, day: Day) {
-  if (book.days[date]?.locked) throw Error('Reopen the day before editing.')
+function sameEntries(a: Entry[], b: Entry[]) {
+  return (
+    a === b ||
+    (a.length === b.length &&
+      a.every((e, i) => {
+        const other = b[i]
+        return (
+          e.id === other.id &&
+          e.kind === other.kind &&
+          e.channel === other.channel &&
+          e.amount === other.amount &&
+          e.time === other.time &&
+          e.title === other.title
+        )
+      }))
+  )
+}
+
+export function updateDay(
+  book: Book,
+  date: string,
+  day: Day,
+  comparison?: ReceiptCheck,
+) {
+  const previous = book.days[date]
+  if (previous?.locked) throw Error('Reopen the day before editing.')
   if (day.opening < 0 || (day.cash ?? 0) < 0)
     throw Error('Cash cannot be negative.')
-  return {
-    ...book,
-    days: { ...book.days, [date]: validCorrections(book.days[date], day) },
-  }
+  const next = { ...validCorrections(previous, day) }
+  // Only a fresh CSV comparison may attest to a changed ledger or UPI count.
+  if (comparison) next.receiptCheck = comparison
+  else if (
+    previous &&
+    (previous.upi !== next.upi || !sameEntries(previous.entries, next.entries))
+  )
+    delete next.receiptCheck
+  return { ...book, days: { ...book.days, [date]: next } }
 }
 
 export function closeDay(book: Book, date: string, note: string): Book {
   const day = book.days[date] ?? freshDay()
   const summary = summarize(day)
   if (summary.counted === null) throw Error('Count both channels first.')
+  if (summary.issueCount && !note.trim())
+    throw Error('Explain the unverified receipts before closing.')
   if (summary.mismatch && !note.trim())
     throw Error('Explain the difference before closing.')
   const next = updateDay(book, date, { ...day, locked: true })

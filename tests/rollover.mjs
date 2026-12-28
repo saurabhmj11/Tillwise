@@ -41,7 +41,7 @@ try {
   assert.deepEqual(saved.demo.days[date], demo.days[date])
   assert.equal(saved.demo.days[tomorrow].cash, 968000)
   assert.ok(saved.demo.days[tomorrow].entries.length > 0)
-  assert.equal(await page.getByText('All matched').count(), 1)
+  assert.equal(await page.getByText('Totals match', { exact: true }).count(), 1)
   await page.clock.fastForward(24 * 60 * 60 * 1000)
   await page.getByText('₹200 short', { exact: true }).waitFor({ timeout: 2000 })
   assert.equal(await page.getByLabel('Select date').inputValue(), '2026-12-30')

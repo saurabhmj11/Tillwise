@@ -47,7 +47,15 @@ import {
   updateDay,
   paise,
 } from './ledger'
-import type { Book, Channel, Entry, Kind, Report, Day } from './ledger'
+import type {
+  Book,
+  Channel,
+  Entry,
+  Kind,
+  Report,
+  Day,
+  ReceiptIssue,
+} from './ledger'
 import { ReceiptReview } from './ReceiptReview'
 import { money } from './money'
 import '@fontsource-variable/dm-sans'
@@ -107,13 +115,36 @@ function Difference({ value }: { value: number | null }) {
   return value === 0 ? (
     <span className="positive row">
       <CircleCheck />
-      Matched
+      Balanced
     </span>
   ) : (
     <span className="short">
       {money(Math.abs(value))} {value < 0 ? 'short' : 'over'}
     </span>
   )
+}
+
+function checkLabel(totals: ReturnType<typeof summarize>) {
+  const { counted, mismatch, issueCount } = totals
+  const prefix =
+    counted !== null && !mismatch ? 'Totals match, receipts' : 'Receipts'
+  return (
+    prefix +
+    ' unverified (' +
+    issueCount +
+    (issueCount === 1 ? ' group' : ' groups') +
+    ')'
+  )
+}
+
+function issueLine(i: ReceiptIssue) {
+  return [
+    i.time,
+    money(i.amount),
+    i.reason,
+    i.receipts + ' in file',
+    i.upi + ' in UPI ledger',
+  ].join(' · ')
 }
 
 function ReportView({ day }: { day: Day }) {
@@ -131,6 +162,26 @@ function ReportView({ day }: { day: Day }) {
           <Difference value={c === 'cash' ? totals.cashDiff : totals.upiDiff} />
         </div>
       ))}
+      {day.receiptCheck &&
+        (totals.issueCount ? (
+          <div>
+            <strong className="short">{checkLabel(totals)}</strong>
+            <div
+              className="unpaired"
+              tabIndex={0}
+              aria-label="Receipt discrepancies"
+              role="region"
+            >
+              {day.receiptCheck.issues.map((i) => (
+                <p key={i.time + '/' + i.amount}>{issueLine(i)}</p>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <span className="positive">
+            UPI receipts verified ({day.receiptCheck.pairs})
+          </span>
+        ))}
     </div>
   )
 }
@@ -153,6 +204,13 @@ function download(report: Report) {
         money(day[c]! - totals[c]),
     ),
     'Net difference ' + money(totals.variance!),
+    ...(day.receiptCheck
+      ? [
+          totals.issueCount ? checkLabel(totals) : 'UPI receipts verified',
+          'Matched pairs ' + day.receiptCheck.pairs,
+          ...day.receiptCheck.issues.map(issueLine),
+        ]
+      : ['UPI receipts not checked']),
     ...(day.corrections ?? []).map(
       (c) =>
         'Cash → UPI | ' +
@@ -190,7 +248,15 @@ function download(report: Report) {
 
 function App() {
   const [state, setState] = useState(load)
-  const [date, setDate] = useState(dateKey())
+  // A null selection follows local today. A deliberately selected past date stays fixed.
+  const [today, setToday] = useState(dateKey)
+  const [pastDate, setPastDate] = useState<string | null>(null)
+  const date = pastDate ?? today
+  function setDate(value: string) {
+    const now = dateKey()
+    setToday(now)
+    setPastDate(value === now ? null : value)
+  }
   const [page, setPage] = useState<number>(0)
   const [menu, setMenu] = useState(false)
   const [query, setQuery] = useState('')
@@ -204,29 +270,32 @@ function App() {
   const [notice, setNotice] = useState('')
   const picker = useRef<HTMLInputElement>(null)
   const demo = state.active === 'demo'
-  const today = dateKey()
-  const lastToday = useRef(today)
   const stored = state[state.active]
   const book =
     demo && date === today && !stored.days[date]
       ? { ...stored, days: { ...stored.days, [date]: demoDay() } }
       : stored
   useEffect(() => {
+    // Keep the date (and any unsaved demo sample) pinned throughout a dialog.
+    if (modal) return
+    let timer: number
     function rollOver() {
-      if (modal) return
-      const now = dateKey()
-      if (demo && lastToday.current !== now && date === lastToday.current)
-        setDate(now)
-      lastToday.current = now
+      window.clearTimeout(timer)
+      const now = new Date()
+      setToday(dateKey(now))
+      const midnight = new Date(now)
+      midnight.setHours(24, 0, 0, 0)
+      timer = window.setTimeout(rollOver, midnight.getTime() - now.getTime())
     }
     rollOver()
-    const timer = setInterval(rollOver, 30000)
     window.addEventListener('focus', rollOver)
+    document.addEventListener('visibilitychange', rollOver)
     return () => {
-      clearInterval(timer)
+      window.clearTimeout(timer)
       window.removeEventListener('focus', rollOver)
+      document.removeEventListener('visibilitychange', rollOver)
     }
-  }, [demo, date, modal])
+  }, [modal])
   const day = book.days[date] ?? freshDay()
   const s = summarize(day)
   const cashCount =
@@ -477,14 +546,14 @@ function App() {
                   </button>
                   <button onClick={() => picker.current?.showPicker()}>
                     <CalendarDays />
-                    {date === dateKey() ? 'Today, ' : ''}
+                    {date === today ? 'Today, ' : ''}
                     {dateLabel(date)}
                   </button>
                   <input
                     aria-label="Select date"
                     ref={picker}
                     type="date"
-                    max={dateKey()}
+                    max={today}
                     value={date}
                     onChange={(e) => {
                       if (e.target.value && e.target.value <= dateKey())
@@ -493,7 +562,7 @@ function App() {
                   />
                   <button
                     aria-label="Next day"
-                    disabled={date >= dateKey()}
+                    disabled={date >= today}
                     onClick={() => setDate(shift(date, 1))}
                   >
                     <ChevronRight />
@@ -588,6 +657,12 @@ function App() {
                       />
                     </div>
                   ))}
+                  {s.issueCount > 0 && (
+                    <div className="receipt-warning" role="status">
+                      <AlertCircle />
+                      {checkLabel(s)}
+                    </div>
+                  )}
                   <footer className="spread">
                     {day.locked ? (
                       <span className="row positive">
@@ -605,10 +680,17 @@ function App() {
                         Review difference
                         <ChevronRight />
                       </button>
+                    ) : s.issueCount ? (
+                      <button
+                        className="link"
+                        onClick={() => open('Receipt discrepancies')}
+                      >
+                        Review receipts <ChevronRight />
+                      </button>
                     ) : (
                       <span className="row positive">
                         <CircleCheck />
-                        All matched
+                        {day.receiptCheck ? 'All matched' : 'Totals match'}
                       </span>
                     )}
                     {day.locked ? (
@@ -798,11 +880,14 @@ function App() {
                 >
                   <b>{dateLabel(r.date)}</b>
                   <span>
-                    {r.reopened
-                      ? 'Reopened'
+                    {r.reopened && 'Reopened · '}
+                    {r.day.receiptCheck?.issues.length
+                      ? checkLabel(summarize(r.day))
                       : summarize(r.day).mismatch
                         ? 'With difference'
-                        : 'Matched'}
+                        : r.day.receiptCheck
+                          ? 'All matched'
+                          : 'Totals match'}
                   </span>
                   <b>{money(summarize(r.day).counted!)}</b>
                   <ChevronRight />
@@ -833,8 +918,8 @@ function App() {
                 day={day}
                 date={date}
                 demo={demo}
-                onSave={(next) => {
-                  saveDay(next)
+                onSave={(next, comparison) => {
+                  saveBook(updateDay(book, date, next, comparison))
                   setNotice(
                     next.corrections !== day.corrections
                       ? 'Payment moved to UPI. Both channels match.'
@@ -845,6 +930,7 @@ function App() {
             )}
             {isEntry && (
               <fieldset disabled={day.locked}>
+                <p>Entry date · {dateLabel(date)}</p>
                 <label>
                   Entry type
                   <select
@@ -950,10 +1036,16 @@ function App() {
                 </p>
                 <ReportView day={day} />
                 <label>
-                  {s.mismatch
-                    ? 'Explain the difference'
-                    : 'Closing note (optional)'}
-                  <textarea name="note" maxLength={400} required={s.mismatch} />
+                  {s.issueCount
+                    ? 'Explain the unverified receipts'
+                    : s.mismatch
+                      ? 'Explain the difference'
+                      : 'Closing note (optional)'}
+                  <textarea
+                    name="note"
+                    maxLength={400}
+                    required={s.requiresNote}
+                  />
                 </label>
               </>
             )}
@@ -963,6 +1055,7 @@ function App() {
                 <textarea required name="note" maxLength={400} />
               </label>
             )}
+            {modal === 'Receipt discrepancies' && <ReportView day={day} />}
             {modal === 'Review difference' && (
               <>
                 <ReportView day={day} />
@@ -1136,6 +1229,7 @@ function App() {
               'Guide',
               'Check UPI',
               'Review difference',
+              'Receipt discrepancies',
               'Switch shop',
               'Closing report',
             ].includes(modal) &&
