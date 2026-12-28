@@ -1,38 +1,56 @@
-# Tillwise · Codex evidence pack
+# Tillwise · Codex Evidence Pack
 
-[Public repository](https://github.com/saurabhmj11/Tillwise) · [Runnable release 1.0.0](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.0.0) · 28 December 2026
+**Solo project by [saurabhmj11](https://github.com/saurabhmj11) · Workshop 28 December 2026 · Version 1.1.0**
 
-## What was built
+[Live demo](https://saurabhmj11.github.io/Tillwise/) · [Downloadable PDF](../output/pdf/Tillwise-Evidence.pdf) · [Release](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.1.0) · [Verified CI and deployment](https://github.com/saurabhmj11/Tillwise/actions/runs/52331670055)
 
-A shopkeeper can reconcile the physical drawer with daily cash movements and compare UPI separately. The demo shows ₹200 missing from cash. The difference review identifies same-amount entries to investigate and leaves corrections to the operator.
+## A result you can reproduce
 
-The challenge brief asked for a solo project covering eight stages. Inspecting the ShopLedger workshop app suggested this problem. Tillwise has separate source, fixtures and Git history. The [ShopLedger invoice PR](https://github.com/JayanGupta/ShopLedger/pull/846) is separate workshop work and is excluded from these project results.
+Choose **Check UPI → Try sample receipts**. The demo register expects ₹9,680 in cash and ₹14,900 in UPI. The drawer has ₹9,480. The day's six receipts total ₹15,100. Both sides add up to ₹24,580. The missing ₹200 is invisible to a combined-total test.
 
-## Lifecycle record
+Five receipts pair uniquely. The sixth matches a ₹200 cash sale at 19:10. Confirm the simulated payment and close the day. Cash and UPI both match. The report preserves the correction. Sales stay unchanged.
 
-| Stage | Codex work and decision | Checkable evidence |
+[Preview](review.png) · [Report](report.png) · [Duplicate file refusal](rejected.png) · [Repeatable steps](../README.md)
+
+## Eight stages
+
+| Stage | Codex capability and decision | Inspect the work |
 | --- | --- | --- |
-| Understand | Read the existing sales summary, credit ledger and order fields. Identified why sales alone cannot predict cash. No interviews claimed. | [Problem statement](plan.md), c3d70eb |
-| Plan | Defined the two-channel acceptance case, scope, field test and repository instructions. | [Plan](plan.md), [AGENTS.md](../AGENTS.md), c3d70eb |
-| Build | Implemented integer paise, channel calculations and immutable day updates. Built a local React interface with bundled fonts and an original SVG storefront. | [Ledger](../src/ledger.ts), [UI](../src/main.tsx), 7defa93 and 6087122 |
-| Test | Ran Node tests and offline Chrome flows at two widths. Fixed an ambiguous test locator matching both the report and history headings. | [Unit tests](../tests/ledger.test.ts), [Browser checks](../tests/smoke.mjs) |
-| Review | Inspected both layouts and found that shop renames could relabel earlier reports. Captured the shop name at close and added a regression case. | cbf3d0a, [desktop](desktop.png), [mobile](mobile.png) |
-| Document | Wrote a repeatable demo, accounting definitions, local data limitations and a validation plan. | [README](../README.md) and this pack |
-| Ship | Produced one offline HTML file with styles, scripts, fonts, illustration and licenses. Verified a reload and report download without networking. | Release index.html built from cbf3d0a |
-| Automate | Added an Actions workflow for pushes, PRs and manual runs. It checks the app before uploading the HTML and screenshots. | [Workflow](../.github/workflows/verify.yml), 4d659be. [GitHub Actions passed on e7bbbe3](https://github.com/saurabhmj11/Tillwise/actions/runs/52328398355). |
+| Understand | Read the workshop project's orders, sales summary and credit ledger. A collection raises the drawer without a new sale. A sale on credit does the reverse. | [Problem and exclusions](plan.md) · [Starting commit](https://github.com/saurabhmj11/Tillwise/commit/c3d70eb) |
+| Plan | Wrote the zero-net example first and set rules for rejecting weak evidence before implementing receipt review. | [Decision record](receipt-review.md) · [Test-first change](https://github.com/saurabhmj11/Tillwise/commit/8facfda) |
+| Build | Implemented integer paise, dated snapshots, local CSV validation and grouping by signed amount and minute. Separated the matching function from the confirmation UI. | [Ledger](../src/ledger.ts) · [Matcher](../src/receipts.ts) · [Preview](../src/ReceiptReview.tsx) |
+| Test | Ran deterministic calculations in Node. Compared grouped matching with removing one exact match at a time. Used Playwright to test a real file input, a cancelled preview, locked days, reload, download and isolation of the demo. | [Unit cases](../tests/ledger.test.ts) · [Generated cases](../tests/receipts.test.ts) · [Browser tests](../tests/smoke.mjs) |
+| Review | Inspected screenshots and historical report behavior. Added the missing shop name to snapshots. Fixed label and contrast defects found by axe. | [Snapshot fix](https://github.com/saurabhmj11/Tillwise/commit/cbf3d0a) · [Accessibility change](https://github.com/saurabhmj11/Tillwise/commit/ccd3030) |
+| Document | Described the CSV contract, data boundaries and example. Generated a linked PDF from HTML with browser screenshots and checked all four rendered pages. | [Guide](../README.md) · [Contributor rules](../AGENTS.md) · [PDF generator](../scripts/evidence.mjs) |
+| Ship | Built one offline HTML file including notices. Published to GitHub Pages and verified the hosted example in a clean browser. | [Live check](../tests/live.mjs) · [Releases](https://github.com/saurabhmj11/Tillwise/releases) |
+| Automate | GitHub Actions tests pushes and PRs. The deployment job depends on successful tests and publishes only the app build on main. | [Workflow](../.github/workflows/verify.yml) · [Deployment change](https://github.com/saurabhmj11/Tillwise/commit/69c7cb2) |
 
-## Model and effort
+## Model and reasoning-effort record
 
-One Codex session based on GPT-6 was used across all eight stages. The exact model selector and reasoning-effort setting were unavailable to the assistant. There were no observed model switches. No per-stage effort, token usage or time savings are inferred.
+The Codex Desktop thread metadata was read twice during the 1.1 work, before implementation and after the public demo check. This is a transcription of the two relevant fields. Personal and session identifiers are excluded.
 
-The most important judgment calls were separating credit from receipts, handling offsetting discrepancies and preserving prior reports. Repeatable arithmetic, type checks and browser interactions were verified with code. For later iterations, record the actual model and effort shown in the UI, task, rationale and result for each run. Retain a redacted screenshot or session export where available.
+```json
+{"model":"gpt-6.3-astra","reasoningEffort":"high"}
+```
 
-## Verification
+The two readings agreed. They describe the active thread. Version 1.0 did not capture exact per-turn effort. There is no claimed switch, token count, or reconstructed history. [Earlier pack](https://github.com/saurabhmj11/Tillwise/blob/v1.0.0/docs/evidence.md)
 
-- Windows, Node 24.21.0. The final `npm run check` passed eight tests, the TypeScript check and Vite build. Vite ignored two Lucide client directives in the browser bundle.
-- `npm run smoke` passed at 1440 × 960 and 390 × 844. Checked a same-amount hint, missing explanation, close, reload, download, reopen, recount, shop switch, creation, denomination counter, edit and history. These were viewport tests in Chrome on desktop.
-- Release SHA-256 is `917E3B6F120F3CFA9F708ADC2F9417352AB7EB3AB48E1C053AEB8F96FEB742D4` for the supplied 367,218-byte HTML file.
+| Work in this thread | Why that approach fit | Decision checked by |
+| --- | --- | --- |
+| Understand and plan payment correction | High effort was retained for the risk of explaining a real shortage with the wrong receipt. Amount-only matching was too weak. | Signed expenses, duplicate times, credit and incomplete count counterexamples |
+| Implement and review | High effort was retained for defining when a change is permitted and when a counted value must remain untouched. | A second calculation across 1,024 bounded inputs and browser confirmation checks |
+| Test, package, document and deploy | Repeated checks were handed to scripts and CI. The model interpreted findings and reviewed the output. No additional model run is needed for these scripts. | Node assertions, axe results, static PDF page bounds, HTTP status and a browser reload |
 
-## Before submitting
+## What changed after testing
 
-Confirm the workshop date and exact stage labels against the organizer's instructions. Run the field test and attach actual model and effort evidence. No independent shopkeeper feedback is claimed.
+- **Version 1.0** passed eight ledger tests. Its difference review could only look for an entry of the same amount. A renamed shop could relabel old reports before the snapshot fix.
+- **Version 1.1** passed 15 tests, including one that evaluates 1,024 generated small books. This covers a bounded input space with two distinct amounts, repeated rows and two cash counts. It does not prove correctness for arbitrary books.
+- **Browser review** found seven axe findings at each width across four views. Two controls omitted their displayed amounts from accessible names. Five text instances had insufficient contrast. After fixes, all eight scans reported zero violations under the selected WCAG 2.0 and 2.1 A/AA tags. These are automated checks, not a certification.
+- **Privacy check** opened the built file in offline Chrome at 390 and 1440 pixels. The test observed zero HTTP(S) requests during the flows, checked the absence of sample references in saved state and downloaded text, and verified demo reset preserved the personal book.
+- **Release check** ran on Windows with Node 24.21.0 and on GitHub Actions using Linux. The local HTML SHA-256 is `F72F4C2D8E0E16113D371EB766BA86437867FB57D625ED2F2F1AAF016161F3A5`. The separate Pages check returned HTTP 200 and kept the confirmed payment after reload.
+
+## Authorship and limits
+
+The participant supplied the challenge brief, workshop date, publication decisions and feedback that the trial went smoothly. Codex generated the implementation, tests, artwork and documentation under that direction. The workshop [ShopLedger invoice PR](https://github.com/JayanGupta/ShopLedger/pull/846) is separate. No workshop code, store records or repo history were copied into Tillwise.
+
+No independent shopkeeper study, time saving or field accuracy is claimed. A future [field test](plan.md) should observe whether users recognize an ambiguous match. The current release assumes a normalized CSV, one device and a single operator.

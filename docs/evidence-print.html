@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Tillwise | Codex Evidence Pack | v1.1.0</title>
+<link rel="stylesheet" href="../node_modules/@fontsource-variable/dm-sans/index.css">
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+body{margin:0;color:#173536;background:#e3efed;font:15.5px/1.5 'DM Sans Variable',Arial,sans-serif;print-color-adjust:exact}
+article{background:white;width:210mm;height:296.8mm;position:relative;break-after:page;margin:auto;padding:12mm 15mm}
+article:last-child{break-after:auto}
+header,footer,.flex{display:flex;justify-content:space-between;align-items:center;gap:16px}
+header,footer{font-size:13px;color:#466661;border-color:#c8ded7}
+header{padding-bottom:14px;border-bottom:1px solid #bad6d2;margin-bottom:30px}
+header strong{font-size:21px;color:#076a59;letter-spacing:-.7px}
+footer{position:absolute;left:15mm;right:15mm;bottom:10mm;border-top:1px solid #bad6d2;padding-top:12px}
+h1,h2,h3,p{margin:0}h1,h2{letter-spacing:-1.6px;line-height:1.08;color:#083e38}
+h1{font-size:47px;margin:9px 0 14px}h2{font-size:35px;margin:9px 0 18px}
+h3{font-size:19px;letter-spacing:-.4px;margin:19px 0 5px}
+p{color:#375054}
+.kicker{color:#097362;font-weight:750;font-size:12px;letter-spacing:1.7px;text-transform:uppercase}
+a{color:#006854;text-decoration:underline;text-underline-offset:3px;font-weight:680}
+.lede{font-size:18px;line-height:1.43}
+.dashboard{display:block;margin:22px 0 15px;width:100%;border-radius:10px;border:1px solid #d5e3e2}
+.nav{display:flex;gap:24px;margin-top:16px}
+table{border-collapse:collapse;width:100%;margin:15px 0}
+th,td{text-align:right;border-bottom:1px solid #dae6e5;padding:9px;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;background:#edf6f4;color:#415d5c}
+.demo{display:grid;grid-template-columns:292px 1fr;gap:27px;align-items:start;margin-top:24px}
+.demo img{width:100%;border-radius:15px;border:1px solid #d6e3e1}
+.demo h3:first-child{margin-top:0}
+.stage{display:grid;grid-template-columns:135px 1fr;gap:14px;border-top:1px solid #d6e3e1;padding:13px 0}
+.stage b{color:#066859;font-size:16px}.stage a{font-size:14px}
+.callout{padding:16px 18px;background:#eaf6f2;border-left:4px solid #0b806c;margin-top:20px}
+.metrics{background:#074d44;margin:22px 0 20px;padding:18px 22px;border-radius:12px;color:#fff}
+.metrics strong{display:block;font-size:29px;line-height:1.15;margin-bottom:4px}
+.metrics span{font-size:13px}
+code{font:13px monospace}
+</style></head><body>
+<article id="overview">
+<header><strong>Tillwise</strong><span>Codex Evidence Pack &nbsp; / &nbsp; Release 1.1.0</span></header>
+<div class="kicker">Solo project &nbsp; / &nbsp; Workshop 28 December 2026</div>
+<h1>The total was right.<br>The drawer was ₹200 short.</h1>
+<p class="lede">Tillwise helps small shops check cash and UPI separately at closing time. A receipt comparison can explain a shortage before the owner writes it off.</p>
+<img class="dashboard" src="desktop.png" alt="Tillwise dashboard showing a shortage in the demo shop">
+<p>Open the demo, select <b>Check UPI</b>, then <b>Try sample receipts</b>. The example uses synthetic data and runs in the browser. The downloadable app also works offline.</p>
+<div class="nav"><a href="https://saurabhmj11.github.io/Tillwise/">Try the demo</a><a href="https://github.com/saurabhmj11/Tillwise">Browse source</a><a href="https://github.com/saurabhmj11/Tillwise/releases/tag/v1.1.0">Download release</a></div>
+<footer><span>github.com/saurabhmj11/Tillwise</span><b>01 / 04</b></footer>
+</article>
+<article id="case">
+<header><strong>Tillwise</strong><span>Reproducible example &nbsp; / &nbsp; Synthetic data</span></header>
+<div class="kicker">The decision at the counter</div>
+<h2>Which payment explains the gap?</h2>
+<p>The register includes a ₹200 cash sale at 19:10. Six UPI receipts add up to ₹15,100. Five pair with UPI entries. The sixth has the exact minute and amount of that cash sale.</p>
+<table><thead><tr><th>Channel</th><th>Register</th><th>Count or file</th><th>Difference</th></tr></thead>
+<tbody><tr><td>Cash</td><td>₹9,680</td><td>₹9,480</td><td>−₹200</td></tr><tr><td>UPI</td><td>₹14,900</td><td>₹15,100</td><td>+₹200</td></tr><tr><td><b>Combined</b></td><td>₹24,580</td><td>₹24,580</td><td>₹0</td></tr></tbody></table>
+<div class="demo">
+<img src="review.png" alt="Phone preview requiring confirmation of the 19:10 sale">
+<div><h3>1. Inspect the preview</h3><p>Open the comparison. The entered UPI count stays unchanged until you choose to save. Dismiss it to verify this.</p>
+<h3>2. Check the receipt</h3><p>For this example, confirm the milk sale was paid by UPI. Move it and save the new UPI count. Cash and UPI now match. Sales stay unchanged.</p>
+<h3>3. Keep the explanation</h3><p>Close the day and view the report. It records the corrected entry without retaining the receipt reference. Reopening requires a reason and preserves the previous close.</p>
+<h3>When to stop</h3><p>Shared minutes and amounts can be coincidences. Ambiguous groups, incomplete counts and unresolved differences block the suggestion. A person must check the source receipt.</p></div>
+</div>
+<footer><a href="https://github.com/saurabhmj11/Tillwise/blob/main/docs/receipt-review.md">Read the acceptance cases</a><b>02 / 04</b></footer>
+</article>
+<article id="stages">
+<header><strong>Tillwise</strong><span>Engineering record &nbsp; / &nbsp; Eight stages</span></header>
+<div class="kicker">Codex capabilities and decisions</div>
+<h2>From a ledger gap to a tested release</h2>
+<div class="stage"><b>01 &nbsp; Understand</b><p>Codex inspected the workshop app’s order and credit flows. A payment on an old debt changes cash without a new sale. This motivated a separate closing book. <a href="https://github.com/saurabhmj11/Tillwise/blob/main/docs/plan.md">Problem statement</a></p></div>
+<div class="stage"><b>02 &nbsp; Plan</b><p>Set a hand-calculated example first. Cash ₹20 short and UPI ₹20 over must trigger review despite the net zero. Defined when a suggestion is unsafe. <a href="https://github.com/saurabhmj11/Tillwise/commit/8facfda">Acceptance cases and tests</a></p></div>
+<div class="stage"><b>03 &nbsp; Build</b><p>Implemented paise arithmetic and local comparisons in TypeScript. Kept raw reference IDs out of persisted data. React renders the preview. <a href="https://github.com/saurabhmj11/Tillwise/commit/fcb5c92">Matching logic</a> · <a href="https://github.com/saurabhmj11/Tillwise/commit/6a98894">Confirmation flow</a></p></div>
+<div class="stage"><b>04 &nbsp; Test</b><p>Codex ran Node tests and Playwright with networking disabled. Cases include duplicate references, cancelling a preview, locking, reopening and downloading a report. <a href="https://github.com/saurabhmj11/Tillwise/tree/main/tests">Test suite</a></p></div>
+<div class="stage"><b>05 &nbsp; Review</b><p>Visual inspection and axe checks exposed low contrast and screen-reader names that omitted visible amounts. Both were fixed. <a href="https://github.com/saurabhmj11/Tillwise/commit/ccd3030">Review changes</a></p></div>
+<div class="stage"><b>06 &nbsp; Document</b><p>Recorded the CSV contract, a reproducible demo, privacy limits and contributor rules. <a href="https://github.com/saurabhmj11/Tillwise/blob/main/AGENTS.md">AGENTS.md</a> · <a href="https://github.com/saurabhmj11/Tillwise/blob/main/docs/evidence.md">Evidence index</a></p></div>
+<div class="stage"><b>07 &nbsp; Ship</b><p>Packaged styles, fonts, scripts, artwork and notices in one file. Checked a fresh build in Chrome. <a href="https://github.com/saurabhmj11/Tillwise/releases">Published versions</a></p></div>
+<div class="stage"><b>08 &nbsp; Automate</b><p>GitHub Actions runs the checks, saves screenshots and deploys the tested build from main to Pages. <a href="https://github.com/saurabhmj11/Tillwise/actions/workflows/verify.yml">Run history</a></p></div>
+<footer><a href="https://github.com/saurabhmj11/Tillwise/commits/main/">Inspect commit history</a><b>03 / 04</b></footer>
+</article>
+<article id="evidence">
+<header><strong>Tillwise</strong><span>Verification &nbsp; / &nbsp; Model and effort</span></header>
+<div class="kicker">What the evidence supports</div>
+<h2>How the work was checked</h2>
+<div class="metrics flex"><span><strong>15</strong>Node tests passed</span><span><strong>1,024</strong>Generated small books</span><span><strong>2</strong>Browser widths</span><span><strong>8</strong>Accessibility scans</span></div>
+<h3>Model and reasoning effort</h3>
+<p>Codex Desktop reported <b>gpt-6.3-astra</b> with <b>high</b> reasoning effort for the active thread when checked during the 1.1 review. That observation does not establish historical turn settings. No model switches or token savings are claimed.</p>
+<h3>Where judgment mattered</h3>
+<p>Accepting an incorrect correction can hide a cash loss. The review focused on competing explanations, expenses with the opposite sign, credit sales and whether the person at the till has enough evidence to act. A design based on amount alone was rejected.</p>
+<h3>Where executable checks were stronger</h3>
+<p>For a bounded set of small books, a second calculation removed exact matches one at a time and checked the remainder. It agreed with the grouped comparison on all 1,024 cases. This is a test of a specific input space, not a general proof.</p>
+<h3>Browser evidence</h3>
+<p>At 390 and 1440 pixels, four views had seven automated findings per width before fixes and zero after. The offline flow also checked for HTTP requests and stored reference IDs. These checks do not replace testing with assistive technology or a real device.</p>
+<div class="callout"><b>Scope of feedback</b><p>The participant reported a smooth trial. No independent shopkeeper study or measured time saving is claimed. Next, observe whether an operator can explain an ambiguous match before touching the ledger.</p></div>
+<div class="nav"><a href="https://github.com/saurabhmj11/Tillwise/blob/main/tests/receipts.test.ts">Generated cases</a><a href="https://github.com/saurabhmj11/Tillwise/blob/main/tests/smoke.mjs">Browser checks</a></div>
+<footer><span>Solo project by saurabhmj11 · Workshop starter excluded</span><b>04 / 04</b></footer>
+</article>
+</body></html>

@@ -4,7 +4,7 @@
 
 The original demo has ₹9,480 in the drawer against ₹9,680 expected. The manual UPI count and register both say ₹14,900. Version 1.0 suggests checking entries for ₹200. It cannot distinguish a lost note from a sale recorded as cash when the customer actually scanned the QR code.
 
-Try the six synthetic UPI rows in the next release. They total ₹15,100. Adding that to the counted cash gives ₹24,580, exactly the expected total. A total-only check would miss two errors. The extra receipt is at 19:10, when the register shows a ₹200 cash sale for milk and dairy.
+Try the six synthetic UPI rows in version 1.1. They total ₹15,100. Adding that to the counted cash gives ₹24,580, exactly the expected total. A total-only check would miss both differences. The extra receipt is at 19:10, when the register shows a ₹200 cash sale for milk and dairy.
 
 ## Decision before implementation
 
@@ -23,6 +23,6 @@ The rule deliberately misses clock drift, split payments and payments entered as
 | Bad date, repeated reference or invalid amount | Reject the entire batch. |
 | Locked day | Refuse edits. Original reports survive a later correction. |
 
-## Evidence to collect
+## Verification
 
-Run the same fixtures in Node and the offline browser. Capture preview, confirmation, report, and the rejected-file state. Verify zero network requests from the offline file and no persisted receipt references. Compare the decision against an independent remove-and-recount check on generated small books.
+The same sample ran in Node and offline Chrome. [Results and screenshots](evidence.md) include a duplicate file rejection, the proposed correction, the saved report and the comparison with a separate remove-and-recount check.

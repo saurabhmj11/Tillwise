@@ -8,7 +8,9 @@
     "build": "tsc --noEmit && vite build && node scripts/notices.mjs",
     "test": "node --test tests/*.test.ts",
     "check": "npm test && npm run build",
-    "smoke": "node tests/smoke.mjs"
+    "smoke": "node tests/smoke.mjs",
+    "evidence": "node scripts/evidence.mjs",
+    "verify:live": "node tests/live.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^6.0.0",
