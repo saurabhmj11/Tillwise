@@ -2,11 +2,13 @@
 
 An offline closing book for a small shop. Check physical cash and net UPI receipts separately, track credit sales, and keep a report of each close.
 
+[Download Tillwise 1.0.0](https://github.com/saurabhmj11/Tillwise/releases/download/v1.0.0/Tillwise-1.0.0.zip) · [Codex evidence pack](docs/evidence.md) · [Automated checks](https://github.com/saurabhmj11/Tillwise/actions/workflows/verify.yml)
+
 ![Tillwise desktop demo](docs/desktop.png)
 
 ## Try it in two minutes
 
-Open the release's index.html in Chrome. The app works without a server. Keep the same file path and browser profile for subsequent visits.
+Extract the release ZIP and open index.html in Chrome. The app works without a server. Keep the same file path and browser profile for subsequent visits.
 
 1. The demo expects ₹9,680 cash and ₹14,900 UPI. The drawer has ₹9,480. Choose **Review difference** to find the ₹200 entry worth checking. A matching amount alone does not establish a cause.
 2. Choose **Close day**, explain the shortage, and save. Choose **View report** to download a text copy.

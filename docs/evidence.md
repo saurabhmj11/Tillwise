@@ -1,6 +1,6 @@
 # Tillwise · Codex evidence pack
 
-Local release 1.0.0 · 28 December 2026
+[Public repository](https://github.com/saurabhmj11/Tillwise) · [Runnable release 1.0.0](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.0.0) · 28 December 2026
 
 ## What was built
 
@@ -19,7 +19,7 @@ The challenge brief asked for a solo project covering eight stages. Inspecting t
 | Review | Inspected both layouts and found that shop renames could relabel earlier reports. Captured the shop name at close and added a regression case. | cbf3d0a, [desktop](desktop.png), [mobile](mobile.png) |
 | Document | Wrote a repeatable demo, accounting definitions, local data limitations and a validation plan. | [README](../README.md) and this pack |
 | Ship | Produced one offline HTML file with styles, scripts, fonts, illustration and licenses. Verified a reload and report download without networking. | Release index.html built from cbf3d0a |
-| Automate | Added an Actions workflow for pushes, PRs and manual runs. It checks the app before uploading the HTML and screenshots. | [Workflow](../.github/workflows/verify.yml), 4d659be. Local checks ran. Hosted execution remains unverified. |
+| Automate | Added an Actions workflow for pushes, PRs and manual runs. It checks the app before uploading the HTML and screenshots. | [Workflow](../.github/workflows/verify.yml), 4d659be. [GitHub Actions passed on e7bbbe3](https://github.com/saurabhmj11/Tillwise/actions/runs/52328398355). |
 
 ## Model and effort
 
@@ -35,4 +35,4 @@ The most important judgment calls were separating credit from receipts, handling
 
 ## Before submitting
 
-Confirm the workshop date and exact stage labels against the organizer's instructions. Run the field test, attach actual model and effort evidence, and add the public repository and release links after publication. No public Tillwise repository or independent shopkeeper feedback is claimed.
+Confirm the workshop date and exact stage labels against the organizer's instructions. Run the field test and attach actual model and effort evidence. No independent shopkeeper feedback is claimed.
