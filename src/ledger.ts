@@ -15,6 +15,8 @@ export type Day = {
   entries: Entry[]
   locked: boolean
   corrections?: {
+    entryId?: string
+    kind?: Kind
     title: string
     time: string
     amount: number
@@ -109,11 +111,37 @@ export function summarize(day: Day) {
   }
 }
 
+function validCorrections(previous: Day | undefined, day: Day) {
+  if (!day.corrections?.length) return day
+  const entries = new Map(day.entries.map((e) => [e.id, e]))
+  const corrections = day.corrections.filter((c) => {
+    const matches = (e: Entry) =>
+      e.channel === 'upi' &&
+      e.kind !== 'Credit sale' &&
+      e.title === c.title &&
+      e.time === c.time &&
+      (e.kind === 'Expense' ? -e.amount : e.amount) === c.amount
+    if (c.entryId !== undefined) {
+      const e = entries.get(c.entryId)
+      return e && matches(e) && e.kind === c.kind
+    }
+    // Older releases had no entry ID. Never transfer an old claim to a lookalike.
+    const candidates = (previous ?? day).entries.filter(matches)
+    if (candidates.length !== 1) return false
+    const e = entries.get(candidates[0].id)
+    return e && matches(e) && e.kind === candidates[0].kind
+  })
+  return { ...day, corrections }
+}
+
 export function updateDay(book: Book, date: string, day: Day) {
   if (book.days[date]?.locked) throw Error('Reopen the day before editing.')
   if (day.opening < 0 || (day.cash ?? 0) < 0)
     throw Error('Cash cannot be negative.')
-  return { ...book, days: { ...book.days, [date]: day } }
+  return {
+    ...book,
+    days: { ...book.days, [date]: validCorrections(book.days[date], day) },
+  }
 }
 
 export function closeDay(book: Book, date: string, note: string): Book {
@@ -147,8 +175,7 @@ export function reopenDay(book: Book, date: string, reason: string): Book {
   }
 }
 
-export function demoBook(today: string): Book {
-  const book = freshBook('Sharma Kirana')
+export function demoDay(): Day {
   const rows: [string, string, Kind, Channel, number][] = [
     ['19:42', 'Grocery sale', 'Sale', 'upi', 850],
     ['19:28', 'Ravi Kumar', 'Collection', 'cash', 650],
@@ -165,7 +192,7 @@ export function demoBook(today: string): Book {
     ['10:30', 'Catering supplies', 'Sale', 'upi', 6000],
     ['09:50', 'Staples', 'Sale', 'cash', 3500],
   ]
-  book.days[today] = {
+  return {
     opening: 200000,
     cash: 948000,
     upi: 1490000,
@@ -179,6 +206,11 @@ export function demoBook(today: string): Book {
       amount: amount * 100,
     })),
   }
+}
+
+export function demoBook(today: string): Book {
+  const book = freshBook('Sharma Kirana')
+  book.days[today] = demoDay()
   const yesterday = shift(today, -1)
   book.days[yesterday] = {
     ...freshDay(),

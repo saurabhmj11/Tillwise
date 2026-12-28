@@ -122,6 +122,8 @@ export function confirmCorrection(day: Day, payments: Payment[]): Day {
     corrections: [
       ...(day.corrections ?? []),
       {
+        entryId: candidate.id,
+        kind: candidate.kind,
         time: candidate.time,
         title: candidate.title,
         amount: issues[0].amount,

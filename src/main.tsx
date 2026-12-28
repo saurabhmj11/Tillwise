@@ -40,6 +40,7 @@ import {
   freshDay,
   freshBook,
   demoBook,
+  demoDay,
   summarize,
   closeDay,
   reopenDay,
@@ -202,8 +203,30 @@ function App() {
   const [counts, setCounts] = useState<Record<number, number>>({})
   const [notice, setNotice] = useState('')
   const picker = useRef<HTMLInputElement>(null)
-  const book = state[state.active]
   const demo = state.active === 'demo'
+  const today = dateKey()
+  const lastToday = useRef(today)
+  const stored = state[state.active]
+  const book =
+    demo && date === today && !stored.days[date]
+      ? { ...stored, days: { ...stored.days, [date]: demoDay() } }
+      : stored
+  useEffect(() => {
+    function rollOver() {
+      if (modal) return
+      const now = dateKey()
+      if (demo && lastToday.current !== now && date === lastToday.current)
+        setDate(now)
+      lastToday.current = now
+    }
+    rollOver()
+    const timer = setInterval(rollOver, 30000)
+    window.addEventListener('focus', rollOver)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('focus', rollOver)
+    }
+  }, [demo, date, modal])
   const day = book.days[date] ?? freshDay()
   const s = summarize(day)
   const cashCount =

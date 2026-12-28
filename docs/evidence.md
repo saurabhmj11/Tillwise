@@ -1,5 +1,13 @@
 # Tillwise · Codex Evidence Pack
 
+## Regression checks after 1.1.0
+
+The [first regression commit](../tests/rollover.mjs) was recorded as `62f05d8` before the fixes. Running `node tests/rollover.mjs` on the old build found zero instances of the expected ₹200 shortage on the next date. Running `node --test tests/corrections.test.ts` found one stale correction after both an edit and a deletion. The unrelated-edit control passed.
+
+After the fixes I ran `npm run check` on Windows with Node 24. All 20 closing-book tests passed, followed by TypeScript and the production build. Vite ignored the two Lucide client directives. [Correction tests](../tests/corrections.test.ts) cover edits, deletion, identical replacements, older records without IDs, preservation of unrelated entries and previous report snapshots.
+
+I then ran `npm run smoke`. Offline Chrome passed at 1440 and 390 pixels with zero findings on the eight automated accessibility scans. The additional browser test used a simulated Asia/Kolkata clock, reloaded a stored demo on 29 December, edited the new sample, reloaded again and advanced to 30 December. It checked that the saved personal book, older demo day and report list were unchanged. These are local checks of the revised build. The 1.1.0 release record below describes the earlier version.
+
 **Solo project by [saurabhmj11](https://github.com/saurabhmj11) · Workshop 28 December 2026 · Version 1.1.0**
 
 [Live demo](https://saurabhmj11.github.io/Tillwise/) · [Downloadable PDF](../output/pdf/Tillwise-Evidence.pdf) · [Release](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.1.0) · [Verified CI and deployment](https://github.com/saurabhmj11/Tillwise/actions/runs/52331670055)
