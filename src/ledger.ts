@@ -14,6 +14,12 @@ export type Day = {
   upi: number | null
   entries: Entry[]
   locked: boolean
+  corrections?: {
+    title: string
+    time: string
+    amount: number
+    checkedAt: string
+  }[]
 }
 export type Report = {
   shop: string
