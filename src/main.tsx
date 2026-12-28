@@ -47,12 +47,11 @@ import {
   paise,
 } from './ledger'
 import type { Book, Channel, Entry, Kind, Report, Day } from './ledger'
+import { ReceiptReview } from './ReceiptReview'
+import { money } from './money'
 import '@fontsource-variable/dm-sans'
 import './style.css'
 
-const fmt = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 })
-const money = (n: number) =>
-  (n < 0 ? '−' : '') + '₹' + fmt.format(Math.abs(n) / 100)
 const dateLabel = (key: string) =>
   new Date(key + 'T12:00').toLocaleDateString('en-GB', {
     day: 'numeric',
@@ -153,6 +152,17 @@ function download(report: Report) {
         money(day[c]! - totals[c]),
     ),
     'Net difference ' + money(totals.variance!),
+    ...(day.corrections ?? []).map(
+      (c) =>
+        'Cash → UPI | ' +
+        c.title +
+        ' | ' +
+        c.time +
+        ' | ' +
+        money(c.amount) +
+        ' | confirmed ' +
+        c.checkedAt,
+    ),
     'Closing note: ' + (note || '—'),
     ...(reopened ? ['Reopened: ' + reopened] : []),
     '',
@@ -171,7 +181,8 @@ function download(report: Report) {
   link.href = URL.createObjectURL(
     new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' }),
   )
-  link.download = 'Tillwise-' + date + '.txt'
+  link.download =
+    'Tillwise-' + date + '-' + closedAt.replace(/[^0-9]/g, '') + '.txt'
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 1000)
 }
@@ -281,6 +292,11 @@ function App() {
           entries: entries.sort((a, b) => b.time.localeCompare(a.time)),
         })
         setNotice('Entry saved')
+      } else if (modal === 'Reset demo' && demo) {
+        save({ ...state, demo: demoBook(dateKey()) })
+        go(0)
+        setDate(dateKey())
+        setNotice('Demo restored. Personal records unchanged.')
       } else if (modal === 'Delete entry') {
         saveDay({
           entries: day.entries.filter((item) => item.id !== entry?.id),
@@ -505,16 +521,25 @@ function App() {
                   <header>
                     <h2>Reconciliation</h2>
                     {!day.locked && (
-                      <button
-                        className="link"
-                        onClick={() => {
-                          setCounts({})
-                          open('Cash calculator')
-                        }}
-                      >
-                        <Calculator />
-                        Count cash
-                      </button>
+                      <div className="row checkTools">
+                        <button
+                          className="link"
+                          onClick={() => open('Check UPI')}
+                        >
+                          <ScanLine />
+                          Check UPI
+                        </button>
+                        <button
+                          className="link"
+                          onClick={() => {
+                            setCounts({})
+                            open('Cash calculator')
+                          }}
+                        >
+                          <Calculator />
+                          Count cash
+                        </button>
+                      </div>
                     )}
                   </header>
                   <div className="grid head">
@@ -776,8 +801,23 @@ function App() {
         </div>
       )}
       {modal && (
-        <Modal title={modal} dismiss={() => open()}>
+        <Modal key={modal} title={modal} dismiss={() => open()}>
           <form onSubmit={submit}>
+            {modal === 'Check UPI' && (
+              <ReceiptReview
+                day={day}
+                date={date}
+                demo={demo}
+                onSave={(next) => {
+                  saveDay(next)
+                  setNotice(
+                    next.corrections !== day.corrections
+                      ? 'Payment moved to UPI. Both channels match.'
+                      : 'UPI count saved. Entries unchanged.',
+                  )
+                }}
+              />
+            )}
             {isEntry && (
               <fieldset disabled={day.locked}>
                 <label>
@@ -934,7 +974,15 @@ function App() {
                     </div>
                   )
                 })}
-                <button type="button" className="primary" onClick={() => go(1)}>
+                <button
+                  type="button"
+                  className="primary"
+                  onClick={() => open('Check UPI')}
+                >
+                  <ScanLine />
+                  Check UPI
+                </button>
+                <button type="button" className="link" onClick={() => go(1)}>
                   Check transactions
                   <ArrowRight />
                 </button>
@@ -947,6 +995,12 @@ function App() {
                 </b>
                 <p>Saved {new Date(selected.closedAt).toLocaleString()}</p>
                 <ReportView day={selected.day} />
+                {selected.day.corrections?.map((c) => (
+                  <p key={c.checkedAt}>
+                    Confirmed Cash → UPI · {c.title} · {c.time} ·{' '}
+                    {money(c.amount)}
+                  </p>
+                ))}
                 {selected.note && <p>{selected.note}</p>}
                 {selected.reopened && <p>Reopened · {selected.reopened}</p>}
                 <button
@@ -981,6 +1035,12 @@ function App() {
                 </button>
               </>
             )}
+            {modal === 'Reset demo' && demo && (
+              <p>
+                Replace all demo entries and reports with the original sample?
+                Your personal shop will stay unchanged.
+              </p>
+            )}
             {modal === 'Settings' && (
               <>
                 <label>
@@ -1005,6 +1065,15 @@ function App() {
                   Switch shop
                   <ArrowRight />
                 </button>
+                {demo && (
+                  <button
+                    type="button"
+                    className="link"
+                    onClick={() => open('Reset demo')}
+                  >
+                    Reset demo
+                  </button>
+                )}
               </>
             )}
             {modal === 'Guide' && (
@@ -1023,8 +1092,8 @@ function App() {
                 <b>3. Compare both channels</b>
                 <p>
                   Enter all cash in the drawer and the net UPI amount for the
-                  day. Check any difference against Transactions. Tap an entry
-                  to edit it.
+                  day. Choose Check UPI to compare a CSV or try sample receipts
+                  in the demo. Tap an entry in Transactions to edit it.
                 </p>
                 <b>4. Close and download</b>
                 <p>
@@ -1040,6 +1109,7 @@ function App() {
             )}
             {![
               'Guide',
+              'Check UPI',
               'Review difference',
               'Switch shop',
               'Closing report',
@@ -1061,10 +1131,14 @@ function App() {
                   </button>
                   <button
                     className={
-                      'primary ' + (modal === 'Delete entry' ? 'danger' : '')
+                      'primary ' +
+                      (['Delete entry', 'Reset demo'].includes(modal)
+                        ? 'danger'
+                        : '')
                     }
                   >
                     {modal === 'Close day' ||
+                    modal === 'Reset demo' ||
                     modal === 'Reopen day' ||
                     modal === 'Delete entry'
                       ? modal

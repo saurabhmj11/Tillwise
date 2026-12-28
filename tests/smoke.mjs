@@ -1,6 +1,7 @@
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import { readFile, mkdir } from 'node:fs/promises'
+import { sampleCSV } from '../src/receipts.ts'
 
 const browser = await chromium.launch({
   channel: process.env.CI ? undefined : 'chrome',
@@ -15,6 +16,10 @@ try {
     })
     page.setDefaultTimeout(4000)
     const errors = []
+    const network = []
+    page.on('request', (req) => {
+      if (/^https?:/.test(req.url())) network.push(req.url())
+    })
     page.on('pageerror', (err) => errors.push(err.message))
     const button = (name) => page.getByRole('button', { name, exact: true })
     const click = (name) => button(name).click()
@@ -84,6 +89,61 @@ try {
     await nav('Close history')
     await page.locator('.report').click()
     await page.getByText('Closing report', { exact: true }).waitFor()
+    await click('Dismiss')
+    await nav('My shop Personal shop')
+    await click('Switch to Sharma Kirana')
+    await nav('Settings')
+    await click('Reset demo')
+    await confirm('Reset demo')
+    await click('Check UPI')
+    const dialog = page.getByRole('dialog')
+    const date = await page.getByLabel('Select date').inputValue()
+    const csv = sampleCSV(date)
+    const file = (contents) =>
+      page
+        .locator('input[type=file]')
+        .setInputFiles({
+          name: 'receipts.csv',
+          mimeType: 'text/csv',
+          buffer: Buffer.from(contents),
+        })
+    await file(csv + '\n' + csv.split('\n')[1])
+    await page.getByText(/Duplicate reference/).waitFor()
+    await dialog.screenshot({ path: 'test-results/rejected-' + width + '.png' })
+    await file(csv)
+    await page.getByText('Same total, different channels').waitFor()
+    await click('Dismiss')
+    await page.getByText('₹200 short', { exact: true }).waitFor()
+    await click('Check UPI')
+    await click('Try sample receipts')
+    const apply = button('Move to UPI and save ₹15,100')
+    assert.ok(await apply.isDisabled())
+    assert.ok(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth))
+    await dialog.screenshot({ path: 'test-results/review-' + width + '.png' })
+    await page.getByRole('checkbox').check()
+    await apply.click()
+    await page.getByText('All matched').waitFor()
+    await click('Close day')
+    await confirm('Close day')
+    await page.reload()
+    await click('View report')
+    await page.getByText(/Confirmed Cash → UPI/).waitFor()
+    await dialog.screenshot({ path: 'test-results/report-' + width + '.png' })
+    assert.ok(
+      !(await page.evaluate(() => localStorage.getItem('tillwise-1'))).includes(
+        'SAMPLE-',
+      ),
+    )
+    const changed = page.waitForEvent('download')
+    await click('Download report')
+    const receiptReport = await readFile(await (await changed).path(), 'utf8')
+    assert.match(receiptReport, /Cash → UPI \| Milk & dairy/)
+    assert.doesNotMatch(receiptReport, /SAMPLE-/)
+    await click('Dismiss')
+    await nav('Sharma Kirana Demo shop')
+    await click('Switch to My shop')
+    await page.getByText('Test sale').waitFor()
+    assert.deepEqual(network, [])
     assert.deepEqual(errors, [])
     console.log('PASS offline browser at ' + width + 'px')
     await page.close()

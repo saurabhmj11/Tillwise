@@ -675,6 +675,138 @@ form footer button.short {
   gap: 14px;
   grid-template-columns: repeat(3, 1fr);
 }
+.checkTools {
+  gap: 18px;
+}
+.receiptReview {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.receiptReview > *,
+.receiptReview .flag > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.receiptReview .muted {
+  font-size: 12px;
+}
+.upload {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 21px 8px;
+  border: 1px dashed #8dbbb3;
+  border-radius: 10px;
+  color: #076b59;
+  background: #f5fcfa;
+}
+.upload:focus-within {
+  outline: 3px solid #50bca8;
+}
+.upload input {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.template pre {
+  background: #f4f7f8;
+  white-space: pre-wrap;
+  font-size: 12px;
+  padding: 13px;
+  border-radius: 8px;
+  line-height: 1.65;
+}
+.template p,
+.unpaired p {
+  font-size: 13px;
+}
+.comparison {
+  display: grid;
+  grid-template-columns: auto 1fr 1fr;
+  gap: 12px 7px;
+  text-align: right;
+  padding: 14px;
+  background: #f5f8f8;
+  border-radius: 10px;
+}
+.comparison :nth-child(3n + 1) {
+  text-align: left;
+}
+.comparison span {
+  font-size: 12px;
+  color: #54696e;
+}
+.flag {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  border-radius: 10px;
+  background: #fff5e7;
+  color: #894a13;
+  padding: 14px;
+}
+.flag p {
+  color: #864f1f;
+  margin-top: 5px;
+}
+.proposal {
+  border: 1px solid #c5e7df;
+  padding: 14px;
+  border-radius: 10px;
+}
+.proposal p {
+  margin-top: 5px;
+}
+.proposal p:first-of-type {
+  font-weight: 650;
+  color: #087464;
+}
+.acknowledge {
+  line-height: 1.45;
+  cursor: pointer;
+}
+.acknowledge input {
+  accent-color: #087a68;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.unpaired {
+  max-height: 210px;
+  overflow: auto;
+  border-block: 1px solid var(--line);
+}
+.unpaired > div {
+  padding: 10px 0;
+}
+.unpaired > div + div {
+  border-top: 1px solid var(--line);
+}
+.unpaired span {
+  color: #954316;
+}
+@media (max-width: 680px) {
+  .checkTools {
+    gap: 12px;
+    font-size: 13px;
+  }
+  .checkTools svg {
+    display: none;
+  }
+  .recon header {
+    flex-wrap: wrap;
+  }
+  .receiptReview {
+    gap: 13px;
+  }
+  .receiptReview .primary {
+    white-space: normal;
+  }
+}
 @media (min-width: 1500px) {
   .hero {
     min-height: 217px;
