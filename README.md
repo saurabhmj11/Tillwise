@@ -4,7 +4,9 @@
 
 Tillwise is a closing book for small shops that take cash, UPI and credit. Compare the register against a counted drawer and a day of UPI receipts. See the effect of a correction before committing it. Everything runs locally in the browser.
 
-[Try the live demo](https://saurabhmj11.github.io/Tillwise/) · [Download the offline app](https://github.com/saurabhmj11/Tillwise/releases/download/v1.1.0/Tillwise-1.1.0.zip) · [Codex evidence pack](docs/evidence.md) · [Four-page PDF](output/pdf/Tillwise-Evidence.pdf)
+**Closing book 1.1.1 · Local release candidate.** To try these fixes, build this checkout and open `dist/index.html` in Chrome. The [hosted demo](https://saurabhmj11.github.io/Tillwise/) and [published 1.1.0 ZIP](https://github.com/saurabhmj11/Tillwise/releases/download/v1.1.0/Tillwise-1.1.0.zip) are separate from this local check.
+
+[Local checks](#local-checks-for-111) · [Codex evidence pack](docs/evidence.md) · [Four-page PDF](output/pdf/Tillwise-Evidence.pdf)
 
 ![The demo shop has ₹9,480 in cash against ₹9,680 expected](docs/desktop.png)
 
@@ -23,11 +25,19 @@ To replay, open **Settings → Reset demo**. On a phone, find Settings in the up
 
 ## Use your own book
 
-For offline use, extract the release ZIP and open `index.html` in Chrome. Keep the file at the same path. Select the shop name and **Switch to My shop**. Set opening cash with the pencil, add transactions, then count the drawer and enter net UPI or compare a CSV.
+Keep the offline HTML file at the same path in the same browser profile. Select the shop name and **Switch to My shop**. Set opening cash with the pencil, add transactions, then count the drawer and enter net UPI or compare a CSV.
 
 - Expected balance equals opening cash plus paid sales and collections, less expenses. Credit sales stay separate until collected. UPI actual means receipts less UPI expenses for that date.
 - Enter rupees with up to two decimal places. Use the calculator to count notes and coins. It stores the total only.
 - Explain unresolved differences before closing. The app records a snapshot. Reopening requires a reason.
+
+### What changed in 1.1.1
+
+**Receipt review (finding 1).** A balanced manual count says **Totals match**. **All matched** requires a saved comparison with every receipt paired and both channels balanced. For example, set demo cash to ₹9,680 and save one ₹14,900 receipt at 06:01 in place of the five UPI payments. The old screen said **All matched**. The new one says **Totals match, receipts unverified (6 groups)**. Add a note to close. The report keeps the unresolved groups, including ambiguous matches. Changing entries or the UPI count clears the current comparison. Compare again to check the revised book.
+
+**Working past midnight (finding 4).** The current-day view advances to the new local date in both shops. A date you selected in the past stays put. If an entry is open at midnight, check the date on the form. Saving posts to that date before the current-day view advances.
+
+Two earlier fixes are included. A missing demo day gets fresh sample entries without changing the personal book or saved reports. Editing or deleting a corrected entry removes its old correction from subsequent closes. Earlier reports keep their original details.
 
 ### Optional UPI comparison
 
@@ -45,20 +55,19 @@ The app checks the exact minute and signed amount. It offers one cash-to-UPI cha
 
 ## Privacy and limitations
 
-Use synthetic data for the hosted demo. For real records, prefer a dedicated local browser profile. No login, analytics, bank connection or cloud backup. Files and receipt references are discarded after comparison. Counts, transactions and confirmed changes stay in browser storage. Other users of that profile can see them. Different profiles, file paths and the hosted site have separate storage. Avoid concurrent edits. Clearing storage may lose the book. Downloaded reports are human-readable snapshots and cannot be imported.
+Use synthetic data for the hosted demo. For real records, prefer a dedicated local browser profile. No login, analytics, bank connection or cloud backup. Tillwise does not save imported files or payment references. Browser storage holds the book, closing notes, corrections, matched counts and unresolved groups by minute, signed amount, reason and counts. Keep private identifiers out of free-text fields. Other users of that profile can see them. Different profiles, file paths and the hosted site have separate storage. Avoid concurrent edits. Clearing storage may lose the book. Downloaded reports are human-readable snapshots and cannot be imported.
 
-## Reproduce the checks
+## Local checks for 1.1.1
 
-Use Node 24, npm and Chrome. CI uses Playwright Chromium.
+On Windows with Node 24.21.0, npm 11.19.0 and Chrome, we ran the following commands in an isolated checkout.
 
 ```sh
-npm ci
+npm ci --no-audit --no-fund
 npm run check
 npm run smoke
 npm run evidence
-npm run verify:live
 ```
 
-The first three commands install dependencies, run the unit suite, build a single-file app and test it offline. The last two regenerate the evidence PDF and test the deployed sample separately. Run `npm run dev` for development.
+All 24 Node tests passed. TypeScript and the single-file production build passed. Offline Chrome passed at 1440 and 390 pixels, with zero findings across eight automated axe scans. A simulated clock tested midnight in both shops. The evidence command generates the PDF. These results cover the local build only. [Detailed results and limits](docs/evidence.md)
 
 [AGENTS.md](AGENTS.md) · [Plan](docs/plan.md) · [Automated runs](https://github.com/saurabhmj11/Tillwise/actions) · [Releases](https://github.com/saurabhmj11/Tillwise/releases)

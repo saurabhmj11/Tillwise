@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Tillwise | Codex Evidence Pack | v1.1.0</title>
+<head><meta charset="utf-8"><title>Tillwise | Codex Evidence Pack | 1.1.1 local candidate</title>
 <link rel="stylesheet" href="../node_modules/@fontsource-variable/dm-sans/index.css">
 <style>
 @page{size:A4;margin:0}
@@ -38,13 +38,13 @@ th{font-size:13px;background:#edf6f4;color:#415d5c}
 code{font:13px monospace}
 </style></head><body>
 <article id="overview">
-<header><strong>Tillwise</strong><span>Codex Evidence Pack &nbsp; / &nbsp; Release 1.1.0</span></header>
+<header><strong>Tillwise</strong><span>Codex Evidence Pack &nbsp; / &nbsp; 1.1.1 local candidate</span></header>
 <div class="kicker">Solo project &nbsp; / &nbsp; Workshop 28 December 2026</div>
 <h1>The total was right.<br>The drawer was ₹200 short.</h1>
 <p class="lede">Tillwise helps small shops check cash and UPI separately at closing time. A receipt comparison can explain a shortage before the owner writes it off.</p>
 <img class="dashboard" src="desktop.png" alt="Tillwise dashboard showing a shortage in the demo shop">
-<p>Open the demo, select <b>Check UPI</b>, then <b>Try sample receipts</b>. The example uses synthetic data and runs in the browser. The downloadable app also works offline.</p>
-<div class="nav"><a href="https://saurabhmj11.github.io/Tillwise/">Try the demo</a><a href="https://github.com/saurabhmj11/Tillwise">Browse source</a><a href="https://github.com/saurabhmj11/Tillwise/releases/tag/v1.1.0">Download release</a></div>
+<p>Open the demo, select <b>Check UPI</b>, then <b>Try sample receipts</b>. The example uses synthetic data and runs in the browser. The local 1.1.1 build was tested offline.</p>
+<div class="nav"><a href="https://saurabhmj11.github.io/Tillwise/">Hosted demo</a><a href="https://github.com/saurabhmj11/Tillwise">Browse source</a><a href="https://github.com/saurabhmj11/Tillwise/releases/tag/v1.1.0">Earlier release 1.1.0</a></div>
 <footer><span>github.com/saurabhmj11/Tillwise</span><b>01 / 04</b></footer>
 </article>
 <article id="case">
@@ -66,14 +66,14 @@ code{font:13px monospace}
 <article id="stages">
 <header><strong>Tillwise</strong><span>Engineering record &nbsp; / &nbsp; Eight stages</span></header>
 <div class="kicker">Codex capabilities and decisions</div>
-<h2>From a ledger gap to a tested release</h2>
+<h2>From a ledger gap to a tested build</h2>
 <div class="stage"><b>01 &nbsp; Understand</b><p>Codex inspected the workshop app’s order and credit flows. A payment on an old debt changes cash without a new sale. This motivated a separate closing book. <a href="https://github.com/saurabhmj11/Tillwise/blob/main/docs/plan.md">Problem statement</a></p></div>
 <div class="stage"><b>02 &nbsp; Plan</b><p>Set a hand-calculated example first. Cash ₹20 short and UPI ₹20 over must trigger review despite the net zero. Defined when a suggestion is unsafe. <a href="https://github.com/saurabhmj11/Tillwise/commit/8facfda">Acceptance cases and tests</a></p></div>
 <div class="stage"><b>03 &nbsp; Build</b><p>Implemented paise arithmetic and local comparisons in TypeScript. Kept raw reference IDs out of persisted data. React renders the preview. <a href="https://github.com/saurabhmj11/Tillwise/commit/fcb5c92">Matching logic</a> · <a href="https://github.com/saurabhmj11/Tillwise/commit/6a98894">Confirmation flow</a></p></div>
 <div class="stage"><b>04 &nbsp; Test</b><p>Codex ran Node tests and Playwright with networking disabled. Cases include duplicate references, cancelling a preview, locking, reopening and downloading a report. <a href="https://github.com/saurabhmj11/Tillwise/tree/main/tests">Test suite</a></p></div>
-<div class="stage"><b>05 &nbsp; Review</b><p>Visual inspection and axe checks exposed low contrast and screen-reader names that omitted visible amounts. Both were fixed. <a href="https://github.com/saurabhmj11/Tillwise/commit/ccd3030">Review changes</a></p></div>
+<div class="stage"><b>05 &nbsp; Review</b><p>Reproduced a false receipt confirmation and a sale posted to yesterday. Added failing browser tests before changing the close rules and date handling.</p></div>
 <div class="stage"><b>06 &nbsp; Document</b><p>Recorded the CSV contract, a reproducible demo, privacy limits and contributor rules. <a href="https://github.com/saurabhmj11/Tillwise/blob/main/AGENTS.md">AGENTS.md</a> · <a href="https://github.com/saurabhmj11/Tillwise/blob/main/docs/evidence.md">Evidence index</a></p></div>
-<div class="stage"><b>07 &nbsp; Ship</b><p>Packaged styles, fonts, scripts, artwork and notices in one file. Checked a fresh build in Chrome. <a href="https://github.com/saurabhmj11/Tillwise/releases">Published versions</a></p></div>
+<div class="stage"><b>07 &nbsp; Ship</b><p>Published 1.1.0. Built 1.1.1 as one HTML file and checked it locally in Chrome. <a href="https://github.com/saurabhmj11/Tillwise/releases">Published versions</a></p></div>
 <div class="stage"><b>08 &nbsp; Automate</b><p>GitHub Actions runs the checks, saves screenshots and deploys the tested build from main to Pages. <a href="https://github.com/saurabhmj11/Tillwise/actions/workflows/verify.yml">Run history</a></p></div>
 <footer><a href="https://github.com/saurabhmj11/Tillwise/commits/main/">Inspect commit history</a><b>03 / 04</b></footer>
 </article>
@@ -81,16 +81,16 @@ code{font:13px monospace}
 <header><strong>Tillwise</strong><span>Verification &nbsp; / &nbsp; Model and effort</span></header>
 <div class="kicker">What the evidence supports</div>
 <h2>How the work was checked</h2>
-<div class="metrics flex"><span><strong>15</strong>Node tests passed</span><span><strong>1,024</strong>Generated small books</span><span><strong>2</strong>Browser widths</span><span><strong>8</strong>Accessibility scans</span></div>
+<div class="metrics flex"><span><strong>24</strong>Node tests passed</span><span><strong>1,024</strong>Generated small books</span><span><strong>2</strong>Browser widths</span><span><strong>8</strong>Accessibility scans</span></div>
 <h3>Model and reasoning effort</h3>
-<p>Codex Desktop reported <b>gpt-6.3-astra</b> with <b>high</b> reasoning effort for the active thread when checked during the 1.1 review. That observation does not establish historical turn settings. No model switches or token savings are claimed.</p>
-<h3>Where judgment mattered</h3>
-<p>Accepting an incorrect correction can hide a cash loss. The review focused on competing explanations, expenses with the opposite sign, credit sales and whether the person at the till has enough evidence to act. A design based on amount alone was rejected.</p>
-<h3>Where executable checks were stronger</h3>
-<p>For a bounded set of small books, a second calculation removed exact matches one at a time and checked the remainder. It agreed with the grouped comparison on all 1,024 cases. This is a test of a specific input space, not a general proof.</p>
-<h3>Browser evidence</h3>
-<p>At 390 and 1440 pixels, four views had seven automated findings per width before fixes and zero after. The offline flow also checked for HTTP requests and stored reference IDs. These checks do not replace testing with assistive technology or a real device.</p>
-<div class="callout"><b>Scope of feedback</b><p>The participant reported a smooth trial. No independent shopkeeper study or measured time saving is claimed. Next, observe whether an operator can explain an ambiguous match before touching the ledger.</p></div>
+<p>Codex Desktop reported <b>gpt-6.3-astra</b> with <b>high</b> reasoning effort for the active thread when checked during the earlier 1.1.0 work. Per-turn settings for 1.1.1 were not recorded.</p>
+<h3>Finding 1 · The right total hid the wrong receipts</h3>
+<p>One ₹14,900 receipt at 06:01 matched none of five UPI payments. The old screen said “All matched”. The new warning counts six unresolved groups. Closing requires a note. The test checked the saved discrepancies and the absence of imported references. Changing entries or the UPI count clears the current comparison.</p>
+<h3>Finding 4 · Yesterday stayed open after midnight</h3>
+<p>A sale landed on the previous date. With a simulated clock, both shops now follow today, preserve a selected past date and save an open entry on its starting date. Separate checks cover missing demo samples and stale corrections after edits or deletion.</p>
+<h3>Local verification of 1.1.1</h3>
+<p>On Windows with Node 24, the tests, type check and production build passed. Two matching methods agreed on 1,024 small books. Offline Chrome passed at 390 and 1440 pixels. Four views per width returned zero automated axe findings.</p>
+<div class="callout"><b>Scope of feedback</b><p>The participant reported a smooth trial. No independent shopkeeper study, measured time saving or hosted check of 1.1.1 is claimed.</p></div>
 <div class="nav"><a href="https://github.com/saurabhmj11/Tillwise/blob/main/tests/receipts.test.ts">Generated cases</a><a href="https://github.com/saurabhmj11/Tillwise/blob/main/tests/smoke.mjs">Browser checks</a></div>
 <footer><span>Solo project by saurabhmj11 · Workshop starter excluded</span><b>04 / 04</b></footer>
 </article>
