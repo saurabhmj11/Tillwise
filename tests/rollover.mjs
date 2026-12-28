@@ -91,7 +91,16 @@ try {
     )
     if (shop === 'demo')
       assert.ok(entries.some((e) => e.title === 'Milk & dairy'))
-    assert.notEqual(await selectedDate(), started, 'follow today after saving')
+    // Closing the dialog schedules the current-day view after the entry is saved.
+    const expected = shop === 'personal' ? '2027-01-02' : '2027-01-04'
+    await page.waitForFunction(
+      (date) =>
+        document.querySelector('input[aria-label="Select date"]').value ===
+        date,
+      expected,
+      { timeout: 2000 },
+    )
+    assert.equal(await selectedDate(), expected, 'follow today after saving')
   }
   console.log(
     'PASS · demo rollover on reload and across midnight, saved history and personal shop intact',
