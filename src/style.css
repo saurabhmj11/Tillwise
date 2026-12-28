@@ -8,7 +8,7 @@
   font-size: 14px;
   --teal: #087a68;
   --line: #e4e9eb;
-  --soft: #66777f;
+  --soft: #52676e;
   --rail: 236px;
   font-variant-numeric: tabular-nums;
 }
@@ -92,7 +92,7 @@ p {
   color: var(--teal);
 }
 .short {
-  color: #c54a2d;
+  color: #b23c24;
 }
 .link,
 .short,
@@ -496,7 +496,7 @@ main {
   font-weight: 600;
 }
 .lines b.short {
-  color: #c54a2d;
+  color: #b23c24;
 }
 .lines div:last-child {
   margin-top: 8px;
@@ -525,7 +525,7 @@ main {
   white-space: nowrap;
 }
 .tx b.short {
-  color: #c54a2d;
+  color: #b23c24;
 }
 .tx > span {
   min-width: 0;

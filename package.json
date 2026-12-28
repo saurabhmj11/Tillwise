@@ -1,6 +1,6 @@
 {
   "name": "tillwise",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -19,6 +19,7 @@
   "devDependencies": {
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "axe-core": "^4.14.1",
     "playwright": "^1.66.1",
     "prettier": "^3.10.3",
     "typescript": "^5.9.3",

@@ -358,7 +358,9 @@ function App() {
       <button
         disabled={day.locked}
         className="counter"
-        aria-label={label}
+        aria-label={
+          label + ' · ' + (day[c] === null ? 'Enter amount' : money(day[c]))
+        }
         onClick={() => open(label)}
       >
         {day[c] === null ? 'Enter amount' : money(day[c])}

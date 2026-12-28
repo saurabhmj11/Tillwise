@@ -2,6 +2,26 @@ import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import { readFile, mkdir } from 'node:fs/promises'
 import { sampleCSV } from '../src/receipts.ts'
+import axe from 'axe-core'
+const violations = []
+async function audit(page, step) {
+  await page.evaluate(axe.source)
+  const findings = await page.evaluate(async () => {
+    const result = await window.axe.run({
+      runOnly: {
+        type: 'tag',
+        values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'],
+      },
+    })
+    return result.violations.flatMap((rule) =>
+      rule.nodes.map((n) => [rule.id, n.target.join(' '), n.failureSummary]),
+    )
+  })
+  if (findings.length) violations.push({ step, findings })
+  console.log(
+    step + ' · ' + findings.length + ' automated accessibility findings',
+  )
+}
 
 const browser = await chromium.launch({
   channel: process.env.CI ? undefined : 'chrome',
@@ -35,6 +55,7 @@ try {
     await page.goto(new URL('../dist/index.html', import.meta.url).href)
     await page.getByText('₹200 short', { exact: true }).waitFor()
     await page.evaluate(() => document.fonts.ready)
+    await audit(page, 'Dashboard ' + width)
     await page.screenshot({
       path: 'test-results/' + width + '.png',
       fullPage: true,
@@ -62,7 +83,7 @@ try {
     await click('Reopen day')
     await page.locator('textarea').fill('Recount')
     await confirm('Reopen day')
-    await click('Cash count')
+    await click('Cash count · ₹9,480')
     await page.locator('[name=amount]').fill('9680')
     await click('Save')
     await page.getByText('All matched').waitFor()
@@ -75,7 +96,7 @@ try {
     await click('Count cash')
     await page.locator('.denoms input').first().fill('1')
     await click('Use total')
-    await click('UPI total')
+    await click('UPI total · Enter amount')
     await page.locator('[name=amount]').fill('0')
     await click('Save')
     await page.getByText('₹0.25 short', { exact: true }).waitFor()
@@ -100,15 +121,14 @@ try {
     const date = await page.getByLabel('Select date').inputValue()
     const csv = sampleCSV(date)
     const file = (contents) =>
-      page
-        .locator('input[type=file]')
-        .setInputFiles({
-          name: 'receipts.csv',
-          mimeType: 'text/csv',
-          buffer: Buffer.from(contents),
-        })
+      page.locator('input[type=file]').setInputFiles({
+        name: 'receipts.csv',
+        mimeType: 'text/csv',
+        buffer: Buffer.from(contents),
+      })
     await file(csv + '\n' + csv.split('\n')[1])
     await page.getByText(/Duplicate reference/).waitFor()
+    await audit(page, 'Rejected CSV ' + width)
     await dialog.screenshot({ path: 'test-results/rejected-' + width + '.png' })
     await file(csv)
     await page.getByText('Same total, different channels').waitFor()
@@ -118,6 +138,7 @@ try {
     await click('Try sample receipts')
     const apply = button('Move to UPI and save ₹15,100')
     assert.ok(await apply.isDisabled())
+    await audit(page, 'Comparison ' + width)
     assert.ok(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth))
     await dialog.screenshot({ path: 'test-results/review-' + width + '.png' })
     await page.getByRole('checkbox').check()
@@ -128,6 +149,7 @@ try {
     await page.reload()
     await click('View report')
     await page.getByText(/Confirmed Cash → UPI/).waitFor()
+    await audit(page, 'Report ' + width)
     await dialog.screenshot({ path: 'test-results/report-' + width + '.png' })
     assert.ok(
       !(await page.evaluate(() => localStorage.getItem('tillwise-1'))).includes(
@@ -148,6 +170,7 @@ try {
     console.log('PASS offline browser at ' + width + 'px')
     await page.close()
   }
+  assert.deepEqual(violations, [])
 } finally {
   await browser.close()
 }
