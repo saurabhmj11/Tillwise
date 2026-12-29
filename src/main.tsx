@@ -38,7 +38,6 @@ import {
   dateKey,
   shift,
   freshDay,
-  freshBook,
   demoBook,
   demoDay,
   summarize,
@@ -57,7 +56,9 @@ import type {
   ReceiptIssue,
 } from './ledger'
 import { ReceiptReview } from './ReceiptReview'
-import { money } from './money'
+import { amountText, money } from './money'
+import { freshState, load, storageKey } from './storage'
+import type { State } from './storage'
 import '@fontsource-variable/dm-sans'
 import './style.css'
 
@@ -72,17 +73,6 @@ const kinds: Kind[] = ['Sale', 'Expense', 'Credit sale', 'Collection']
 const channels: Channel[] = ['cash', 'upi']
 const pages = ['Daily close', 'Transactions', 'Close history'] as const
 const navIcons = [PanelTop, ListOrdered, History]
-const key = 'tillwise-1'
-type State = { active: 'demo' | 'personal'; demo: Book; personal: Book }
-const load = (): State => {
-  const saved = localStorage.getItem(key)
-  if (saved) return JSON.parse(saved)
-  return {
-    active: 'demo',
-    demo: demoBook(dateKey()),
-    personal: freshBook('My shop'),
-  }
-}
 
 function Modal({
   title,
@@ -236,18 +226,149 @@ function download(report: Report) {
       ].join(' | '),
     ),
   ]
+  downloadText(
+    'Tillwise-' + date + '-' + closedAt.replace(/[^0-9]/g, '') + '.txt',
+    lines.join('\n'),
+  )
+}
+
+function downloadText(name: string, body: string) {
   const link = document.createElement('a')
   link.href = URL.createObjectURL(
-    new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' }),
+    new Blob([body], { type: 'text/plain;charset=utf-8' }),
   )
-  link.download =
-    'Tillwise-' + date + '-' + closedAt.replace(/[^0-9]/g, '') + '.txt'
+  link.download = name
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 1000)
 }
 
+function Recovery({ raw, reset }: { raw: string; reset: () => void }) {
+  const [confirming, setConfirming] = useState(false)
+  const [error, setError] = useState('')
+  return (
+    <main className="card recovery">
+      <span className="row">
+        <ReceiptText /> Tillwise
+      </span>
+      <h1>We couldn’t read your saved book</h1>
+      <p>
+        Your records are still in this browser. Download a copy before starting
+        over. The file may contain private shop data.
+      </p>
+      <button
+        className="primary"
+        onClick={() => downloadText('Tillwise-saved-data.txt', raw)}
+      >
+        <Download /> Download saved data
+      </button>
+      <button className="outline" onClick={() => setConfirming(true)}>
+        Start fresh
+      </button>
+      {confirming && (
+        <Modal title="Start fresh?" dismiss={() => setConfirming(false)}>
+          <div className="recovery-confirm">
+            <p>
+              This permanently replaces both shops and their saved reports in
+              this browser. You can’t undo this or import the downloaded file
+              into Tillwise.
+            </p>
+            {error && (
+              <p role="alert" className="short">
+                {error}
+              </p>
+            )}
+            <div className="row">
+              <button className="outline" onClick={() => setConfirming(false)}>
+                Cancel
+              </button>
+              <button
+                className="primary danger"
+                onClick={() => {
+                  try {
+                    reset()
+                  } catch {
+                    setError(
+                      'Could not start fresh. Your saved data is unchanged.',
+                    )
+                  }
+                }}
+              >
+                Start fresh
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
+    </main>
+  )
+}
+
 function App() {
-  const [state, setState] = useState(load)
+  const [saved, setSaved] = useState(load)
+  const [revision, setRevision] = useState(0)
+  function refresh() {
+    setSaved(load())
+    setRevision((previous) => previous + 1)
+  }
+  useEffect(() => {
+    function onStorage(event: StorageEvent) {
+      if (event.key === storageKey || event.key === null) refresh()
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [])
+
+  function persist(next: State) {
+    const raw = JSON.stringify(next)
+    try {
+      // A second tab may have written before its storage event reached us.
+      if (localStorage.getItem(storageKey) !== saved.raw) {
+        refresh()
+        return
+      }
+      localStorage.setItem(storageKey, raw)
+    } catch {
+      throw Error('Could not save on this device. Check browser storage space.')
+    }
+    setSaved({ raw, state: next })
+  }
+
+  if (saved.raw === undefined) {
+    return (
+      <main className="card recovery">
+        <h1>Cannot access browser storage</h1>
+        <p>
+          Check storage permissions and try again. No records were overwritten.
+        </p>
+        <button className="primary" onClick={refresh}>
+          Try again
+        </button>
+      </main>
+    )
+  }
+  if (!saved.state) {
+    return (
+      <Recovery
+        key={revision}
+        raw={saved.raw}
+        reset={() => persist(freshState())}
+      />
+    )
+  }
+  return (
+    <ClosingBook state={saved.state} persist={persist} revision={revision} />
+  )
+}
+
+function ClosingBook({
+  state,
+  persist,
+  revision,
+}: {
+  state: State
+  persist: (next: State) => void
+  revision: number
+}) {
   // A null selection follows local today. A deliberately selected past date stays fixed.
   const [today, setToday] = useState(dateKey)
   const [pastDate, setPastDate] = useState<string | null>(null)
@@ -310,16 +431,11 @@ function App() {
     return () => clearTimeout(id)
   }, [notice])
   useEffect(() => {
-    function refresh(e: StorageEvent) {
-      if (e.key === key) {
-        setState(load())
-        setModal('')
-        setNotice('Records updated in another tab.')
-      }
+    if (revision) {
+      setModal('')
+      setNotice('Records updated in another tab.')
     }
-    window.addEventListener('storage', refresh)
-    return () => window.removeEventListener('storage', refresh)
-  }, [])
+  }, [revision])
   function open(title = '') {
     setMenu(false)
     setModal(title)
@@ -332,12 +448,7 @@ function App() {
     open()
   }
   function save(next: State) {
-    try {
-      localStorage.setItem(key, JSON.stringify(next))
-    } catch {
-      throw Error('Could not save on this device. Check browser storage space.')
-    }
-    setState(next)
+    persist(next)
     open()
   }
   function saveBook(next: Book) {
@@ -422,7 +533,7 @@ function App() {
               e.title,
               e.kind,
               e.kind === 'Credit sale' ? 'Khata' : channelName(e.channel),
-              e.amount / 100,
+              amountText(e.amount),
             ]
               .join(' ')
               .toLowerCase()
@@ -438,7 +549,7 @@ function App() {
           required
           inputMode={modal === 'UPI total' ? 'text' : 'decimal'}
           placeholder="0.00"
-          defaultValue={value == null ? '' : value / 100}
+          defaultValue={value == null ? '' : amountText(value)}
           onFocus={(e) => e.target.select()}
         />
       </label>
@@ -1277,15 +1388,4 @@ function App() {
   )
 }
 
-const root = createRoot(document.getElementById('root')!)
-try {
-  load()
-  root.render(<App />)
-} catch {
-  root.render(
-    <p>
-      Cannot access saved records. Check browser storage permissions or try a
-      different browser. No records were overwritten.
-    </p>,
-  )
-}
+createRoot(document.getElementById('root')!).render(<App />)

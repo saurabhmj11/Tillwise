@@ -20,6 +20,8 @@ textarea {
   color: inherit;
 }
 button {
+  min-width: 24px;
+  min-height: 24px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -671,6 +673,31 @@ form footer button.short {
 }
 .danger {
   background: #bb4127;
+}
+.recovery {
+  display: grid;
+  gap: 18px;
+  width: min(440px, calc(100% - 32px));
+  margin: 10vh auto;
+  padding: 26px;
+  line-height: 1.5;
+}
+.recovery .row {
+  color: var(--teal);
+  font-weight: 700;
+}
+.recovery button {
+  white-space: normal;
+}
+.recovery-confirm {
+  display: grid;
+  gap: 20px;
+}
+.recovery-confirm .row {
+  justify-content: flex-end;
+}
+.primary.danger:hover:not(:disabled) {
+  background: #9c321d;
 }
 .preview {
   background: #f6f9f8;

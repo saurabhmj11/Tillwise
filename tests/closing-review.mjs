@@ -166,6 +166,24 @@ test('a pending save or reset cannot overwrite data changed before the storage e
   assert.equal(await page.getByRole('dialog').count(), 0)
 })
 
+test('the opening balance keeps paise when displayed and reopened for editing', async (t) => {
+  const page = await open(t)
+  const edit = button(page, 'Edit opening cash')
+  const amount = page.locator('[name=amount]')
+  await edit.click()
+  for (const [value, display] of [
+    ['500.50', '₹500.50'],
+    ['123456.10', '₹1,23,456.10'],
+    ['500', '₹500'],
+  ]) {
+    await amount.fill(value)
+    await button(page, 'Save').click()
+    await page.locator('.summary').getByText(display, { exact: true }).waitFor()
+    await edit.click()
+    assert.equal(await amount.inputValue(), value)
+  }
+})
+
 test('375 px dashboard has 24 px targets, unchanged icons and no horizontal overflow', async (t) => {
   const page = await open(t)
   await page.evaluate(() => document.fonts.ready)
