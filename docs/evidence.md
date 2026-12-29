@@ -1,8 +1,23 @@
 # Tillwise · Codex Evidence Pack
 
+## Owner desk · 29 December 2026
+
+[Live demo](https://saurabhmj11.github.io/Tillwise/) · [Five-page evidence PDF](../output/pdf/Tillwise-Evidence.pdf) · [Implementation](https://github.com/saurabhmj11/Tillwise/commit/654c9ef) · [Passing deployment](https://github.com/saurabhmj11/Tillwise/actions/runs/52448924018)
+
+The participant requested offline closing guidance, tracking and in-app owner alerts. The [three rule-based agents](../src/agents.ts) run in the open app. They guide the next step, track unresolved dates and group alerts by shop and day. The previous v1.1.2 ZIP predates these changes. No external messages or payment references are stored by the agents.
+
+- The initial browser test failed to find Owner desk. The [unit tests](../tests/agents.test.ts) cover offsetting channel errors, unresolved receipts, overdue days, reopened reports and read status. The [375 px scenario](../tests/closing-review.mjs) checks reload, changed amounts, shop isolation and resolution.
+- Before pushing, npm ci --no-audit --no-fund installed 28 packages. npm run check passed all 30 tests and the build. npm run smoke passed at 1440 and 390 px, simulated midnight and seven browser regressions. Eight automated axe scans reported no findings.
+- Additional offline Owner desk checks at 320, 375 and 1440 px found no horizontal overflow or automated axe violations. A desktop check first expected one report, overlooking yesterday’s seeded report. A corrected check compared against the starting list and verified that reading an alert preserved both reports.
+- After deployment, [npm run verify:live](../tests/live.mjs) returned HTTP 200. The read ₹200 shortage persisted on reload. Confirming the sample receipt cleared it and advanced the checklist. Hosted and local HTML shared SHA-256 `86BEFD346E5CB1B5480999562BF87985816AC39A52802253F61335A66A13227B`.
+- Ran npm run evidence and inspected all five pages rendered by pdftoppm. PyMuPDF found only HTTPS links and no embedded files.
+- The recorded Codex turn settings were `gpt-6.3-astra` with `xhigh` for implementation and `medium` for deployment and evidence. These settings describe Codex. Tillwise runs its rules without a model or network connection.
+
+![Demo owner alert and closing checklist](owner.png)
+
 ## Closing book 1.1.2
 
-[Live demo](https://saurabhmj11.github.io/Tillwise/) · [Download 1.1.2](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.1.2) · [Four-page PDF](../output/pdf/Tillwise-Evidence.pdf)
+[Live demo](https://saurabhmj11.github.io/Tillwise/) · [Download 1.1.2](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.1.2) · [Archived four-page PDF](https://github.com/saurabhmj11/Tillwise/releases/download/v1.1.2/Tillwise-Evidence.pdf)
 
 **Claude Code** found these three issues in an external test of the live app, as reported by the participant. I reproduced them in offline Chrome with synthetic records on the unchanged 1.1.1 build at `2eba4ca`. The checks below cover the fixes developed on `fix/closing-book-recovery`.
 
@@ -106,6 +121,10 @@ The Codex Desktop thread metadata was read twice during the earlier 1.1.0 work, 
 The two observations agree. They describe the active thread at those points. No per-turn model or effort history was recorded for this patch. [Earlier evidence](https://github.com/saurabhmj11/Tillwise/blob/v1.1.0/docs/evidence.md)
 
 The review required judgment about whether equal amounts could hide the wrong payment or a draft could move to another day. Scripts handled repeated checks. One [bounded test](../tests/receipts.test.ts) compared grouped matching against a second calculation that removes matches one at a time. They agreed across 1,024 generated small books. Larger books and other input patterns remain outside that comparison.
+
+## Participant involvement and AI assistance
+
+Several instructions in this project were drafted by Claude Code, then reviewed, approved and sent by the participant. These include the receipt and date fixes (2403dd9), leaving the follow-ups tracker out of the release (4815685), the midnight test correction (f480edf), the recovery, paise and touch-target fixes (4b4cbad) and the v1.1.2 release (3939d01). This shows participant approval, not that the participant originated these proposals or wrote the prompts.
 
 ## Authorship and limits
 
