@@ -1,5 +1,26 @@
 # Tillwise · Codex Evidence Pack
 
+## Three closing-book fixes after 1.1.1
+
+**Claude Code** found these three issues in an external test of the live app, as reported by the participant. I reproduced them in offline Chrome with synthetic records on the unchanged build from `origin/main` at `2eba4ca`. The checks in this section cover the local branch `fix/closing-book-recovery`. The published 1.1.1 evidence follows separately.
+
+**Model and effort.** Codex Desktop reported `gpt-6.3-astra` and `reasoningEffort: xhigh` for this thread when checked during reproduction and after verification. These observations apply to this Codex session. I have no model or effort record for the external Claude Code test.
+
+| Finding | Reproduction before the fix | Verified behavior after the fix |
+| --- | --- | --- |
+| Unreadable records | `{}`, `null` and missing days or reports caused a blank page. Malformed JSON left no recovery controls. A pending save could replace a changed value. | The [recovery tests](../tests/closing-review.mjs) checked 16 damaged values, including invalid nested records and an empty string. Downloads preserved the original text. Cancel left storage unchanged. Reset required a second confirmation. Another tab could trigger recovery and restore valid data. |
+| Paise | Opening cash of ₹500.50 appeared as ₹500.5. Reopening the edit field also dropped the last zero. | [Formatting tests](../tests/ledger.test.ts) covered whole rupees, paise, negative values and Indian grouping. The browser displayed ₹1,23,456.10 and reopened the editable amount as `123456.10`. |
+| Small controls | At 375 px, 11 dashboard buttons were too small. The opening-cash pencil measured 13×13 px and the day arrows measured 21×40 px. | All visible dashboard buttons measured at least 24×24 px. The named icons retained their widths. The page scroll width matched the 375 px viewport. |
+
+### Commands and results
+
+- Before changing the implementation, `node --test --test-reporter=spec tests/ledger.test.ts tests/closing-review.mjs` produced 8 passes and 5 failures. The separate legacy correction control passed. Commit `9f5453d` records the regression tests. The additional edit-field test failed with `'500.5' !== '500.50'` before the input fix in `4b4cbad`.
+- On Windows with Node 24.21.0, `npm run check` passed 25 tests with 0 failures and 0 skipped. TypeScript and the production build passed. Vite ignored two Lucide `use client` directives.
+- `npm run smoke` passed in offline Chrome at 1440 and 390 px, with zero findings across eight automated axe scans. The simulated midnight test and all six new browser tests passed. I also ran `node --test tests/closing-review.mjs` with `CI=true` locally in Playwright Chromium. All six passed.
+- In a separate offline Chrome check, I generated a synthetic correction and closed report using the ledger and receipt code from `fef3f49` (1.1.0). The revised app opened the report without rewriting the saved text. I also simulated a storage quota error during reset and confirmed the original value survived. I inspected the 375 px dashboard, recovery and confirmation screenshots.
+
+## Published 1.1.1 evidence
+
 **Closing book 1.1.1 · Solo project by [saurabhmj11](https://github.com/saurabhmj11) · Workshop 28 December 2026**
 
 [Four-page PDF](../output/pdf/Tillwise-Evidence.pdf) · [Run the example](../README.md) · [Live demo](https://saurabhmj11.github.io/Tillwise/) · [Download 1.1.1](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.1.1)
