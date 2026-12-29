@@ -2,7 +2,29 @@
 
 ## Closing book 1.3.0 · Quick entry and phone navigation
 
-[Live demo](https://saurabhmj11.github.io/Tillwise/) · [Download 1.3.0](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.3.0) · [Six-page evidence PDF](../output/pdf/Tillwise-Evidence.pdf) · [Phone dashboard](mobile.png) · [Cash form](quick-cash.png)
+[Live demo](https://saurabhmj11.github.io/Tillwise/) · [Download 1.3.0](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.3.0) · [Seven-page evidence PDF](../output/pdf/Tillwise-Evidence.pdf) · [Phone dashboard](mobile.png) · [Cash form](quick-cash.png)
+
+### Physical phone test · 29 December 2026
+
+Codex served the downloaded v1.3.0 HTML over USB to Chrome 159.0.8154.112 on a Pixel 7 running Android 17. The file matched the deployed HTML byte for byte. Automated touch events and form filling used fictional entries at an isolated local address.
+
+[App commit eb6580b](https://github.com/saurabhmj11/Tillwise/commit/eb6580b) · [Main deployment](https://github.com/saurabhmj11/Tillwise/actions/runs/52502279062) · [Release checks](https://github.com/saurabhmj11/Tillwise/actions/runs/52502557913). These GitHub runs cover the build and browser tests. The device test ran separately over USB.
+
+| Check | Observed on the Pixel 7 |
+| --- | --- |
+| Owner alert | Marking the ₹200 shortage as read cleared the unread count. The shortage remained visible after reload. |
+| UPI review | The button to move ₹200 to UPI and save ₹15,100 stayed disabled until confirmation. After reload, the book showed All matched and the alert cleared. |
+| Quick sale | A ₹100 cash sale survived reload. Entries showed ₹100 and Alerts showed a new ₹100 shortage. Home and Reports also opened. |
+| Closing | An empty explanation left the close dialog open. With a note, the report survived reload and the Cash sale shortcut disappeared. |
+| Layout | All seven checked views fit the viewport. No measured button with a nonzero area was smaller than 24 × 24 CSS pixels. |
+
+At 411 × 782 CSS pixels, the document width was 411 on Home, receipt review, quick cash, Entries, Reports, Alerts and the saved report. The width and button measurements cover those screens only.
+
+**Retry.** The first automated attempt to target Close day in the dialog timed out. The retry scrolled the button into view, tapped its centre and removed focus from the note field before the final tap. The flow passed. The cause of the timeout remains unconfirmed.
+
+This was one automated device test. It did not measure independent shopkeeper usability, bank connectivity or automatic payment capture.
+
+### Browser simulations and release checks
 
 I ran the [live scenario](../tests/live.mjs) against the offline build in Chrome before deployment. After correcting the sample receipts, I saved a ₹100 cash sale, reloaded and checked the entry and the new ₹100 shortage. All four navigation buttons worked.
 
