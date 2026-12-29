@@ -1,6 +1,8 @@
+import { balance, type Product, type Line } from './inventory.ts'
 export type Channel = 'cash' | 'upi'
 export type Kind = 'Sale' | 'Credit sale' | 'Collection' | 'Expense'
 export type Entry = {
+  lines?: Line[]
   id: string
   time: string
   title: string
@@ -41,6 +43,8 @@ export type Report = {
   reopened?: string
 }
 export type Book = {
+  products?: Product[]
+  adjustments?: { id: string; delta: number; reason: string; at: string }[]
   name: string
   days: Record<string, Day>
   reports: Report[]
@@ -192,7 +196,12 @@ export function updateDay(
     (previous.upi !== next.upi || !sameEntries(previous.entries, next.entries))
   )
     delete next.receiptCheck
-  return { ...clearRead(book, date), days: { ...book.days, [date]: next } }
+  const result = {
+    ...clearRead(book, date),
+    days: { ...book.days, [date]: next },
+  }
+  balance(result)
+  return result
 }
 
 export function closeDay(book: Book, date: string, note: string): Book {
@@ -263,6 +272,32 @@ export function demoDay(): Day {
 
 export function demoBook(today: string): Book {
   const book = freshBook('Sharma Kirana')
+  book.products = [
+    {
+      id: 'milk',
+      name: 'Milk • 500 ml',
+      unit: 'pack',
+      price: 3000,
+      opening: 12000,
+      low: 4000,
+    },
+    {
+      id: 'rice',
+      name: 'Rice',
+      unit: 'kg',
+      price: 6550,
+      opening: 8500,
+      low: 3000,
+    },
+    {
+      id: 'soap',
+      name: 'Bath soap',
+      unit: 'pc',
+      price: 4500,
+      opening: 2000,
+      low: 3000,
+    },
+  ]
   book.days[today] = demoDay()
   const yesterday = shift(today, -1)
   book.days[yesterday] = {

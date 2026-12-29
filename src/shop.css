@@ -1,0 +1,154 @@
+.findstock button {
+  flex-shrink: 0;
+}
+.shop summary {
+  min-height: 38px;
+  cursor: pointer;
+  color: var(--teal);
+  font-weight: 700;
+}
+.shop details > * + * {
+  margin-top: 10px;
+}
+.stockbar,
+.stockitem,
+.shopmeta,
+.bill > div,
+.findstock,
+.paychoice,
+.stockbuttons {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.stockbar {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 10px 14px;
+  margin: 12px 0;
+}
+.stockbar > button:first-child {
+  text-align: left;
+  min-height: 44px;
+  justify-content: flex-start;
+  flex: 1;
+}
+.stockbar svg,
+.shop button svg {
+  width: 19px;
+  color: var(--teal);
+}
+.stockbar .primary svg {
+  color: white;
+}
+.stockbar small,
+.shop small {
+  display: block;
+  color: #496665;
+  font-weight: 500;
+  font-size: 13px;
+  margin-top: 3px;
+}
+.stockbar em,
+.shop em {
+  color: #974412;
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 700;
+}
+.shop {
+  gap: 14px;
+  overflow-wrap: anywhere;
+}
+.shopmeta,
+.shop p {
+  font-size: 13px;
+  color: #496665;
+}
+.shop button {
+  min-height: 42px;
+}
+.shop input,
+.shop select {
+  min-height: 44px;
+}
+.shop .stockitem input {
+  width: 84px;
+  flex-shrink: 0;
+  text-align: right;
+}
+.stockitem,
+.bill > div {
+  padding: 13px 0;
+  border-bottom: 1px solid #dde8e6;
+}
+.stockbuttons button,
+.paychoice button,
+.findstock button {
+  color: var(--teal);
+  padding: 0 10px;
+  background: #edf6f3;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+.stockbuttons button:first-child {
+  background: transparent;
+  padding: 0;
+}
+.shop [aria-pressed='true'] {
+  color: white;
+  background: var(--teal);
+}
+.paychoice button {
+  flex: 1;
+}
+.stocklist {
+  overflow: auto;
+  max-height: 39dvh;
+  min-height: 30px;
+}
+.shopfoot {
+  display: grid;
+  gap: 10px;
+}
+.shop [role='alert'] {
+  color: #a33317;
+}
+.shop .upiverify {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.shop .upiverify input {
+  width: 20px;
+  min-height: 20px;
+  flex-shrink: 0;
+  accent-color: var(--teal);
+}
+@media (max-width: 420px) {
+  dialog:has(.shop) {
+    padding: 16px;
+  }
+  .stockbar {
+    padding: 8px;
+    gap: 6px;
+  }
+  .stockbar .primary {
+    padding: 0 10px;
+  }
+  .stockbar > button:first-child > svg:last-child {
+    display: none;
+  }
+  .stockbuttons {
+    flex-direction: column;
+    gap: 0;
+  }
+  .stockbuttons button {
+    min-height: 36px;
+  }
+  .shop button.primary {
+    white-space: normal;
+  }
+}

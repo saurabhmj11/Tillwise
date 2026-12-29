@@ -4,11 +4,23 @@
 
 Tillwise is a closing book for small shops that take cash, UPI and credit. Compare the register against a counted drawer and a day of UPI receipts. See the effect of a correction before committing it. Everything runs locally in the browser.
 
-**Closing book 1.3.0 with quick entry** · [Try the live demo](https://saurabhmj11.github.io/Tillwise/) · [Download the offline ZIP](https://github.com/saurabhmj11/Tillwise/releases/download/v1.3.0/Tillwise-1.3.0.zip) · [1.3.0 release notes](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.3.0)
+**Published closing book 1.3.0 with quick entry** · [Try the live demo](https://saurabhmj11.github.io/Tillwise/) · [Download the offline ZIP](https://github.com/saurabhmj11/Tillwise/releases/download/v1.3.0/Tillwise-1.3.0.zip) · [1.3.0 release notes](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.3.0)
 
 For offline use, extract the ZIP and open `index.html` in Chrome.
 
 [Local checks](#local-checks) · [Codex evidence pack](docs/evidence.md) · [Current PDF](output/pdf/Tillwise-Evidence.pdf)
+
+## Shop counter preview (local branch only)
+
+The published links above point to 1.3.0. Build this branch with Node 24 using the local checks below. Open the resulting dist/index.html in Chrome or serve the dist folder over HTTPS on a separate origin for a pilot. Use one device and one tab. Avoid mixing versions on the same origin.
+
+- Open **Stock** to add a product, its selling price, opening quantity and low-stock threshold. Pieces and packs use whole quantities. Kilograms and litres allow three decimals. Prices are in rupees per unit. Opening quantities do not count as purchases.
+- Choose **Sell items** on an open day today. In a fresh demo, sell 1.25 kg of rice and two soaps. The basket rounds each line to paise and totals ₹171.88. Enter ₹200 cash to see ₹28.12 change. UPI requires manual confirmation in your payment app. Credit records no money received. Enter collections separately.
+- Inspect **Entries** for the sale summary. Deleting an unlocked item entry reverses its stock effect. A purchase needed to cover later sales cannot be deleted if that would leave negative stock. Stock reflects the current book across all dates. Amount-only quick entries have no product information and do not affect stock.
+- Use **Stock → Restock** for paid purchases. The cost is logged as an expense once. For damage, use **Edit → Correct stock count** with a reason. **Stock movements** shows the current entries and count adjustments.
+- In My shop use **Settings → Backup and restore**. Download the unencrypted JSON and keep it private. Restore only a trusted backup. Confirming replaces the entire personal book, including reports, without merging. The demo remains separate. Back up before switching browsers, paths or devices.
+
+This preview has no automatic bank or notification feed, multi-device synchronization, supplier credit, tax invoicing or per-customer debt reconciliation. Verify with synthetic data before a shop pilot.
 
 ## Quick entry on a phone
 

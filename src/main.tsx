@@ -67,6 +67,9 @@ import type { State } from './storage'
 import '@fontsource-variable/dm-sans'
 import './style.css'
 import './counter.css'
+import { StockBar, Shop } from './Shop'
+import { Backup } from './Backup'
+import { lineTotal } from './inventory'
 
 const dateLabel = (key: string) =>
   new Date(key + 'T12:00').toLocaleDateString('en-GB', {
@@ -577,7 +580,7 @@ function ClosingBook({
   function edit(e?: Entry) {
     setEntry(e)
     setKind(e?.kind ?? 'Sale')
-    open(e ? 'Transaction details' : 'Add entry')
+    open(e?.lines ? 'Item details' : e ? 'Transaction details' : 'Add entry')
   }
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -895,6 +898,12 @@ function ClosingBook({
                 </div>
               )}
               <OwnerNotice {...desk} visit={() => go(3)} />
+              <StockBar
+                book={book}
+                canSell={!day.locked && date === today}
+                manage={() => open('Stock')}
+                sell={() => open('Sell items')}
+              />
               <div className="columns">
                 <section className="card recon">
                   <header>
@@ -1220,13 +1229,104 @@ function ClosingBook({
           {notice}
         </div>
       )}
-      {modal && (
+      {modal === 'Shop backup' && !demo ? (
+        <Modal title={modal} dismiss={() => open()}>
+          <Backup
+            current={stored}
+            download={downloadText}
+            restore={(next) => {
+              saveBook(next)
+              go(0)
+              setDate(dateKey())
+              setNotice('Personal shop restored.')
+            }}
+          />
+        </Modal>
+      ) : modal === 'Stock' || modal === 'Sell items' ? (
+        <Modal title={modal} dismiss={() => open()}>
+          <Shop
+            start={modal}
+            date={date}
+            book={book}
+            save={(next, msg) => {
+              saveBook(next)
+              setNotice(msg)
+            }}
+          />
+        </Modal>
+      ) : null}
+      {modal && !['Stock', 'Sell items', 'Shop backup'].includes(modal) && (
         <Modal
           key={modal}
           title={modal === 'Quick entry' ? quick.label : modal}
           dismiss={() => open()}
         >
           <form onSubmit={submit}>
+            {modal === 'Item details' && entry?.lines && (
+              <>
+                <b>
+                  {entry.kind} · {money(entry.amount)} ·{' '}
+                  {entry.kind === 'Credit sale'
+                    ? 'Khata'
+                    : channelName(entry.channel)}
+                </b>
+                {entry.lines.map((l) => (
+                  <p key={l.id}>
+                    {l.name} · {l.qty / 1000} {l.unit} × {money(l.price)} ={' '}
+                    {money(lineTotal(l))}
+                  </p>
+                ))}
+                {entry.kind !== 'Expense' && (
+                  <button
+                    type="button"
+                    className="outline"
+                    onClick={() =>
+                      downloadText(
+                        'Sale-' + date + '-' + entry.id + '.txt',
+                        [
+                          book.name,
+                          date + ' · ' + entry.time,
+                          ...entry.lines!.map(
+                            (l) =>
+                              l.name +
+                              ' · ' +
+                              l.qty / 1000 +
+                              ' ' +
+                              l.unit +
+                              ' × ' +
+                              money(l.price) +
+                              ' = ' +
+                              money(lineTotal(l)),
+                          ),
+                          'Total ' + money(entry.amount),
+                          entry.kind === 'Credit sale'
+                            ? 'On credit · unpaid'
+                            : 'Recorded payment · ' +
+                              channelName(entry.channel),
+                        ].join('\n'),
+                      )
+                    }
+                  >
+                    Download sale summary
+                  </button>
+                )}
+                {!day.locked && (
+                  <>
+                    <p>
+                      To correct quantities, delete this entry and record it
+                      again.
+                    </p>
+                    <button
+                      type="button"
+                      className="short outline"
+                      onClick={() => open('Delete entry')}
+                    >
+                      Delete entry
+                    </button>
+                  </>
+                )}
+              </>
+            )}
             {modal === 'Check UPI' && (
               <ReceiptReview
                 day={day}
@@ -1303,6 +1403,7 @@ function ClosingBook({
               <p>
                 Remove {entry?.title} for {money(entry!.amount)} from{' '}
                 {dateLabel(date)}? This cannot be undone.
+                {entry?.lines && ' This also reverses the stock movement.'}
               </p>
             )}
             {modal === 'Cash count' &&
@@ -1334,7 +1435,10 @@ function ClosingBook({
                         max="99999"
                         placeholder="0"
                         onChange={(e) =>
-                          setCounts({ ...counts, [d]: Number(e.target.value) })
+                          setCounts({
+                            ...counts,
+                            [d]: Number(e.target.value),
+                          })
                         }
                       />
                     </label>
@@ -1492,6 +1596,15 @@ function ClosingBook({
                   this browser. Clearing site data can remove them. Download
                   reports from Close history to keep a copy.
                 </p>
+                {!demo && (
+                  <button
+                    type="button"
+                    className="outline"
+                    onClick={() => open('Shop backup')}
+                  >
+                    Backup and restore
+                  </button>
+                )}
                 <button
                   className="link"
                   type="button"
@@ -1550,6 +1663,7 @@ function ClosingBook({
               </p>
             )}
             {![
+              'Item details',
               'Guide',
               'Check UPI',
               'Review difference',

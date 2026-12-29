@@ -1,3 +1,4 @@
+import { validStock } from './inventory'
 import { dateKey, demoBook, freshBook } from './ledger'
 import type { Book } from './ledger'
 
@@ -97,7 +98,7 @@ function report(v: unknown) {
   )
 }
 
-function book(v: unknown) {
+export function book(v: unknown): v is Book {
   return (
     record(v) &&
     text(v.name) &&
@@ -111,7 +112,8 @@ function book(v: unknown) {
     record(v.days) &&
     Object.entries(v.days).every(([key, value]) => date(key) && day(value)) &&
     Array.isArray(v.reports) &&
-    v.reports.every(report)
+    v.reports.every(report) &&
+    validStock(v as Book)
   )
 }
 
