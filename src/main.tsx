@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode, FormEvent } from 'react'
 import {
   CalendarDays,
@@ -33,6 +33,7 @@ import {
   Search,
   Trash2,
   ShieldCheck,
+  Bell,
 } from 'lucide-react'
 import {
   dateKey,
@@ -56,6 +57,8 @@ import type {
   ReceiptIssue,
 } from './ledger'
 import { ReceiptReview } from './ReceiptReview'
+import { OwnerDesk, OwnerNotice } from './OwnerDesk'
+import { alertAgent, closingAgent, markRead, trackingAgent } from './agents'
 import { amountText, money } from './money'
 import { freshState, load, storageKey } from './storage'
 import type { State } from './storage'
@@ -71,8 +74,13 @@ const dateLabel = (key: string) =>
 const channelName = (key: Channel) => (key === 'cash' ? 'Cash' : 'UPI')
 const kinds: Kind[] = ['Sale', 'Expense', 'Credit sale', 'Collection']
 const channels: Channel[] = ['cash', 'upi']
-const pages = ['Daily close', 'Transactions', 'Close history'] as const
-const navIcons = [PanelTop, ListOrdered, History]
+const pages = [
+  'Daily close',
+  'Transactions',
+  'Close history',
+  'Owner desk',
+] as const
+const navIcons = [PanelTop, ListOrdered, History, Bell]
 
 function Modal({
   title,
@@ -419,6 +427,11 @@ function ClosingBook({
   }, [modal])
   const day = book.days[date] ?? freshDay()
   const s = summarize(day)
+  const inbox = useMemo(
+    () => alertAgent(trackingAgent(book, today), book.alertReads),
+    [book, today],
+  )
+  const desk = { inbox, plan: closingAgent(day), date, dateLabel }
   const cashCount =
     Object.entries(counts).reduce(
       (sum, [denom, count]) => sum + Number(denom) * count,
@@ -607,6 +620,9 @@ function ClosingBook({
               >
                 <Icon />
                 {name}
+                {i === 3 && inbox.unread > 0 && (
+                  <span className="owner-badge">{inbox.unread}</span>
+                )}
               </button>
             )
           })}
@@ -639,14 +655,14 @@ function ClosingBook({
                 <Menu />
               </button>
               <h1>{pages[page]}</h1>
-              {page !== 2 && (
+              {page < 2 && (
                 <span className={'pill ' + (day.locked ? 'locked' : '')}>
                   <i />
                   {day.locked ? 'Closed' : 'Open'}
                 </span>
               )}
             </div>
-            {page !== 2 && (
+            {page < 2 && (
               <div className="actions row">
                 <div className="date row">
                   <button
@@ -696,6 +712,26 @@ function ClosingBook({
               </div>
             )}
           </header>
+          {page === 3 && (
+            <OwnerDesk
+              {...desk}
+              openDay={(key) => {
+                setDate(key)
+                go(0)
+              }}
+              start={(action) => {
+                if (action === 'Closing report') {
+                  if (!current) {
+                    go(0)
+                    return
+                  }
+                  setSelected(current)
+                }
+                open(action)
+              }}
+              acknowledge={(item) => saveBook(markRead(stored, item))}
+            />
+          )}
           {page === 0 && (
             <>
               <section className="hero">
@@ -721,6 +757,7 @@ function ClosingBook({
                   </span>
                 </div>
               </section>
+              <OwnerNotice {...desk} visit={() => go(3)} />
               <div className="columns">
                 <section className="card recon">
                   <header>
@@ -878,7 +915,7 @@ function ClosingBook({
               </div>
             </>
           )}
-          {page !== 2 ? (
+          {page < 2 ? (
             <section className="card list">
               {page === 0 ? (
                 <header>
@@ -975,7 +1012,7 @@ function ClosingBook({
                 </p>
               )}
             </section>
-          ) : (
+          ) : page === 2 ? (
             <section className="card list">
               <header>
                 <h2>Closing reports</h2>
@@ -1008,7 +1045,7 @@ function ClosingBook({
                 <p className="empty">Close a day to save your first report.</p>
               )}
             </section>
-          )}
+          ) : null}
           {demo && (
             <button className="demo" onClick={() => open('Switch shop')}>
               Using sample data · Switch to your shop <ArrowRight />
@@ -1328,6 +1365,13 @@ function ClosingBook({
                 <p>
                   Add a note for any difference. Save your report from Close
                   history. Data stays in this browser.
+                </p>
+                <b>5. Owner desk</b>
+                <p>
+                  Three offline agents guide the selected close, track
+                  unresolved days and flag new issues for the owner. They run
+                  while Tillwise is open. Alerts stay in this shop on this
+                  device. Reading one leaves balances and reports unchanged.
                 </p>
               </>
             )}

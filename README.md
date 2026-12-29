@@ -4,11 +4,19 @@
 
 Tillwise is a closing book for small shops that take cash, UPI and credit. Compare the register against a counted drawer and a day of UPI receipts. See the effect of a correction before committing it. Everything runs locally in the browser.
 
-**Closing book 1.1.2** · [Try the live demo](https://saurabhmj11.github.io/Tillwise/) · [Download the offline ZIP](https://github.com/saurabhmj11/Tillwise/releases/download/v1.1.2/Tillwise-1.1.2.zip) · [Release notes](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.1.2)
+**Closing book with Owner desk** · [Try the live demo](https://saurabhmj11.github.io/Tillwise/) · [Earlier offline ZIP without Owner desk](https://github.com/saurabhmj11/Tillwise/releases/download/v1.1.2/Tillwise-1.1.2.zip) · [1.1.2 release notes](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.1.2)
 
 For offline use, extract the ZIP and open `index.html` in Chrome.
 
-[Local checks](#local-checks-for-112) · [Codex evidence pack](docs/evidence.md) · [Four-page PDF](https://github.com/saurabhmj11/Tillwise/releases/download/v1.1.2/Tillwise-Evidence.pdf)
+[Local checks](#local-checks) · [Codex evidence pack](docs/evidence.md) · [Current PDF](output/pdf/Tillwise-Evidence.pdf)
+
+## Owner desk
+
+Open **Owner desk** from Daily close. In the demo, mark the ₹200 shortage as read and reload. The shortage stays on the list until you correct it using the sample receipts below.
+
+Three rule-based agents run locally while the app is open. One guides the selected day's close. Another tracks unfinished past days, cash and UPI differences and unverified receipt groups. The third groups alerts by shop and date. A changed day can alert you again. Closing with a note keeps unresolved issues visible.
+
+Alerts stay in this browser. No messages go to another device. Only the operator can confirm changes or close a day.
 
 ![The demo shop has ₹9,480 in cash against ₹9,680 expected](docs/desktop.png)
 
@@ -65,7 +73,7 @@ The app checks the exact minute and signed amount. It offers one cash-to-UPI cha
 
 Use synthetic data for the hosted demo. For real records, prefer a dedicated local browser profile. No login, analytics, bank connection or cloud backup. Tillwise does not save imported files or payment references. Browser storage holds the book, closing notes, corrections, matched counts and unresolved groups by minute, signed amount, reason and counts. Keep private identifiers out of free-text fields. Other users of that profile can see them. Different profiles, file paths and the hosted site have separate storage. Avoid concurrent edits. Clearing storage may lose the book. Downloaded reports are human-readable snapshots and cannot be imported.
 
-## Local checks for 1.1.2
+## Local checks
 
 On Windows with Node 24.21.0, npm 11.19.0 and Chrome, we ran the following commands in an isolated checkout.
 
@@ -76,6 +84,6 @@ npm run smoke
 npm run evidence
 ```
 
-The checks cover 25 Node tests, TypeScript and a single-file production build. Offline Chrome exercises the closing flow at 1440 and 390 px, midnight in both shops and six regression cases at 375 px. The evidence command generates the PDF. After deployment, `npm run verify:live` checks the sample correction and reloads the hosted demo. [Detailed results and limits](docs/evidence.md)
+The checks cover 30 Node tests, TypeScript and a single-file production build. Offline Chrome exercises the closing flow at 1440 and 390 px, midnight in both shops and seven browser regressions. The evidence command generates the PDF. After deployment, `npm run verify:live` checks the owner alert, reload, sample correction and closing checklist. [Detailed results and limits](docs/evidence.md)
 
 [AGENTS.md](AGENTS.md) · [Plan](docs/plan.md) · [Automated runs](https://github.com/saurabhmj11/Tillwise/actions) · [Releases](https://github.com/saurabhmj11/Tillwise/releases)

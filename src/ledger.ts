@@ -44,6 +44,7 @@ export type Book = {
   name: string
   days: Record<string, Day>
   reports: Report[]
+  alertReads?: Record<string, 'open' | 'overdue' | 'closed'>
 }
 
 export const freshDay = (): Day => ({
@@ -165,6 +166,14 @@ function sameEntries(a: Entry[], b: Entry[]) {
   )
 }
 
+// Reading a notification never edits a day. A changed day needs a fresh review.
+function clearRead(book: Book, date: string): Book {
+  if (!book.alertReads?.[date]) return book
+  const alertReads = { ...book.alertReads }
+  delete alertReads[date]
+  return { ...book, alertReads }
+}
+
 export function updateDay(
   book: Book,
   date: string,
@@ -183,7 +192,7 @@ export function updateDay(
     (previous.upi !== next.upi || !sameEntries(previous.entries, next.entries))
   )
     delete next.receiptCheck
-  return { ...book, days: { ...book.days, [date]: next } }
+  return { ...clearRead(book, date), days: { ...book.days, [date]: next } }
 }
 
 export function closeDay(book: Book, date: string, note: string): Book {
@@ -213,7 +222,7 @@ export function reopenDay(book: Book, date: string, reason: string): Book {
     r.date === date && !r.reopened ? { ...r, reopened: reason.trim() } : r,
   )
   return {
-    ...book,
+    ...clearRead(book, date),
     days: { ...book.days, [date]: { ...day, locked: false } },
     reports,
   }

@@ -101,6 +101,13 @@ function book(v: unknown) {
   return (
     record(v) &&
     text(v.name) &&
+    (v.alertReads === undefined ||
+      (record(v.alertReads) &&
+        Object.entries(v.alertReads).every(
+          ([key, status]) =>
+            date(key) &&
+            (status === 'open' || status === 'overdue' || status === 'closed'),
+        ))) &&
     record(v.days) &&
     Object.entries(v.days).every(([key, value]) => date(key) && day(value)) &&
     Array.isArray(v.reports) &&
