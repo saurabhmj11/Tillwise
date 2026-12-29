@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { money } from '../src/money.ts'
 import {
   paise,
   summarize,
@@ -41,6 +42,16 @@ const day: Day = {
   ],
 }
 const book = updateDay(freshBook('Test'), date, day)
+
+test('money prints two digits for paise, whole rupees and Indian grouping', () => {
+  assert.equal(money(50050), '₹500.50')
+  assert.equal(money(50000), '₹500')
+  assert.equal(money(0), '₹0')
+  assert.equal(money(1), '₹0.01')
+  assert.equal(money(-10), '−₹0.10')
+  assert.equal(money(12345670), '₹1,23,456.70')
+  assert.equal(money(-12345600), '−₹1,23,456')
+})
 
 test('decimal amounts are exact and invalid input is rejected', () => {
   assert.equal(paise('0.1') + paise('0.20'), 30)

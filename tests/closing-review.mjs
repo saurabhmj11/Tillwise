@@ -1,0 +1,205 @@
+import { after, before, test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { chromium } from 'playwright'
+import { dateKey, demoBook, freshBook } from '../src/ledger.ts'
+
+let browser
+before(async () => {
+  browser = await chromium.launch({
+    channel: process.env.CI ? undefined : 'chrome',
+  })
+})
+after(async () => browser?.close())
+
+const url = new URL('../dist/index.html', import.meta.url).href
+const key = 'tillwise-1'
+const button = (page, name) => page.getByRole('button', { name, exact: true })
+const read = (page) => page.evaluate((key) => localStorage.getItem(key), key)
+const write = (page, raw) =>
+  page.evaluate(([key, raw]) => localStorage.setItem(key, raw), [key, raw])
+
+async function open(t) {
+  const context = await browser.newContext({
+    offline: true,
+    viewport: { width: 375, height: 812 },
+  })
+  t.after(() => context.close())
+  context.setDefaultTimeout(3000)
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', (err) => errors.push(err.message))
+  t.after(() => assert.deepEqual(errors, []))
+  await page.goto(url)
+  await button(page, 'Check UPI').waitFor()
+  return page
+}
+
+test('unreadable records survive reload, download and cancel until explicit reset', async (t) => {
+  const page = await open(t)
+  const demo = demoBook(dateKey())
+  const personal = freshBook('My shop')
+  const saved = (changes) =>
+    JSON.stringify({ active: 'demo', demo, personal, ...changes })
+  const broken = [
+    '{}',
+    'null',
+    '',
+    '  {broken ₹500.50\n',
+    saved({ demo: { ...demo, days: undefined } }),
+    saved({ demo: { ...demo, reports: undefined } }),
+    saved({ personal: { ...personal, days: [] } }),
+    saved({ active: 'unknown' }),
+    saved({ demo: { ...demo, reports: [null] } }),
+    saved({
+      personal: { ...personal, reports: [{ ...demo.reports[0], day: {} }] },
+    }),
+  ]
+  const original = demo.days[dateKey()]
+  for (const change of [
+    { entries: [null] },
+    { entries: [{ ...original.entries[0], amount: '200' }] },
+    { entries: [{ ...original.entries[0], channel: 'missing' }] },
+    { cash: {} },
+    { corrections: [null] },
+    { receiptCheck: { pairs: 3, issues: [null] } },
+  ]) {
+    broken.push(
+      saved({
+        demo: { ...demo, days: { [dateKey()]: { ...original, ...change } } },
+      }),
+    )
+  }
+  for (const raw of broken) {
+    await write(page, raw)
+    await page.reload()
+    const download = button(page, 'Download saved data')
+    await download.waitFor()
+    assert.equal(await read(page), raw)
+    const file = page.waitForEvent('download')
+    await download.click()
+    assert.equal(await readFile(await (await file).path(), 'utf8'), raw)
+    await button(page, 'Start fresh').click()
+    const dialog = page.getByRole('dialog')
+    await button(dialog, 'Cancel').click()
+    assert.equal(await read(page), raw)
+  }
+  await button(page, 'Start fresh').click()
+  assert.equal(await read(page), broken.at(-1))
+  await button(page.getByRole('dialog'), 'Start fresh').click()
+  await button(page, 'Check UPI').waitFor()
+  const reset = JSON.parse(await read(page))
+  assert.deepEqual(reset.personal, personal)
+  assert.equal(reset.active, 'demo')
+  await page.reload()
+  await button(page, 'Check UPI').waitFor()
+})
+
+test('1.1.0 books with legacy corrections and snapshots load without a rewrite', async (t) => {
+  const page = await open(t)
+  const date = dateKey()
+  const demo = demoBook(date)
+  const day = demo.days[date]
+  const milk = day.entries.find((entry) => entry.time === '19:10')
+  milk.channel = 'upi'
+  day.upi = 1510000
+  day.locked = true
+  const closedAt = new Date().toISOString()
+  // The old format had no receiptCheck, entryId or correction kind.
+  day.corrections = [
+    {
+      title: milk.title,
+      amount: milk.amount,
+      time: milk.time,
+      checkedAt: closedAt,
+    },
+  ]
+  demo.reports.unshift({ date, shop: demo.name, note: '', day, closedAt })
+  const raw = JSON.stringify({
+    active: 'demo',
+    demo,
+    personal: freshBook('Legacy shop'),
+  })
+  await write(page, raw)
+  await page.reload()
+  await button(page, 'View report').click()
+  await page.getByText(/Confirmed Cash → UPI/).waitFor()
+  assert.equal(await read(page), raw)
+})
+
+test('another tab can trigger recovery and restore a valid book', async (t) => {
+  const page = await open(t)
+  const other = await page.context().newPage()
+  await other.goto(url)
+  await button(page, 'Add entry').click()
+  await write(other, 'null')
+  await button(page, 'Download saved data').waitFor()
+  assert.equal(await read(page), 'null')
+  await button(page, 'Start fresh').click()
+  const restored = JSON.stringify({
+    active: 'personal',
+    demo: demoBook(dateKey()),
+    personal: freshBook('Restored shop'),
+  })
+  await write(other, restored)
+  await button(page, 'Add entry').waitFor()
+  assert.equal(await page.getByRole('dialog').count(), 0)
+  assert.equal(await read(page), restored)
+  await write(other, 'invalid json')
+  await button(page, 'Download saved data').waitFor()
+  assert.equal(await read(page), 'invalid json')
+})
+
+test('a pending save or reset cannot overwrite data changed before the storage event', async (t) => {
+  const page = await open(t)
+  await button(page, 'Edit opening cash').click()
+  await page.locator('[name=amount]').fill('75')
+  // A same-tab write simulates a change before a storage event is delivered.
+  await write(page, '{broken')
+  await button(page, 'Save').click()
+  assert.equal(await read(page), '{broken')
+  await button(page, 'Start fresh').click()
+  await write(page, 'null')
+  await button(page.getByRole('dialog'), 'Start fresh').click()
+  assert.equal(await read(page), 'null')
+  await button(page, 'Download saved data').waitFor()
+  assert.equal(await page.getByRole('dialog').count(), 0)
+})
+
+test('375 px dashboard has 24 px targets, unchanged icons and no horizontal overflow', async (t) => {
+  const page = await open(t)
+  await page.evaluate(() => document.fonts.ready)
+  const sizes = await page.locator('button:visible').evaluateAll((buttons) =>
+    buttons.map((button) => {
+      const { width, height } = button.getBoundingClientRect()
+      return {
+        name: button.getAttribute('aria-label') || button.innerText,
+        width,
+        height,
+        icon: button.querySelector('svg')?.clientWidth,
+      }
+    }),
+  )
+  assert.deepEqual(
+    sizes.filter(({ width, height }) => width < 24 || height < 24),
+    [],
+  )
+  for (const [name, width] of Object.entries({
+    'Edit opening cash': 13,
+    'Explain expected balance': 15,
+    'Explain summary': 16,
+    'Show menu': 18,
+    'Previous day': 15,
+    'Next day': 15,
+    'Check UPI': 0,
+    'Review difference': 16,
+  })) {
+    const target = sizes.find((item) => item.name === name)
+    assert.ok(target, name)
+    assert.equal(target.icon, width, name)
+  }
+  assert.equal(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+    375,
+  )
+})
