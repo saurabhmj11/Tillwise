@@ -1,8 +1,12 @@
 # Tillwise · Codex Evidence Pack
 
-## Three closing-book fixes after 1.1.1
+## Closing book 1.1.2
 
-**Claude Code** found these three issues in an external test of the live app, as reported by the participant. I reproduced them in offline Chrome with synthetic records on the unchanged build from `origin/main` at `2eba4ca`. The checks in this section cover the local branch `fix/closing-book-recovery`. The published 1.1.1 evidence follows separately.
+[Live demo](https://saurabhmj11.github.io/Tillwise/) · [Download 1.1.2](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.1.2) · [Four-page PDF](../output/pdf/Tillwise-Evidence.pdf)
+
+**Claude Code** found these three issues in an external test of the live app, as reported by the participant. I reproduced them in offline Chrome with synthetic records on the unchanged 1.1.1 build at `2eba4ca`. The checks below cover the fixes developed on `fix/closing-book-recovery`.
+
+Claude Code also helped with planning and external review, and packaged and published the v1.1.1 release after Codex reached its usage limit.
 
 **Model and effort.** Codex Desktop reported `gpt-6.3-astra` and `reasoningEffort: xhigh` for this thread when checked during reproduction and after verification. These observations apply to this Codex session. I have no model or effort record for the external Claude Code test.
 
@@ -14,6 +18,7 @@
 
 ### Commands and results
 
+- For 1.1.2, I ran `npm ci --no-audit --no-fund`, `npm run check` and `npm run smoke` again. The single-file build was 384,970 bytes with SHA-256 `743461B4974C4CC5214743D41156E171FA456AB33D7B3FC38C1BBBFE1E6580C0`. I refreshed the screenshots from the synthetic demo, ran `npm run evidence` and inspected all four pages rendered by `pdftoppm`. PyMuPDF found 18 public HTTPS links and zero attachments.
 - Before changing the implementation, `node --test --test-reporter=spec tests/ledger.test.ts tests/closing-review.mjs` produced 8 passes and 5 failures. The separate legacy correction control passed. Commit `9f5453d` records the regression tests. The additional edit-field test failed with `'500.5' !== '500.50'` before the input fix in `4b4cbad`.
 - On Windows with Node 24.21.0, `npm run check` passed 25 tests with 0 failures and 0 skipped. TypeScript and the production build passed. Vite ignored two Lucide `use client` directives.
 - `npm run smoke` passed in offline Chrome at 1440 and 390 px, with zero findings across eight automated axe scans. The simulated midnight test and all six new browser tests passed. I also ran `node --test tests/closing-review.mjs` with `CI=true` locally in Playwright Chromium. All six passed.
@@ -23,7 +28,7 @@
 
 **Closing book 1.1.1 · Solo project by [saurabhmj11](https://github.com/saurabhmj11) · Workshop 28 December 2026**
 
-[Four-page PDF](../output/pdf/Tillwise-Evidence.pdf) · [Run the example](../README.md) · [Live demo](https://saurabhmj11.github.io/Tillwise/) · [Download 1.1.1](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.1.1)
+[Archived 1.1.1 PDF](https://github.com/saurabhmj11/Tillwise/releases/download/v1.1.1/Tillwise-Evidence.pdf) · [1.1.1 instructions](https://github.com/saurabhmj11/Tillwise/blob/v1.1.1/README.md) · [Download 1.1.1](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.1.1)
 
 ## Midnight test failure and recovery
 
@@ -42,7 +47,7 @@ The closing book was built in a separate checkout based on `fef3f49` (v1.1.0). T
 | `npm ci --no-audit --no-fund` | Installed 28 packages. npm warned about the esbuild postinstall script policy. |
 | `npm run check` | 24 passed, 0 failed, 0 skipped. TypeScript, Vite and the notices step succeeded. Vite ignored two Lucide `use client` directives. |
 | `npm run smoke` | Offline browser flows passed at 1440 and 390 pixels. The separate simulated-clock test passed in the Asia/Kolkata time zone. |
-| `npm run evidence` | Generated the [PDF](../output/pdf/Tillwise-Evidence.pdf) from the [print layout](evidence-print.html). Rendered all four pages separately with `pdftoppm` for visual inspection. PyMuPDF found 18 public HTTPS links and zero embedded files. |
+| `npm run evidence` | Generated the [1.1.1 PDF](https://github.com/saurabhmj11/Tillwise/releases/download/v1.1.1/Tillwise-Evidence.pdf) from the [1.1.1 print layout](https://github.com/saurabhmj11/Tillwise/blob/v1.1.1/docs/evidence-print.html). Rendered all four pages separately with `pdftoppm` for visual inspection. PyMuPDF found 18 public HTTPS links and zero embedded files. |
 
 The resulting `dist/index.html` including notices was 381,038 bytes. Its local SHA-256 was `F09E0312E3A1BE858952C82736BE4E38F4D1E44D48A8ABE6E0DD13F8CCEAC489`. The checksum applies to the HTML file inside the ZIP.
 

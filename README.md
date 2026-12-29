@@ -4,11 +4,11 @@
 
 Tillwise is a closing book for small shops that take cash, UPI and credit. Compare the register against a counted drawer and a day of UPI receipts. See the effect of a correction before committing it. Everything runs locally in the browser.
 
-**Closing book 1.1.1** · [Try the live demo](https://saurabhmj11.github.io/Tillwise/) · [Download the offline ZIP](https://github.com/saurabhmj11/Tillwise/releases/download/v1.1.1/Tillwise-1.1.1.zip)
+**Closing book 1.1.2** · [Try the live demo](https://saurabhmj11.github.io/Tillwise/) · [Download the offline ZIP](https://github.com/saurabhmj11/Tillwise/releases/download/v1.1.2/Tillwise-1.1.2.zip) · [Release notes](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.1.2)
 
 For offline use, extract the ZIP and open `index.html` in Chrome.
 
-[Local checks](#local-checks-for-111) · [Codex evidence pack](docs/evidence.md) · [Four-page PDF](output/pdf/Tillwise-Evidence.pdf)
+[Local checks](#local-checks-for-112) · [Codex evidence pack](docs/evidence.md) · [Four-page PDF](https://github.com/saurabhmj11/Tillwise/releases/download/v1.1.2/Tillwise-Evidence.pdf)
 
 ![The demo shop has ₹9,480 in cash against ₹9,680 expected](docs/desktop.png)
 
@@ -32,6 +32,12 @@ Keep the offline HTML file at the same path in the same browser profile. Select 
 - Expected balance equals opening cash plus paid sales and collections, less expenses. Credit sales stay separate until collected. UPI actual means receipts less UPI expenses for that date.
 - Enter rupees with up to two decimal places. Use the calculator to count notes and coins. It stores the total only.
 - Explain unresolved differences before closing. The app records a snapshot. Reopening requires a reason.
+
+### What changed in 1.1.2
+
+If Tillwise cannot read your saved book, choose **Download saved data** to keep a copy of the original text. Store the file privately. Tillwise cannot import it. **Start fresh** asks for confirmation before permanently replacing both shops and their reports in this browser.
+
+Amounts with paise now keep two decimal places, including when you reopen an entry. Whole rupees stay compact. At 375 px, the dashboard buttons now have touch targets of at least 24×24 px.
 
 ### What changed in 1.1.1
 
@@ -59,7 +65,7 @@ The app checks the exact minute and signed amount. It offers one cash-to-UPI cha
 
 Use synthetic data for the hosted demo. For real records, prefer a dedicated local browser profile. No login, analytics, bank connection or cloud backup. Tillwise does not save imported files or payment references. Browser storage holds the book, closing notes, corrections, matched counts and unresolved groups by minute, signed amount, reason and counts. Keep private identifiers out of free-text fields. Other users of that profile can see them. Different profiles, file paths and the hosted site have separate storage. Avoid concurrent edits. Clearing storage may lose the book. Downloaded reports are human-readable snapshots and cannot be imported.
 
-## Local checks for 1.1.1
+## Local checks for 1.1.2
 
 On Windows with Node 24.21.0, npm 11.19.0 and Chrome, we ran the following commands in an isolated checkout.
 
@@ -70,6 +76,6 @@ npm run smoke
 npm run evidence
 ```
 
-All 24 Node tests passed. TypeScript and the single-file production build passed. Offline Chrome passed at 1440 and 390 pixels, with zero findings across eight automated axe scans. A simulated clock tested midnight in both shops. The evidence command generates the PDF. After [GitHub Actions deployed the build](https://github.com/saurabhmj11/Tillwise/actions/runs/52340153288), `npm run verify:live` confirmed the sample payment and checked that it stayed matched after reload. [Detailed results and limits](docs/evidence.md)
+The checks cover 25 Node tests, TypeScript and a single-file production build. Offline Chrome exercises the closing flow at 1440 and 390 px, midnight in both shops and six regression cases at 375 px. The evidence command generates the PDF. After deployment, `npm run verify:live` checks the sample correction and reloads the hosted demo. [Detailed results and limits](docs/evidence.md)
 
 [AGENTS.md](AGENTS.md) · [Plan](docs/plan.md) · [Automated runs](https://github.com/saurabhmj11/Tillwise/actions) · [Releases](https://github.com/saurabhmj11/Tillwise/releases)
