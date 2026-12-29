@@ -1,8 +1,8 @@
 # Tillwise · Codex Evidence Pack
 
-## Owner desk · 29 December 2026
+## Closing book 1.2.0 · Owner desk · 29 December 2026
 
-[Live demo](https://saurabhmj11.github.io/Tillwise/) · [Five-page evidence PDF](../output/pdf/Tillwise-Evidence.pdf) · [Implementation](https://github.com/saurabhmj11/Tillwise/commit/654c9ef) · [Passing deployment](https://github.com/saurabhmj11/Tillwise/actions/runs/52448924018)
+[Live demo](https://saurabhmj11.github.io/Tillwise/) · [Download 1.2.0](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.2.0) · [Five-page evidence PDF](../output/pdf/Tillwise-Evidence.pdf) · [Implementation](https://github.com/saurabhmj11/Tillwise/commit/654c9ef) · [Passing deployment](https://github.com/saurabhmj11/Tillwise/actions/runs/52448924018)
 
 The participant requested offline closing guidance, tracking and in-app owner alerts. The [three rule-based agents](../src/agents.ts) run in the open app. They guide the next step, track unresolved dates and group alerts by shop and day. The previous v1.1.2 ZIP predates these changes. No external messages or payment references are stored by the agents.
 

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Tillwise | Codex Evidence Pack | Owner desk</title>
+<head><meta charset="utf-8"><title>Tillwise | Codex Evidence Pack | 1.2.0</title>
 <link rel="stylesheet" href="../node_modules/@fontsource-variable/dm-sans/index.css">
 <style>
 @page{size:A4;margin:0}
@@ -38,13 +38,13 @@ th{font-size:13px;background:#edf6f4;color:#415d5c}
 code{font:13px monospace}
 </style></head><body>
 <article id="overview">
-<header><strong>Tillwise</strong><span>Codex Evidence Pack &nbsp; / &nbsp; Owner desk</span></header>
+<header><strong>Tillwise</strong><span>Codex Evidence Pack &nbsp; / &nbsp; 1.2.0</span></header>
 <div class="kicker">Solo project &nbsp; / &nbsp; Workshop 28 December 2026</div>
 <h1>The total was right.<br>The drawer was ₹200 short.</h1>
 <p class="lede">Tillwise helps small shops check cash and UPI separately at closing time. A receipt comparison can explain a shortage before the owner writes it off.</p>
 <img class="dashboard" src="desktop.png" alt="Tillwise dashboard showing a shortage in the demo shop">
 <p>Open the demo, select <b>Check UPI</b>, then <b>Try sample receipts</b>. The example uses synthetic data and runs in the browser. The same HTML runs offline and on GitHub Pages.</p>
-<div class="nav"><a href="https://saurabhmj11.github.io/Tillwise/">Hosted demo</a><a href="https://github.com/saurabhmj11/Tillwise/tree/main">Browse source</a><a href="https://github.com/saurabhmj11/Tillwise/releases/tag/v1.1.2">Earlier release 1.1.2</a></div>
+<div class="nav"><a href="https://saurabhmj11.github.io/Tillwise/">Hosted demo</a><a href="https://github.com/saurabhmj11/Tillwise/tree/v1.2.0">Browse source</a><a href="https://github.com/saurabhmj11/Tillwise/releases/tag/v1.2.0">Download 1.2.0</a></div>
 <footer><span>github.com/saurabhmj11/Tillwise</span><b>01 / 05</b></footer>
 </article>
 <article id="case">
@@ -61,18 +61,18 @@ code{font:13px monospace}
 <h3>3. Keep the explanation</h3><p>Close the day and view the report. It records the corrected entry without retaining the receipt reference. Reopening requires a reason and preserves the previous close.</p>
 <h3>When to stop</h3><p>Shared minutes and amounts can be coincidences. Ambiguous groups, incomplete counts and unresolved differences block the suggestion. A person must check the source receipt.</p></div>
 </div>
-<footer><a href="https://github.com/saurabhmj11/Tillwise/blob/main/docs/receipt-review.md">Read the acceptance cases</a><b>02 / 05</b></footer>
+<footer><a href="https://github.com/saurabhmj11/Tillwise/blob/v1.2.0/docs/receipt-review.md">Read the acceptance cases</a><b>02 / 05</b></footer>
 </article>
 <article id="stages">
 <header><strong>Tillwise</strong><span>Engineering record &nbsp; / &nbsp; Eight stages</span></header>
 <div class="kicker">Codex capabilities and decisions</div>
 <h2>From a ledger gap to a tested build</h2>
-<div class="stage"><b>01 &nbsp; Understand</b><p>Codex inspected the workshop app’s order and credit flows. A payment on an old debt changes cash without a new sale. This motivated a separate closing book. <a href="https://github.com/saurabhmj11/Tillwise/blob/main/docs/plan.md">Problem statement</a></p></div>
+<div class="stage"><b>01 &nbsp; Understand</b><p>Codex inspected the workshop app’s order and credit flows. A payment on an old debt changes cash without a new sale. This motivated a separate closing book. <a href="https://github.com/saurabhmj11/Tillwise/blob/v1.2.0/docs/plan.md">Problem statement</a></p></div>
 <div class="stage"><b>02 &nbsp; Plan</b><p>Set a hand-calculated example first. Cash ₹20 short and UPI ₹20 over must trigger review despite the net zero. Defined when a suggestion is unsafe. <a href="https://github.com/saurabhmj11/Tillwise/commit/8facfda">Acceptance cases and tests</a></p></div>
 <div class="stage"><b>03 &nbsp; Build</b><p>Implemented paise arithmetic and local comparisons in TypeScript. Kept raw reference IDs out of persisted data. React renders the preview. <a href="https://github.com/saurabhmj11/Tillwise/commit/fcb5c92">Matching logic</a> · <a href="https://github.com/saurabhmj11/Tillwise/commit/6a98894">Confirmation flow</a></p></div>
-<div class="stage"><b>04 &nbsp; Test</b><p>Codex ran Node tests and Playwright with networking disabled. Cases include duplicate references, cancelling a preview, locking, reopening and downloading a report. <a href="https://github.com/saurabhmj11/Tillwise/tree/main/tests">Test suite</a></p></div>
+<div class="stage"><b>04 &nbsp; Test</b><p>Codex ran Node tests and Playwright with networking disabled. Cases include duplicate references, cancelling a preview, locking, reopening and downloading a report. <a href="https://github.com/saurabhmj11/Tillwise/tree/v1.2.0/tests">Test suite</a></p></div>
 <div class="stage"><b>05 &nbsp; Review</b><p>Reproduced a false receipt confirmation and a sale posted to yesterday. Added failing browser tests before changing the close rules and date handling.</p></div>
-<div class="stage"><b>06 &nbsp; Document</b><p>Recorded the CSV contract, a reproducible demo, privacy limits and contributor rules. <a href="https://github.com/saurabhmj11/Tillwise/blob/main/AGENTS.md">AGENTS.md</a> · <a href="https://github.com/saurabhmj11/Tillwise/blob/main/docs/evidence.md">Evidence index</a></p></div>
+<div class="stage"><b>06 &nbsp; Document</b><p>Recorded the CSV contract, a reproducible demo, privacy limits and contributor rules. <a href="https://github.com/saurabhmj11/Tillwise/blob/v1.2.0/AGENTS.md">AGENTS.md</a> · <a href="https://github.com/saurabhmj11/Tillwise/blob/v1.2.0/docs/evidence.md">Evidence index</a></p></div>
 <div class="stage"><b>07 &nbsp; Ship</b><p>For 1.1.1, the local build, GitHub artifact and live demo shared one HTML checksum. <a href="https://github.com/saurabhmj11/Tillwise/releases">Published versions</a></p></div>
 <div class="stage"><b>08 &nbsp; Automate</b><p>GitHub Actions runs the checks, saves screenshots and deploys the tested build from main to Pages. <a href="https://github.com/saurabhmj11/Tillwise/actions/workflows/verify.yml">Run history</a></p></div>
 <footer><a href="https://github.com/saurabhmj11/Tillwise/commits/main/">Inspect commit history</a><b>03 / 05</b></footer>
@@ -96,7 +96,7 @@ code{font:13px monospace}
 </article>
 <article id="owner">
 <header><strong>Tillwise</strong><span>Owner desk &nbsp; / &nbsp; 29 December 2026</span></header>
-<div class="kicker">Three offline agents on main · After release 1.1.2</div>
+<div class="kicker">Closing book 1.2.0 · Three offline agents</div>
 <h2>What still needs attention?</h2>
 <div style="display:grid;grid-template-columns:205px 1fr;gap:26px">
 <img src="owner.png" width="205" alt="Owner desk with a ₹200 shortage and the closing checklist">
@@ -114,7 +114,7 @@ code{font:13px monospace}
 <p>GitHub Actions passed and deployed 654c9ef. The live check returned HTTP 200. Reading the ₹200 alert kept it visible on reload. Confirming the sample correction cleared it and advanced the checklist. The hosted HTML matched the local build.</p>
 <h3>Participant involvement and AI assistance</h3>
 <p style="font-size:14px">Several instructions in this project were drafted by Claude Code, then reviewed, approved and sent by the participant. These include the receipt and date fixes (2403dd9), leaving the follow-ups tracker out of the release (4815685), the midnight test correction (f480edf), the recovery, paise and touch-target fixes (4b4cbad) and the v1.1.2 release (3939d01). This shows participant approval, not that the participant originated these proposals or wrote the prompts.</p>
-<div class="nav"><a href="https://github.com/saurabhmj11/Tillwise/commit/654c9ef">Agent code and tests</a><a href="https://github.com/saurabhmj11/Tillwise/actions/runs/52448924018">GitHub Actions</a><a href="https://github.com/saurabhmj11/Tillwise/blob/main/docs/evidence.md">Current evidence</a></div>
+<div class="nav"><a href="https://github.com/saurabhmj11/Tillwise/commit/654c9ef">Agent code and tests</a><a href="https://github.com/saurabhmj11/Tillwise/actions/runs/52448924018">GitHub Actions</a><a href="https://github.com/saurabhmj11/Tillwise/blob/v1.2.0/docs/evidence.md">Current evidence</a></div>
 <footer><span>Codex deployment session · gpt-6.3-astra · medium effort</span><b>05 / 05</b></footer>
 </article>
 </body></html>

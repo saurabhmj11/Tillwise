@@ -4,7 +4,7 @@
 
 Tillwise is a closing book for small shops that take cash, UPI and credit. Compare the register against a counted drawer and a day of UPI receipts. See the effect of a correction before committing it. Everything runs locally in the browser.
 
-**Closing book with Owner desk** · [Try the live demo](https://saurabhmj11.github.io/Tillwise/) · [Earlier offline ZIP without Owner desk](https://github.com/saurabhmj11/Tillwise/releases/download/v1.1.2/Tillwise-1.1.2.zip) · [1.1.2 release notes](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.1.2)
+**Closing book 1.2.0 with Owner desk** · [Try the live demo](https://saurabhmj11.github.io/Tillwise/) · [Download the offline ZIP](https://github.com/saurabhmj11/Tillwise/releases/download/v1.2.0/Tillwise-1.2.0.zip) · [1.2.0 release notes](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.2.0)
 
 For offline use, extract the ZIP and open `index.html` in Chrome.
 
