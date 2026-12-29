@@ -34,6 +34,8 @@ import {
   Trash2,
   ShieldCheck,
   Bell,
+  House,
+  Wallet,
 } from 'lucide-react'
 import {
   dateKey,
@@ -64,6 +66,7 @@ import { freshState, load, storageKey } from './storage'
 import type { State } from './storage'
 import '@fontsource-variable/dm-sans'
 import './style.css'
+import './counter.css'
 
 const dateLabel = (key: string) =>
   new Date(key + 'T12:00').toLocaleDateString('en-GB', {
@@ -81,6 +84,96 @@ const pages = [
   'Owner desk',
 ] as const
 const navIcons = [PanelTop, ListOrdered, History, Bell]
+const dock = [
+  ['Home', House],
+  ['Entries', ListOrdered],
+  ['Reports', History],
+  ['Alerts', Bell],
+] as const
+const shortcuts = [
+  { label: 'Cash sale', kind: 'Sale', channel: 'cash', icon: Banknote },
+  { label: 'UPI sale', kind: 'Sale', channel: 'upi', icon: ScanLine },
+  { label: 'Expense', kind: 'Expense', channel: 'cash', icon: Wallet },
+  {
+    label: 'Credit sale',
+    kind: 'Credit sale',
+    channel: 'cash',
+    icon: BookOpen,
+  },
+] as const
+
+function QuickEntry({
+  choice,
+  date,
+}: {
+  choice: (typeof shortcuts)[number]
+  date: string
+}) {
+  const [amount, setAmount] = useState('')
+  const [time] = useState(() => new Date().toTimeString().slice(0, 5))
+  const [channel, setChannel] = useState<Channel>(choice.channel)
+  return (
+    <div className="quick-form">
+      <p>
+        {dateLabel(date)} · {time}
+      </p>
+      <input type="hidden" name="time" value={time} />
+      <label className="quick-amount">
+        Amount (₹)
+        <input
+          name="amount"
+          required
+          inputMode="decimal"
+          value={amount}
+          placeholder="0.00"
+          onChange={(e) => setAmount(e.target.value)}
+        />
+      </label>
+      <div className="presets">
+        {[10, 20, 50, 100, 200, 500].map((n) => (
+          <button
+            key={n}
+            type="button"
+            aria-pressed={amount === String(n)}
+            onClick={() => setAmount(String(n))}
+          >
+            ₹{n}
+          </button>
+        ))}
+      </div>
+      {choice.kind === 'Expense' && (
+        <div className="preset-channel" role="group" aria-label="Paid by">
+          {channels.map((c) => (
+            <button
+              key={c}
+              type="button"
+              aria-pressed={channel === c}
+              onClick={() => setChannel(c)}
+            >
+              {channelName(c)}
+            </button>
+          ))}
+        </div>
+      )}
+      {choice.kind === 'Credit sale' && (
+        <p>Recorded on khata. No money received today.</p>
+      )}
+      <input type="hidden" name="channel" value={channel} />
+      <label>
+        Description (optional)
+        <input
+          name="title"
+          maxLength={60}
+          placeholder={
+            choice.kind === 'Credit sale'
+              ? 'Customer or item'
+              : 'What was it for?'
+          }
+        />
+      </label>
+    </div>
+  )
+}
 
 function Modal({
   title,
@@ -394,6 +487,7 @@ function ClosingBook({
   const [error, setError] = useState('')
   const [entry, setEntry] = useState<Entry>()
   const [kind, setKind] = useState<Kind>('Sale')
+  const [quick, setQuick] = useState<(typeof shortcuts)[number]>(shortcuts[0])
   const [selected, setSelected] = useState<Report>()
   const [counts, setCounts] = useState<Record<number, number>>({})
   const [notice, setNotice] = useState('')
@@ -455,6 +549,7 @@ function ClosingBook({
     setError('')
   }
   function go(p: number) {
+    window.scrollTo(0, 0)
     setPage(p)
     setQuery('')
     setFilter('All')
@@ -490,7 +585,7 @@ function ClosingBook({
     const field = (name: string) => String(data.get(name) ?? '').trim()
     const amount = () => paise(field('amount'))
     try {
-      if (modal === 'Add entry' || modal === 'Transaction details') {
+      if (isEntry) {
         if (!amount()) throw Error('Enter an amount above zero.')
         const record: Entry = {
           id: entry?.id ?? crypto.randomUUID(),
@@ -507,7 +602,11 @@ function ClosingBook({
         saveDay({
           entries: entries.sort((a, b) => b.time.localeCompare(a.time)),
         })
-        setNotice('Entry saved')
+        setNotice(
+          modal === 'Quick entry'
+            ? quick.label + ' · ' + money(record.amount) + ' saved'
+            : 'Entry saved',
+        )
       } else if (modal === 'Reset demo' && demo) {
         save({ ...state, demo: demoBook(dateKey()) })
         go(0)
@@ -584,7 +683,10 @@ function ClosingBook({
       </button>
     )
   }
-  const isEntry = modal === 'Transaction details' || modal === 'Add entry'
+  const isEntry =
+    modal === 'Transaction details' ||
+    modal === 'Add entry' ||
+    modal === 'Quick entry'
   return (
     <>
       {menu && (
@@ -661,6 +763,17 @@ function ClosingBook({
                   {day.locked ? 'Closed' : 'Open'}
                 </span>
               )}
+              <button
+                className="phone-shop"
+                aria-label={
+                  (demo ? 'Demo · ' : '') + book.name + ' · Change shop'
+                }
+                onClick={() => open('Switch shop')}
+              >
+                <Store />
+                <span>{demo ? 'Demo' : book.name}</span>
+                <ChevronsUpDown />
+              </button>
             </div>
             {page < 2 && (
               <div className="actions row">
@@ -757,11 +870,35 @@ function ClosingBook({
                   </span>
                 </div>
               </section>
+              {!day.locked && (
+                <div
+                  className="shortcuts"
+                  role="group"
+                  aria-label="Quick entry"
+                >
+                  {shortcuts.map((choice) => (
+                    <button
+                      key={choice.label}
+                      onClick={() => {
+                        setEntry(undefined)
+                        setQuick(choice)
+                        setKind(choice.kind)
+                        open('Quick entry')
+                      }}
+                    >
+                      <span>
+                        <choice.icon />
+                      </span>
+                      {choice.label}
+                    </button>
+                  ))}
+                </div>
+              )}
               <OwnerNotice {...desk} visit={() => go(3)} />
               <div className="columns">
                 <section className="card recon">
                   <header>
-                    <h2>Reconciliation</h2>
+                    <h2>Money check</h2>
                     {!day.locked && (
                       <div className="row checkTools">
                         <button
@@ -787,7 +924,7 @@ function ClosingBook({
                   <div className="grid head">
                     <span>Payment</span>
                     <span>Expected</span>
-                    <span>Actual</span>
+                    <span>Counted</span>
                     <span>Difference</span>
                   </div>
                   {channels.map((c) => (
@@ -818,7 +955,13 @@ function ClosingBook({
                         Day closed
                       </span>
                     ) : s.counted === null ? (
-                      <span className="muted">Enter both actual amounts</span>
+                      <span className="muted">
+                        {day.cash === null && day.upi === null
+                          ? 'Enter cash and UPI totals'
+                          : day.cash === null
+                            ? 'Enter cash count'
+                            : 'Enter UPI total'}
+                      </span>
                     ) : s.mismatch ? (
                       <button
                         className="short"
@@ -1053,13 +1196,36 @@ function ClosingBook({
           )}
         </div>
       </main>
+      {!menu && (
+        <nav className="phone-nav" aria-label="Shop navigation">
+          {dock.map(([name, Icon], i) => (
+            <button
+              key={name}
+              aria-current={i === page ? 'page' : undefined}
+              onClick={() => go(i)}
+            >
+              <span>
+                <Icon />
+                {i === 3 && inbox.unread > 0 && (
+                  <b aria-hidden="true">{inbox.unread}</b>
+                )}
+              </span>
+              {name}
+            </button>
+          ))}
+        </nav>
+      )}
       {notice && (
         <div role="status" className="toast">
           {notice}
         </div>
       )}
       {modal && (
-        <Modal key={modal} title={modal} dismiss={() => open()}>
+        <Modal
+          key={modal}
+          title={modal === 'Quick entry' ? quick.label : modal}
+          dismiss={() => open()}
+        >
           <form onSubmit={submit}>
             {modal === 'Check UPI' && (
               <ReceiptReview
@@ -1076,7 +1242,10 @@ function ClosingBook({
                 }}
               />
             )}
-            {isEntry && (
+            {modal === 'Quick entry' && (
+              <QuickEntry choice={quick} date={date} />
+            )}
+            {isEntry && modal !== 'Quick entry' && (
               <fieldset disabled={day.locked}>
                 <p>Entry date · {dateLabel(date)}</p>
                 <label>

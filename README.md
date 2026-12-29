@@ -4,11 +4,17 @@
 
 Tillwise is a closing book for small shops that take cash, UPI and credit. Compare the register against a counted drawer and a day of UPI receipts. See the effect of a correction before committing it. Everything runs locally in the browser.
 
-**Closing book 1.2.0 with Owner desk** · [Try the live demo](https://saurabhmj11.github.io/Tillwise/) · [Download the offline ZIP](https://github.com/saurabhmj11/Tillwise/releases/download/v1.2.0/Tillwise-1.2.0.zip) · [1.2.0 release notes](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.2.0)
+**Closing book 1.3.0 with quick entry** · [Try the live demo](https://saurabhmj11.github.io/Tillwise/) · [Download the offline ZIP](https://github.com/saurabhmj11/Tillwise/releases/download/v1.3.0/Tillwise-1.3.0.zip) · [1.3.0 release notes](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.3.0)
 
 For offline use, extract the ZIP and open `index.html` in Chrome.
 
 [Local checks](#local-checks) · [Codex evidence pack](docs/evidence.md) · [Current PDF](output/pdf/Tillwise-Evidence.pdf)
+
+## Quick entry on a phone
+
+Choose **Cash sale**, **UPI sale**, **Expense** or **Credit sale**. Tap a preset from ₹10 to ₹500 or enter a custom amount. Check the date and tap **Save entry**. Expenses can be paid in cash or by UPI. UPI sales are manual entries. Use **Check UPI** to compare receipts separately.
+
+Use **Home**, **Entries**, **Reports** and **Alerts** at the bottom of the screen. The shop button at the top switches between the demo and your own book. **Add entry** still opens the full form for collections and custom times.
 
 ## Owner desk
 
@@ -84,6 +90,6 @@ npm run smoke
 npm run evidence
 ```
 
-The checks cover 30 Node tests, TypeScript and a single-file production build. Offline Chrome exercises the closing flow at 1440 and 390 px, midnight in both shops and seven browser regressions. The evidence command generates the PDF. After deployment, `npm run verify:live` checks the owner alert, reload, sample correction and closing checklist. [Detailed results and limits](docs/evidence.md)
+The checks cover 30 Node tests, TypeScript and a single-file production build. Offline Chrome exercises the closing flow at 1440 and 390 px, midnight in both shops and eight browser regressions. The evidence command generates the PDF. After deployment, `npm run verify:live` checks the owner alert, reload, sample correction, closing checklist, quick cash sale and phone navigation. [Detailed results and limits](docs/evidence.md)
 
 [AGENTS.md](AGENTS.md) · [Plan](docs/plan.md) · [Automated runs](https://github.com/saurabhmj11/Tillwise/actions) · [Releases](https://github.com/saurabhmj11/Tillwise/releases)

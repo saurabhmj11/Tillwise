@@ -1,8 +1,18 @@
 # Tillwise · Codex Evidence Pack
 
+## Closing book 1.3.0 · Quick entry and phone navigation
+
+[Live demo](https://saurabhmj11.github.io/Tillwise/) · [Download 1.3.0](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.3.0) · [Six-page evidence PDF](../output/pdf/Tillwise-Evidence.pdf) · [Phone dashboard](mobile.png) · [Cash form](quick-cash.png)
+
+I ran the [live scenario](../tests/live.mjs) against the offline build in Chrome before deployment. After correcting the sample receipts, I saved a ₹100 cash sale, reloaded and checked the entry and the new ₹100 shortage. All four navigation buttons worked.
+
+The new 375 px browser test first failed to find Cash sale. After adding four entry shortcuts, it exercised cancellation, saving the selected amounts, shop isolation, closing and navigating to reports. The first mobile accessibility scan flagged a shop selector whose accessible name omitted Demo. I corrected it and adjusted the narrow table after inspecting the 320 px layout.
+
+`npm run check` passed 30 tests and built the app. `npm run smoke` passed the 1440 and 390 px offline flows, all eight automated accessibility scans, rollover and eight browser regressions. In additional offline Chrome checks, the dashboard and cash form fit the viewport widths of 320, 375, 390, 768, 1080 and 1280 px without horizontal page overflow. The 375 px cash form returned no automated axe findings. These were browser simulations. UPI shortcuts record manual entries only.
+
 ## Closing book 1.2.0 · Owner desk · 29 December 2026
 
-[Live demo](https://saurabhmj11.github.io/Tillwise/) · [Download 1.2.0](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.2.0) · [Five-page evidence PDF](../output/pdf/Tillwise-Evidence.pdf) · [Implementation](https://github.com/saurabhmj11/Tillwise/commit/654c9ef) · [Passing deployment](https://github.com/saurabhmj11/Tillwise/actions/runs/52448924018)
+[Live demo](https://saurabhmj11.github.io/Tillwise/) · [Download 1.2.0](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.2.0) · [Five-page evidence PDF](https://github.com/saurabhmj11/Tillwise/releases/download/v1.2.0/Tillwise-Evidence.pdf) · [Implementation](https://github.com/saurabhmj11/Tillwise/commit/654c9ef) · [Passing deployment](https://github.com/saurabhmj11/Tillwise/actions/runs/52448924018)
 
 The participant requested offline closing guidance, tracking and in-app owner alerts. The [three rule-based agents](../src/agents.ts) run in the open app. They guide the next step, track unresolved dates and group alerts by shop and day. The previous v1.1.2 ZIP predates these changes. No external messages or payment references are stored by the agents.
 

@@ -232,6 +232,49 @@ test('owner sees a shortage offline, can read it and correct it without affectin
   assert.deepEqual(urls, [])
 })
 
+test('quick entries keep the selected payment, amount and shop, and hide on locked days', async (t) => {
+  const page = await open(t)
+  const click = (name) => button(page, name).click()
+  const dialog = page.getByRole('dialog')
+  await click('Cash sale')
+  await button(dialog, '₹50').click()
+  await click('Cancel')
+  const before = await read(page)
+  for (const [name, kind, channel] of [
+    ['Cash sale', 'Sale', 'cash'],
+    ['UPI sale', 'Sale', 'upi'],
+    ['Expense', 'Expense', 'cash'],
+    ['Credit sale', 'Credit sale', 'cash'],
+  ]) {
+    await click(name)
+    await button(dialog, '₹50').click()
+    await click('Save entry')
+    const state = JSON.parse(await read(page))
+    const entries = state.demo.days[dateKey()].entries
+    assert.ok(
+      entries.some(
+        (e) => e.kind === kind && e.channel === channel && e.amount === 5000,
+      ),
+    )
+    assert.deepEqual(state.personal.days, {})
+  }
+  const count = JSON.parse(await read(page)).demo.days[dateKey()].entries.length
+  assert.equal(
+    count,
+    (before ? JSON.parse(before).demo : demoBook(dateKey())).days[dateKey()]
+      .entries.length + 4,
+  )
+  await click('Close day')
+  await dialog.locator('textarea').fill('Test counts')
+  await button(dialog, 'Close day').click()
+  await button(page, 'View report').waitFor()
+  assert.equal(await button(page, 'Cash sale').count(), 0)
+  await click('Reports')
+  await page.getByRole('heading', { name: 'Closing reports' }).waitFor()
+  await click('Home')
+  await button(page, 'View report').waitFor()
+})
+
 test('375 px dashboard has 24 px targets, unchanged icons and no horizontal overflow', async (t) => {
   const page = await open(t)
   await page.evaluate(() => document.fonts.ready)

@@ -1,0 +1,463 @@
+.phone-nav,
+.phone-shop {
+  display: none;
+}
+.shortcuts,
+.presets,
+.preset-channel {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.shortcuts button,
+.presets button,
+.preset-channel button {
+  border: 1px solid #dce7e4;
+  background: white;
+  border-radius: 15px;
+  min-height: 64px;
+  font-size: 15px;
+  font-weight: 650;
+  gap: 12px;
+  box-shadow: 0 2px 5px #143b3205;
+}
+.shortcuts button:hover,
+.presets button:hover,
+.preset-channel button:hover {
+  border-color: var(--teal);
+  background: #f2fbf8;
+}
+.shortcuts button:active,
+.presets button:active {
+  transform: translateY(1px);
+}
+.shortcuts span {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  background: #def5ed;
+  color: #036859;
+}
+.shortcuts button:nth-child(2) span {
+  background: #eee8ff;
+  color: #6040b3;
+}
+.shortcuts button:nth-child(3) span {
+  background: #ffeddb;
+  color: #a44614;
+}
+.shortcuts button:nth-child(4) span {
+  background: #e3efff;
+  color: #2c5996;
+}
+.shortcuts svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 2;
+}
+.quick-form {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.quick-form p:first-child {
+  margin-top: -14px;
+}
+.quick-amount input {
+  font-size: 32px;
+  font-weight: 700;
+  border-radius: 14px;
+  letter-spacing: -0.8px;
+  background: #f4faf8;
+  color: #08483f;
+}
+.presets {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.preset-channel {
+  grid-template-columns: repeat(2, 1fr);
+}
+.presets button,
+.preset-channel button {
+  min-height: 46px;
+  border-radius: 11px;
+  font-size: 16px;
+}
+.quick-form [aria-pressed='true'] {
+  background: #d9f4ea;
+  border-color: #087a68;
+  color: #075d51;
+}
+.quick-form ~ footer button {
+  flex: 1;
+  min-height: 48px;
+  font-size: 16px;
+}
+.quick-form ~ footer .primary {
+  flex: 2;
+}
+.recon .checkTools button {
+  min-height: 40px;
+  padding: 0 12px;
+  background: #e8f6f1;
+  color: #036453;
+  border-radius: 10px;
+}
+.recon .checkTools {
+  gap: 8px;
+}
+.recon header {
+  flex-wrap: wrap;
+}
+.recon .counter:not(:disabled):hover {
+  background: #f4faf8;
+  border-color: var(--teal);
+}
+.owner-notice.attention {
+  background: #fff7eb;
+  border-color: #efcfaa;
+}
+.attention .owner-detail {
+  color: #71360b;
+}
+@media (max-width: 1080px) {
+  html {
+    scroll-padding-bottom: 96px;
+  }
+  main {
+    padding-bottom: calc(104px + env(safe-area-inset-bottom));
+  }
+  .top > .row:first-child {
+    width: 100%;
+    min-width: 0;
+  }
+  .phone-shop {
+    display: flex;
+    min-height: 40px;
+    max-width: 36%;
+    margin-left: auto;
+    border-radius: 20px;
+    padding: 0 10px;
+    color: #086352;
+    background: #e3f4ee;
+    gap: 5px;
+  }
+  .phone-shop span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .phone-shop svg {
+    width: 15px;
+  }
+  .phone-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    position: fixed;
+    z-index: 1;
+    inset: auto 0 0;
+    background: white;
+    border-top: 1px solid #dbe7e2;
+    box-shadow: 0 -6px 25px #142f2e0a;
+    padding: 6px 8px calc(7px + env(safe-area-inset-bottom));
+  }
+  .phone-nav button {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    min-height: 53px;
+    padding: 0;
+    color: #536663;
+  }
+  .phone-nav button[aria-current] {
+    background: white;
+    color: #026554;
+  }
+  .phone-nav button span {
+    display: grid;
+    place-items: center;
+    position: relative;
+    width: 54px;
+    height: 30px;
+    border-radius: 18px;
+  }
+  .phone-nav svg {
+    width: 21px;
+    height: 21px;
+  }
+  .phone-nav [aria-current] span {
+    background: #d8f3e9;
+  }
+  .phone-nav b {
+    position: absolute;
+    left: 32px;
+    top: -2px;
+    background: #ab4015;
+    color: white;
+    min-width: 18px;
+    border-radius: 12px;
+    border: 1px solid white;
+    font-size: 11px;
+    padding: 0 3px;
+  }
+  .toast {
+    bottom: calc(80px + env(safe-area-inset-bottom));
+    pointer-events: none;
+  }
+  .hamburger {
+    width: 40px;
+    height: 40px;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+  }
+  .owner-item button,
+  .owner-plan button,
+  .lines button,
+  .link,
+  .recon footer button,
+  dialog header button {
+    min-height: 42px;
+  }
+  dialog header button,
+  .lines button {
+    min-width: 38px;
+  }
+}
+@media (max-width: 620px) {
+  :root {
+    background: #f3f7f6;
+  }
+  .wrap {
+    gap: 10px;
+  }
+  main {
+    padding-top: 12px;
+    padding-inline: 14px;
+  }
+  .top {
+    gap: 10px;
+    margin-bottom: 0;
+  }
+  h1 {
+    font-size: 23px;
+    letter-spacing: -0.9px;
+  }
+  .pill {
+    font-size: 11px;
+    padding: 5px 8px;
+  }
+  .phone-shop {
+    font-size: 13px;
+    max-width: 32%;
+  }
+  .actions .primary,
+  .actions .outline,
+  .date {
+    min-height: 44px;
+    border-radius: 12px;
+  }
+  .date button:first-child,
+  .date button:last-of-type {
+    min-width: 36px;
+  }
+  .actions .primary {
+    font-size: 14px;
+  }
+  .hero {
+    min-height: 132px;
+    justify-content: center;
+    padding: 10px 18px;
+    background-size:
+      57% auto,
+      cover;
+    border-radius: 20px;
+  }
+  .hero strong {
+    font-size: 34px;
+    margin: 0 0 4px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .hero button {
+    width: 32px;
+    height: 32px;
+  }
+  .hero > .row:first-child {
+    gap: 3px;
+    font-size: 14px;
+  }
+  .split {
+    gap: 5px;
+  }
+  .split span,
+  .split b {
+    font-size: 14px;
+  }
+  .shortcuts {
+    gap: 6px;
+  }
+  .shortcuts button {
+    min-height: 76px;
+    flex-direction: column;
+    font-size: 12px;
+    letter-spacing: -0.25px;
+    gap: 6px;
+    line-height: 1.2;
+  }
+  .shortcuts span {
+    width: 39px;
+    height: 39px;
+  }
+  .owner-notice {
+    padding: 10px 12px;
+  }
+  .owner-detail {
+    font-size: 14px;
+  }
+  .owner-summary {
+    gap: 4px 7px;
+  }
+  .owner-notice {
+    gap: 8px;
+  }
+  .owner-count {
+    padding: 4px 7px;
+  }
+  .recon .grid {
+    grid-template-columns: minmax(0, 0.94fr) minmax(0, 1fr) minmax(0, 1.26fr);
+    column-gap: 6px;
+    overflow-wrap: anywhere;
+  }
+  .recon .counter {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .recon .checkTools button {
+    font-size: 13px;
+    padding-inline: 9px;
+  }
+  .recon header {
+    padding-block: 11px;
+    gap: 6px;
+  }
+  .recon .head {
+    min-height: 34px;
+    font-size: 12px;
+  }
+  .channel {
+    min-height: 72px;
+    row-gap: 2px;
+    padding-block: 6px;
+    font-size: 14px;
+  }
+  .counter {
+    min-height: 42px;
+    border-radius: 10px;
+    background: #f7faf9;
+  }
+  .recon footer {
+    font-size: 13px;
+    padding-block: 9px;
+    gap: 6px;
+  }
+  .recon footer .primary {
+    min-height: 46px;
+  }
+  .recon footer button.short {
+    gap: 4px;
+  }
+  .lines div {
+    min-height: 42px;
+  }
+  .tx {
+    font-size: 14px;
+  }
+  dialog:has(.quick-form) {
+    margin: auto auto 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: 95dvh;
+    padding: 12px 20px calc(22px + env(safe-area-inset-bottom));
+    border-radius: 24px 24px 0 0;
+  }
+  dialog:has(.quick-form)::before {
+    content: '';
+    display: block;
+    background: #d0dcda;
+    margin: 0 auto 8px;
+    width: 42px;
+    height: 4px;
+    border-radius: 4px;
+  }
+  dialog:has(.quick-form) header {
+    margin-bottom: 14px;
+  }
+}
+@media (max-width: 360px) {
+  .top h1 {
+    font-size: 20px;
+  }
+  .phone-shop {
+    padding: 0 6px;
+    max-width: 27%;
+  }
+  .phone-shop svg:first-child {
+    display: none;
+  }
+  .actions {
+    gap: 4px;
+  }
+  .actions .primary,
+  .actions .outline {
+    font-size: 12px;
+    gap: 3px;
+  }
+  .date button:first-child,
+  .date button:last-of-type {
+    min-width: 30px;
+  }
+  .date button:nth-child(2) {
+    font-size: 11px;
+  }
+  .shortcuts button {
+    font-size: 11px;
+  }
+  .recon .checkTools {
+    gap: 4px;
+  }
+  .recon .checkTools button {
+    padding: 0 6px;
+    font-size: 12px;
+  }
+  .recon h2 {
+    font-size: 15px;
+  }
+  .recon footer {
+    font-size: 12px;
+  }
+  .recon footer .primary {
+    padding: 0 8px;
+  }
+  .counter {
+    min-width: 0;
+    white-space: normal;
+  }
+  .channel .glyph {
+    display: none;
+  }
+  .channel {
+    font-size: 13px;
+  }
+  .owner-detail {
+    flex-basis: 100%;
+  }
+}
