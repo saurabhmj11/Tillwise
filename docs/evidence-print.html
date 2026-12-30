@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Tillwise | Codex Evidence Pack | 1.3.0</title>
+<head><meta charset="utf-8"><title>Tillwise | Codex Evidence Pack | 1.4.0</title>
 <link rel="stylesheet" href="../node_modules/@fontsource-variable/dm-sans/index.css">
 <style>
 @page{size:A4;margin:0}
@@ -20,7 +20,7 @@ p{color:#375054}
 .kicker{color:#097362;font-weight:750;font-size:12px;letter-spacing:1.7px;text-transform:uppercase}
 a{color:#006854;text-decoration:underline;text-underline-offset:3px;font-weight:680}
 .lede{font-size:18px;line-height:1.43}
-.dashboard{display:block;margin:15px auto 10px;width:90%;border-radius:10px;border:1px solid #d5e3e2}
+.dashboard{display:block;margin:15px auto 10px;width:80%;border-radius:10px;border:1px solid #d5e3e2}
 .nav{display:flex;gap:24px;margin-top:16px}
 table{border-collapse:collapse;width:100%;margin:15px 0}
 th,td{text-align:right;border-bottom:1px solid #dae6e5;padding:9px;font-variant-numeric:tabular-nums}
@@ -37,16 +37,17 @@ th{font-size:13px;background:#edf6f4;color:#415d5c}
 .metrics span{font-size:13px}
 code{font:13px monospace}
 #pixel{font-size:15px;line-height:1.4}#pixel .stage{padding:10px 0}#pixel .metrics{margin:16px 0;padding:14px 20px}
+#counter{font-size:15px;line-height:1.38}#counter .stage{padding:10px 0}#counter .metrics{margin:15px 0;padding:14px 20px}
 </style></head><body>
 <article id="overview">
-<header><strong>Tillwise</strong><span>Codex Evidence Pack &nbsp; / &nbsp; 1.3.0</span></header>
+<header><strong>Tillwise</strong><span>Codex Evidence Pack &nbsp; / &nbsp; 1.4.0</span></header>
 <div class="kicker">Solo project &nbsp; / &nbsp; Workshop 28 December 2026</div>
 <h1>The total was right.<br>The drawer was ₹200 short.</h1>
 <p class="lede">Tillwise helps small shops check cash and UPI separately at closing time. A receipt comparison can explain a shortage before the owner writes it off.</p>
 <img class="dashboard" src="desktop.png" alt="Tillwise dashboard showing a shortage in the demo shop">
 <p>Open the demo, select <b>Check UPI</b>, then <b>Try sample receipts</b>. The example uses synthetic data and runs in the browser. The same HTML runs offline and on GitHub Pages.</p>
-<div class="nav"><a href="https://saurabhmj11.github.io/Tillwise/">Hosted demo</a><a href="https://github.com/saurabhmj11/Tillwise/tree/v1.3.0">Browse source</a><a href="https://github.com/saurabhmj11/Tillwise/releases/tag/v1.3.0">Download 1.3.0</a></div>
-<footer><span>github.com/saurabhmj11/Tillwise</span><b>01 / 07</b></footer>
+<div class="nav"><a href="https://saurabhmj11.github.io/Tillwise/">Hosted demo</a><a href="https://github.com/saurabhmj11/Tillwise/tree/v1.4.0">Browse source</a><a href="https://github.com/saurabhmj11/Tillwise/releases/tag/v1.4.0">Download 1.4.0</a></div>
+<footer><span>github.com/saurabhmj11/Tillwise</span><b>01 / 08</b></footer>
 </article>
 <article id="case">
 <header><strong>Tillwise</strong><span>Reproducible example &nbsp; / &nbsp; Synthetic data</span></header>
@@ -62,21 +63,21 @@ code{font:13px monospace}
 <h3>3. Keep the explanation</h3><p>Close the day and view the report. It records the corrected entry without retaining the receipt reference. Reopening requires a reason and preserves the previous close.</p>
 <h3>When to stop</h3><p>Shared minutes and amounts can be coincidences. Ambiguous groups, incomplete counts and unresolved differences block the suggestion. A person must check the source receipt.</p></div>
 </div>
-<footer><a href="https://github.com/saurabhmj11/Tillwise/blob/v1.3.0/docs/receipt-review.md">Read the acceptance cases</a><b>02 / 07</b></footer>
+<footer><a href="https://github.com/saurabhmj11/Tillwise/blob/v1.4.0/docs/receipt-review.md">Read the acceptance cases</a><b>02 / 08</b></footer>
 </article>
 <article id="stages">
 <header><strong>Tillwise</strong><span>Engineering record &nbsp; / &nbsp; Eight stages</span></header>
 <div class="kicker">Codex capabilities and decisions</div>
 <h2>From a ledger gap to a tested build</h2>
-<div class="stage"><b>01 &nbsp; Understand</b><p>Codex inspected the workshop app’s order and credit flows. A payment on an old debt changes cash without a new sale. This motivated a separate closing book. <a href="https://github.com/saurabhmj11/Tillwise/blob/v1.3.0/docs/plan.md">Problem statement</a></p></div>
+<div class="stage"><b>01 &nbsp; Understand</b><p>Codex inspected the workshop app’s order and credit flows. A payment on an old debt changes cash without a new sale. This motivated a separate closing book. <a href="https://github.com/saurabhmj11/Tillwise/blob/v1.4.0/docs/plan.md">Problem statement</a></p></div>
 <div class="stage"><b>02 &nbsp; Plan</b><p>Set a hand-calculated example first. Cash ₹20 short and UPI ₹20 over must trigger review despite the net zero. Defined when a suggestion is unsafe. <a href="https://github.com/saurabhmj11/Tillwise/commit/8facfda">Acceptance cases and tests</a></p></div>
 <div class="stage"><b>03 &nbsp; Build</b><p>Implemented paise arithmetic and local comparisons in TypeScript. Kept raw reference IDs out of persisted data. React renders the preview. <a href="https://github.com/saurabhmj11/Tillwise/commit/fcb5c92">Matching logic</a> · <a href="https://github.com/saurabhmj11/Tillwise/commit/6a98894">Confirmation flow</a></p></div>
-<div class="stage"><b>04 &nbsp; Test</b><p>Codex ran Node tests and Playwright with networking disabled. Cases include duplicate references, cancelling a preview, locking, reopening and downloading a report. <a href="https://github.com/saurabhmj11/Tillwise/tree/v1.3.0/tests">Test suite</a></p></div>
+<div class="stage"><b>04 &nbsp; Test</b><p>Codex ran Node tests and Playwright with networking disabled. Cases include duplicate references, cancelling a preview, locking, reopening and downloading a report. <a href="https://github.com/saurabhmj11/Tillwise/tree/v1.4.0/tests">Test suite</a></p></div>
 <div class="stage"><b>05 &nbsp; Review</b><p>Reproduced a false receipt confirmation and a sale posted to yesterday. Added failing browser tests before changing the close rules and date handling.</p></div>
-<div class="stage"><b>06 &nbsp; Document</b><p>Recorded the CSV contract, a reproducible demo, privacy limits and contributor rules. <a href="https://github.com/saurabhmj11/Tillwise/blob/v1.3.0/AGENTS.md">AGENTS.md</a> · <a href="https://github.com/saurabhmj11/Tillwise/blob/main/docs/evidence.md">Evidence index</a></p></div>
+<div class="stage"><b>06 &nbsp; Document</b><p>Recorded the CSV contract, a reproducible demo, privacy limits and contributor rules. <a href="https://github.com/saurabhmj11/Tillwise/blob/v1.4.0/AGENTS.md">AGENTS.md</a> · <a href="https://github.com/saurabhmj11/Tillwise/blob/main/docs/evidence.md">Evidence index</a></p></div>
 <div class="stage"><b>07 &nbsp; Ship</b><p>For 1.1.1, the local build, GitHub artifact and live demo shared one HTML checksum. <a href="https://github.com/saurabhmj11/Tillwise/releases">Published versions</a></p></div>
 <div class="stage"><b>08 &nbsp; Automate</b><p>GitHub Actions runs the checks, saves screenshots and deploys the tested build from main to Pages. <a href="https://github.com/saurabhmj11/Tillwise/actions/workflows/verify.yml">Run history</a></p></div>
-<footer><a href="https://github.com/saurabhmj11/Tillwise/commits/main/">Inspect commit history</a><b>03 / 07</b></footer>
+<footer><a href="https://github.com/saurabhmj11/Tillwise/commits/main/">Inspect commit history</a><b>03 / 08</b></footer>
 </article>
 <article id="evidence">
 <header><strong>Tillwise</strong><span>1.1.2 verification &nbsp; / &nbsp; Model and effort</span></header>
@@ -93,7 +94,7 @@ code{font:13px monospace}
 <p>Two <a href="https://github.com/saurabhmj11/Tillwise/actions/runs/52339005091">failed attempts</a> saw the old date after saving. The revised test waits up to two seconds for the exact next date. The <a href="https://github.com/saurabhmj11/Tillwise/actions/runs/52340153288">next run</a> passed and deployed.</p>
 <div class="callout"><b>Contributions</b><p>Claude Code also helped with planning and external review, and packaged and published the v1.1.1 release after Codex reached its usage limit.</p></div>
 <div class="nav"><a href="https://github.com/saurabhmj11/Tillwise/blob/v1.1.2/tests/closing-review.mjs">Regression tests</a><a href="https://github.com/saurabhmj11/Tillwise/blob/v1.1.2/docs/evidence.md">Results and limits</a></div>
-<footer><span>Solo project by saurabhmj11 · Workshop starter excluded</span><b>04 / 07</b></footer>
+<footer><span>Solo project by saurabhmj11 · Workshop starter excluded</span><b>04 / 08</b></footer>
 </article>
 <article id="owner">
 <header><strong>Tillwise</strong><span>Owner desk &nbsp; / &nbsp; 29 December 2026</span></header>
@@ -116,7 +117,7 @@ code{font:13px monospace}
 <h3>Participant involvement and AI assistance</h3>
 <p style="font-size:14px">Several instructions in this project were drafted by Claude Code, then reviewed, approved and sent by the participant. These include the receipt and date fixes (2403dd9), leaving the follow-ups tracker out of the release (4815685), the midnight test correction (f480edf), the recovery, paise and touch-target fixes (4b4cbad) and the v1.1.2 release (3939d01). This shows participant approval, not that the participant originated these proposals or wrote the prompts.</p>
 <div class="nav"><a href="https://github.com/saurabhmj11/Tillwise/commit/654c9ef">Agent code and tests</a><a href="https://github.com/saurabhmj11/Tillwise/actions/runs/52448924018">GitHub Actions</a><a href="https://github.com/saurabhmj11/Tillwise/blob/main/docs/evidence.md">Current evidence</a></div>
-<footer><span>Codex deployment session · gpt-6.3-astra · medium effort</span><b>05 / 07</b></footer>
+<footer><span>Codex deployment session · gpt-6.3-astra · medium effort</span><b>05 / 08</b></footer>
 </article>
 <article id="quick">
 <header><strong>Tillwise</strong><span>Closing book 1.3.0 &nbsp; / &nbsp; Phone workflow</span></header>
@@ -131,7 +132,7 @@ code{font:13px monospace}
 <p>The first phone test could not find Cash sale. After adding the shortcuts, I fixed the shop selector’s accessible name and adjusted the table at 320 px. Offline Chrome checks covered six widths from 320 to 1280 px.</p>
 <p>All 30 unit tests and eight browser regressions passed. Eight automated accessibility scans found no issues. These checks used simulated screens.</p>
 <div class="nav"><a href="https://github.com/saurabhmj11/Tillwise/blob/v1.3.0/tests/closing-review.mjs">Browser tests</a><a href="https://github.com/saurabhmj11/Tillwise/blob/main/docs/evidence.md">Evidence index</a></div>
-<footer><span>Fictional demo transactions</span><b>06 / 07</b></footer>
+<footer><span>Fictional demo transactions</span><b>06 / 08</b></footer>
 </article>
 <article id="pixel">
 <header><strong>Tillwise</strong><span>Physical phone test &nbsp; / &nbsp; 29 December 2026</span></header>
@@ -148,6 +149,23 @@ code{font:13px monospace}
 <h3>Scope</h3>
 <p>This was one automated device test. It did not measure independent shopkeeper usability, bank connectivity or automatic payment capture.</p>
 <div class="nav"><a href="https://github.com/saurabhmj11/Tillwise/commit/eb6580b">Tested app</a><a href="https://github.com/saurabhmj11/Tillwise/blob/main/docs/evidence.md">Device test details</a><a href="https://github.com/saurabhmj11/Tillwise/actions/runs/52502279062">Build and deployment</a></div>
-<footer><span>USB test with synthetic demo data</span><b>07 / 07</b></footer>
+<footer><span>USB test with synthetic demo data</span><b>07 / 08</b></footer>
+</article>
+<article id="counter">
+<header><strong>Tillwise</strong><span>Shop counter &nbsp; / &nbsp; 1.4.0</span></header>
+<div class="kicker">Physical phone test · Stock and sales</div>
+<h2>Stock, cash and credit on a Pixel 7</h2>
+<p>Codex drove Chrome 159 on a physical Pixel 7 running Android 17 over USB. The 411 × 782 CSS pixel viewport used an isolated demo shop. All transactions were fictional. The participant presented a retail barcode to the camera.</p>
+<div class="metrics flex"><span><strong>₹81.88</strong>Cash sale</span><span><strong>9.25 kg</strong>Rice after restock</span><span><strong>₹75</strong>Credit outstanding</span></div>
+<div class="stage"><b>Checkout</b><p>A typed barcode found rice. Selling 1.25 kg at ₹65.50/kg gave ₹81.88 after rounding. Tendering ₹100 showed ₹18.12 change. Stock fell from 8.5 to 7.25 kg and persisted after reload.</p></div>
+<div class="stage"><b>Restock</b><p>Saving the UPI purchase stayed disabled until confirmation. Buying 2 kg at ₹42 added ₹84 to supplier history and raised stock to 9.25 kg. Trying to sell 20 kg showed a warning.</p></div>
+<div class="stage"><b>Monthly report</b><p>The report kept the earlier ₹40/kg unit cost after an edit to ₹42. Estimated gross profit on the sale was ₹31.88. The calculation excluded sales without recorded costs.</p></div>
+<div class="stage"><b>Customer khata</b><p>A ₹100 credit sale rejected a ₹101 collection. A ₹25 UPI collection left ₹75 due after reload.</p></div>
+<div class="stage"><b>Camera retry</b><p>The camera opened, then USB disconnected. After reconnection the scanner detected a barcode and closed its preview. The test did not verify the exact decoded digits or match the physical product to the catalogue.</p></div>
+<div class="callout"><b>Test boundaries</b><p>UPI confirmation was manual. No bank transfer, automatic payment capture or independent shopkeeper trial was verified. No camera frames, scanned digits or device identifiers are included.</p></div>
+<h3>Release checks</h3>
+<p>The HTML matched the phone build byte for byte. All 36 unit tests and 13 browser regressions passed. Eight automated accessibility scans reported zero findings.</p>
+<div class="nav"><a href="https://github.com/saurabhmj11/Tillwise/commit/2f2284c">Phone build source</a><a href="https://github.com/saurabhmj11/Tillwise/blob/v1.4.0/docs/evidence.md">Results and checksum</a><a href="https://github.com/saurabhmj11/Tillwise/releases/tag/v1.4.0">Download 1.4.0</a></div>
+<footer><span>Pixel 7 · Chrome 159 · Synthetic shop records</span><b>08 / 08</b></footer>
 </article>
 </body></html>

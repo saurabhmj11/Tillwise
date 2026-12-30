@@ -4,15 +4,15 @@
 
 Tillwise is a closing book for small shops that take cash, UPI and credit. Compare the register against a counted drawer and a day of UPI receipts. See the effect of a correction before committing it. Everything runs locally in the browser.
 
-**Published closing book 1.3.0 with quick entry** · [Try the live demo](https://saurabhmj11.github.io/Tillwise/) · [Download the offline ZIP](https://github.com/saurabhmj11/Tillwise/releases/download/v1.3.0/Tillwise-1.3.0.zip) · [1.3.0 release notes](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.3.0)
+**Tillwise 1.4.0 · Stock, checkout and daily closing** · [Try the live demo](https://saurabhmj11.github.io/Tillwise/) · [Download the offline ZIP](https://github.com/saurabhmj11/Tillwise/releases/download/v1.4.0/Tillwise-1.4.0.zip) · [1.4.0 release notes](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.4.0)
 
 For offline use, extract the ZIP and open `index.html` in Chrome.
 
 [Local checks](#local-checks) · [Codex evidence pack](docs/evidence.md) · [Current PDF](output/pdf/Tillwise-Evidence.pdf)
 
-## Shop counter preview (local branch only)
+## Shop counter
 
-The published links above point to 1.3.0. Build this branch with Node 24 using the local checks below. Open the resulting dist/index.html in Chrome or serve the dist folder over HTTPS on a separate origin for a pilot. Use one device and one tab. Avoid mixing versions on the same origin.
+Use one device and one tab. For the examples, start with a fresh demo. If you used an earlier version, **Settings → Reset demo** replaces all demo records with the new sample catalogue. Your personal book stays separate. Reset the demo between the stock and receipt examples.
 
 - Open **Stock** to add a product, its selling price, opening quantity and low-stock threshold. Pieces and packs use whole quantities. Kilograms and litres allow three decimals. Prices are in rupees per unit. Opening quantities do not count as purchases.
 - Choose **Sell items** on an open day today. In a fresh demo, sell 1.25 kg of rice and two soaps. The basket rounds each line to paise and totals ₹171.88. Enter ₹200 cash to see ₹28.12 change. UPI requires manual confirmation in your payment app. Credit records no money received. Enter collections separately.
@@ -24,7 +24,7 @@ The published links above point to 1.3.0. Build this branch with Node 24 using t
 - **Customer khata** tracks labelled credit and collections across days. Use a different nickname per customer. Case and repeated spaces are ignored. Unlabelled transactions do not affect customer balances. Use **Collect from** for partial payments.
 - Enter a product's optional unit cost before selling. **Reports → Monthly** estimates gross profit only for sale lines with a recorded cost. The estimate excludes overheads. Paid restocks are shown separately with optional supplier labels. Update the product cost manually when it changes.
 
-This preview has no automatic bank or notification feed, multi-device synchronization, supplier credit or tax invoicing. Verify with synthetic data before a shop pilot.
+Tillwise has no automatic bank or notification feed, multi-device synchronization, supplier credit or tax invoicing. Verify with synthetic data before a shop pilot.
 
 ## Quick entry on a phone
 
@@ -65,7 +65,7 @@ Keep the offline HTML file at the same path in the same browser profile. Select 
 
 ### What changed in 1.1.2
 
-If Tillwise cannot read your saved book, choose **Download saved data** to keep a copy of the original text. Store the file privately. Tillwise cannot import it. **Start fresh** asks for confirmation before permanently replacing both shops and their reports in this browser.
+If Tillwise cannot read your saved book, choose **Download saved data** to keep a copy of the original text. Store the file privately. This recovery text cannot be restored as a shop backup. **Start fresh** asks for confirmation before permanently replacing both shops and their reports in this browser.
 
 Amounts with paise now keep two decimal places, including when you reopen an entry. Whole rupees stay compact. At 375 px, the dashboard buttons now have touch targets of at least 24×24 px.
 
@@ -93,7 +93,7 @@ The app checks the exact minute and signed amount. It offers one cash-to-UPI cha
 
 ## Privacy and limitations
 
-Use synthetic data for the hosted demo. For real records, prefer a dedicated local browser profile. No login, analytics, bank connection or cloud backup. Tillwise does not save imported files or payment references. Browser storage holds the book, closing notes, corrections, matched counts and unresolved groups by minute, signed amount, reason and counts. Keep private identifiers out of free-text fields. Other users of that profile can see them. Different profiles, file paths and the hosted site have separate storage. Avoid concurrent edits. Clearing storage may lose the book. Downloaded reports are human-readable snapshots and cannot be imported.
+Use synthetic data for the hosted demo. For real records, prefer a dedicated local browser profile. No login, analytics, bank connection or cloud backup. Tillwise does not retain imported receipt files or their reference fields. Restoring a shop backup saves the book in this browser. Stock records may include product codes, supplier labels and customer nicknames. Browser storage holds the book, closing notes, corrections, matched counts and unresolved groups by minute, signed amount, reason and counts. Keep private identifiers out of free-text fields. Other users of that profile can see them. Different profiles, file paths and the hosted site have separate storage. Avoid concurrent edits. Clearing storage may lose the book. Downloaded reports are human-readable snapshots and cannot be imported.
 
 ## Local checks
 
@@ -106,6 +106,6 @@ npm run smoke
 npm run evidence
 ```
 
-The checks cover 30 Node tests, TypeScript and a single-file production build. Offline Chrome exercises the closing flow at 1440 and 390 px, midnight in both shops and eight browser regressions. The evidence command generates the PDF. After deployment, `npm run verify:live` checks the owner alert, reload, sample correction, closing checklist, quick cash sale and phone navigation. [Detailed results and limits](docs/evidence.md)
+The checks cover 36 Node tests, TypeScript and a single-file production build. Offline Chrome exercises the closing flow at 1440 and 390 px, midnight in both shops and 13 browser regressions. The evidence command generates the PDF. After deployment, `npm run verify:live` checks the owner alert, reload, sample correction, closing checklist, quick cash sale, phone navigation, basket checkout, stock, khata and monthly reports. [Detailed results and limits](docs/evidence.md)
 
 [AGENTS.md](AGENTS.md) · [Plan](docs/plan.md) · [Automated runs](https://github.com/saurabhmj11/Tillwise/actions) · [Releases](https://github.com/saurabhmj11/Tillwise/releases)

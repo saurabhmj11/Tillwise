@@ -1,16 +1,32 @@
 # Tillwise · Codex Evidence Pack
 
-## Shop counter · Local pilot branch only
+## Tillwise 1.4.0 · Stock, checkout and daily closing
 
-The branch adds product sales, purchases, stock counts, backups, customer balances, barcode lookup and monthly trading reports. The published 1.3.0 release and its physical Pixel test predate this preview.
+[Live demo](https://saurabhmj11.github.io/Tillwise/) · [Release](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.4.0) · [Eight-page PDF](../output/pdf/Tillwise-Evidence.pdf) · [Stock and backup](https://github.com/saurabhmj11/Tillwise/commit/d162646) · [Scanner, khata and trading reports](https://github.com/saurabhmj11/Tillwise/commit/2f2284c)
 
-On the final build, `npm run check` passed 36 tests and built the single HTML file. `npm run smoke` passed the two offline widths, eight automated accessibility scans, rollover and 12 browser regressions. A separate browser regression added afterwards passed with `node --test --test-name-pattern "monthly report" tests/closing-review.mjs`. It checked that a later change from ₹40 to ₹42 per kg left estimated gross profit at ₹31.88 on a 1.25 kg sale for ₹81.88. A ₹84 supplier purchase appeared separately.
+### Physical shop counter test
 
-The first simulated barcode test timed out waiting for exactly one camera stop. Clearing the stream reference after stopping fixed the duplicate cleanup. The retry passed for a match, cancellation and denied access. No physical camera or PhonePe notification capture was tested. Offline Chrome opened the extracted preview at 320, 375 and 1280 px. Home, customer khata, basket and monthly report had no horizontal overflow in those checks.
+Codex drove Chrome 159 on a physical Pixel 7 running Android 17 over USB. The 411 × 782 CSS pixel viewport used an isolated demo shop. All transactions were fictional. The participant presented a retail barcode to the camera.
+
+| Check | Observed result |
+| --- | --- |
+| Checkout | A typed barcode found rice. Selling 1.25 kg at ₹65.50/kg gave ₹81.88 after rounding. Tendering ₹100 showed ₹18.12 change. Stock fell from 8.5 to 7.25 kg and persisted after reload. |
+| Restock | Saving the UPI purchase stayed disabled until confirmation. Buying 2 kg at ₹42 added ₹84 to supplier history and raised stock to 9.25 kg. Trying to sell 20 kg showed a warning. |
+| Monthly report | The report kept the earlier ₹40/kg unit cost after an edit to ₹42. Estimated gross profit on the sale was ₹31.88. The calculation excluded sales without recorded costs. |
+| Customer khata | A ₹100 credit sale rejected a ₹101 collection. A ₹25 UPI collection left ₹75 due after reload. |
+| Camera retry | The camera opened, then USB disconnected. After reconnection the scanner detected a barcode and closed its preview. The test did not verify the exact decoded digits or match the physical product to the catalogue. |
+
+Home, basket, checkout, stock, monthly report and khata fit without horizontal overflow. The temporary fictional book was removed. UPI confirmation was manual. No bank transfer, automatic payment capture or independent shopkeeper trial was verified. No camera frames, scanned digits or device identifiers are included.
+
+The production HTML matched the extracted file used on the phone byte for byte. SHA-256 `28833358658118853b12b7c1b22b4d6f0f3a3ae77609dcbd70c49275f5cea26f`.
+
+### Automated checks
+
+`npm run check` passed 36 tests, TypeScript and the production build. `npm run smoke` passed the 1440 and 390 px flows, eight automated accessibility scans, midnight rollover and 13 browser regressions. The automated scanner test uses a simulated camera. Its first run timed out when cleanup stopped a stream twice. Clearing the stream reference fixed the duplicate stop. The retry covered detection, cancellation and permission denial. The physical camera run above was separate.
 
 ## Closing book 1.3.0 · Quick entry and phone navigation
 
-[Live demo](https://saurabhmj11.github.io/Tillwise/) · [Download 1.3.0](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.3.0) · [Seven-page evidence PDF](../output/pdf/Tillwise-Evidence.pdf) · [Phone dashboard](mobile.png) · [Cash form](quick-cash.png)
+[Live demo](https://saurabhmj11.github.io/Tillwise/) · [Download 1.3.0](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.3.0) · [Seven-page evidence PDF](https://github.com/saurabhmj11/Tillwise/releases/download/v1.3.0/Tillwise-Evidence.pdf) · [Phone dashboard](mobile.png) · [Cash form](quick-cash.png)
 
 ### Physical phone test · 29 December 2026
 
