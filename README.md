@@ -20,7 +20,11 @@ The published links above point to 1.3.0. Build this branch with Node 24 using t
 - Use **Stock → Restock** for paid purchases. The cost is logged as an expense once. For damage, use **Edit → Correct stock count** with a reason. **Stock movements** shows the current entries and count adjustments.
 - In My shop use **Settings → Backup and restore**. Download the unencrypted JSON and keep it private. Restore only a trusted backup. Confirming replaces the entire personal book, including reports, without merging. The demo remains separate. Back up before switching browsers, paths or devices.
 
-This preview has no automatic bank or notification feed, multi-device synchronization, supplier credit, tax invoicing or per-customer debt reconciliation. Verify with synthetic data before a shop pilot.
+- Enter a barcode on the product form. In Stock or Sell items, enter the digits to find it. On compatible browsers, **Scan** requests the camera for up to 30 seconds. Frames are processed locally without saving photos. Check the product and enter its quantity.
+- **Customer khata** tracks labelled credit and collections across days. Use a different nickname per customer. Case and repeated spaces are ignored. Unlabelled transactions do not affect customer balances. Use **Collect from** for partial payments.
+- Enter a product's optional unit cost before selling. **Reports → Monthly** estimates gross profit only for sale lines with a recorded cost. The estimate excludes overheads. Paid restocks are shown separately with optional supplier labels. Update the product cost manually when it changes.
+
+This preview has no automatic bank or notification feed, multi-device synchronization, supplier credit or tax invoicing. Verify with synthetic data before a shop pilot.
 
 ## Quick entry on a phone
 

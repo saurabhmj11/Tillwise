@@ -21,6 +21,8 @@ export function postStock(
     .filter(Boolean)
     .join(' · ')
   const entry: Entry = {
+    supplier: kind === 'Expense' ? note.trim() || undefined : undefined,
+    account: kind === 'Credit sale' ? note.trim() : undefined,
     id: crypto.randomUUID(),
     kind,
     amount,

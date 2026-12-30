@@ -380,6 +380,117 @@ test('personal shop count correction and confirmed backup restore preserve demo'
   assert.deepEqual(JSON.parse(await read(page)), before)
 })
 
+test('manual barcode lookup and simulated scanner stop after one match, cancel and denial', async (t) => {
+  const page = await open(t)
+  const click = (name) => button(page, name).click()
+  const stock = () => page.locator('.stockbar button').first().click()
+  await stock()
+  await click('Edit Rice')
+  await page.locator('[name=barcode]').fill('036000291452')
+  await click('Save product')
+  await page.reload()
+  await click('Sell items')
+  const search = page.getByLabel('Find product')
+  await search.fill('0036000291452')
+  assert.equal(await page.locator('.stockitem').count(), 1)
+  await page.getByLabel('Quantity of Rice').waitFor()
+  await click('Dismiss')
+  await page.evaluate(() => {
+    window.scans = 0
+    window.stops = 0
+    window.BarcodeDetector = class {
+      async detect() {
+        return window.scans === 1 ? [{ rawValue: '036000291452' }] : []
+      }
+    }
+    Object.defineProperty(navigator, 'mediaDevices', {
+      value: {
+        getUserMedia: async () => {
+          window.scans++
+          if (window.scans === 3) throw Error('Denied')
+          return {
+            getTracks: () => [
+              {
+                stop() {
+                  window.stops++
+                },
+              },
+            ],
+          }
+        },
+      },
+    })
+    Object.defineProperty(HTMLVideoElement.prototype, 'srcObject', { set() {} })
+    HTMLVideoElement.prototype.play = async () => {}
+  })
+  await click('Sell items')
+  assert.equal(await page.evaluate(() => window.scans), 0)
+  await click('Scan')
+  await page.waitForFunction(() => window.stops === 1)
+  assert.equal(await search.inputValue(), '036000291452')
+  await click('Scan')
+  await click('Stop scan')
+  await page.waitForFunction(() => window.stops === 2)
+  await click('Scan')
+  await page.getByText(/Camera unavailable/).waitFor()
+  await search.fill('soap')
+  await page.getByLabel('Quantity of Bath soap').waitFor()
+})
+
+test('customer khata tracks labelled credit and blocks excess collections', async (t) => {
+  const page = await open(t)
+  const click = (name) => button(page, name).click()
+  const dlg = page.getByRole('dialog')
+  await click('Credit sale')
+  await dlg.locator('[name=account]').fill('Blue')
+  await button(dlg, '₹100').click()
+  await click('Save entry')
+  await page.reload()
+  await page.locator('.khata-link').click()
+  await click('Collect from Blue')
+  await dlg.locator('[name=amount]').fill('101')
+  await click('Save entry')
+  await page.getByText(/cannot exceed recorded credit/).waitFor()
+  await dlg.locator('[name=amount]').fill('25')
+  await dlg.locator('[name=channel]').selectOption('upi')
+  await click('Save entry')
+  await page.reload()
+  await page.locator('.khata-link').click()
+  await page.getByText('Blue · ₹75 due').click()
+  await page.getByText(/UPI received · ₹25/).waitFor()
+})
+
+test('monthly report keeps the sale cost and the supplier after a price edit', async (t) => {
+  const page = await open(t)
+  const click = (name) => button(page, name).click()
+  const stock = () => page.locator('.stockbar button').first().click()
+  const dlg = page.getByRole('dialog')
+  const setCost = async (value) => {
+    await stock()
+    await click('Edit Rice')
+    await dlg.locator('[name=unitCost]').fill(value)
+    await click('Save product')
+  }
+  await setCost('40')
+  await click('Sell items')
+  await page.getByLabel('Quantity of Rice').fill('1.25')
+  await click('Review sale · ₹81.88')
+  await click('Record cash sale')
+  await setCost('42')
+  await stock()
+  await click('Restock Rice')
+  await dlg.locator('[name=qty]').fill('2')
+  await dlg.locator('[name=cost]').fill('42')
+  await dlg.locator('[name=note]').fill('Depot')
+  await click('Save purchase')
+  await page.reload()
+  await click('Reports')
+  await click('Monthly')
+  await dlg.getByText('Depot · ₹84').waitFor()
+  await dlg.getByText('₹31.88', { exact: true }).waitFor()
+  await dlg.getByText('₹81.88', { exact: true }).waitFor()
+})
+
 test('375 px dashboard has 24 px targets, unchanged icons and no horizontal overflow', async (t) => {
   const page = await open(t)
   await page.evaluate(() => document.fonts.ready)

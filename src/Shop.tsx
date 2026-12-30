@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   Package,
   Plus,
@@ -9,6 +9,7 @@ import {
 import { dateKey, paise, type Book } from './ledger'
 import {
   balance,
+  barcodeKey,
   quantity,
   lineTotal,
   units,
@@ -18,6 +19,7 @@ import {
 import { postStock } from './stock'
 import { money, amountText } from './money'
 import './shop.css'
+import { Scanner } from './Scanner'
 
 export function StockBar({
   book,
@@ -69,6 +71,7 @@ export function Shop({
   const [mode, setMode] = useState<Mode>(start)
   const [selected, pick] = useState<Product>()
   const [query, search] = useState('')
+  const [code, setCode] = useState('')
   const [low, filter] = useState(false)
   const [cart, setCart] = useState<Record<string, string>>({})
   const [error, fail] = useState('')
@@ -90,12 +93,13 @@ export function Shop({
       purchaseTotal = 'Check price and quantity'
     }
   }
-  const products = balance(book)
+  const products = useMemo(() => balance(book), [book])
   const sale = mode === 'Sell items',
     buy = mode === 'Restock',
     edit = mode === 'Product'
   const allowed = !book.days[date]?.locked && date === dateKey()
   function go(next: Mode, p?: Product) {
+    setCode(p?.barcode ?? '')
     setTender('')
     setPurchase({ qty: '', cost: '' })
     pick(p)
@@ -109,14 +113,14 @@ export function Shop({
   const basket: Line[] = []
   let invalid = '',
     total = 0
-  for (const { id, name, unit, price, left } of products) {
+  for (const { id, name, unit, price, left, unitCost } of products) {
     if (!Object.hasOwn(cart, id) || !cart[id]) continue
     try {
       const qty = quantity(cart[id], unit)
       if (!qty) continue
       if (qty > left)
         throw Error('Only ' + left / 1000 + ' ' + unit + ' in stock.')
-      const l = { id, name, unit, price, qty }
+      const l = { id, name, unit, price, qty, unitCost }
       total += lineTotal(l)
       basket.push(l)
     } catch (err) {
@@ -133,10 +137,19 @@ export function Shop({
     }
   }
   const short = change !== null && (!Number.isFinite(change) || change < 0)
+  const exact = products.find(
+    (p) =>
+      p.barcode &&
+      /^([0-9]{8}|[0-9]{12,14})$/.test(query.trim()) &&
+      barcodeKey(p.barcode) === query.trim().padStart(14, '0'),
+  )
   const visible = products.filter(
     (p) =>
       (!low || p.left <= p.low) &&
-      p.name.toLowerCase().includes(query.toLowerCase().trim()),
+      (exact
+        ? exact.id === p.id
+        : p.name.toLowerCase().includes(query.toLowerCase().trim()) ||
+          p.barcode?.includes(query.trim())),
   )
   return (
     <form
@@ -162,10 +175,12 @@ export function Shop({
             )
               throw Error('Use a unique product name.')
             const item = {
+              barcode: get('barcode') || undefined,
               id: selected?.id ?? crypto.randomUUID(),
               unit,
               name,
               price: paise(get('price')),
+              unitCost: get('unitCost') ? paise(get('unitCost')) : undefined,
               opening: selected?.opening ?? quantity(get('opening'), unit),
               low: quantity(get('low'), unit),
             }
@@ -267,7 +282,7 @@ export function Shop({
               <input
                 type="search"
                 aria-label="Find product"
-                placeholder="Find product"
+                placeholder="Name or barcode"
                 value={query}
                 onChange={(e) => search(e.target.value)}
               />
@@ -287,6 +302,14 @@ export function Shop({
               your cash balance.
             </p>
           )}
+          {products.length > 0 && (
+            <Scanner
+              onRead={(value) => {
+                search(value)
+                filter(false)
+              }}
+            />
+          )}
           <div className="stocklist">
             {visible.map((p) => {
               const status =
@@ -295,6 +318,7 @@ export function Shop({
                 <div key={p.id} className="stockitem">
                   <div>
                     <strong>{p.name}</strong>
+                    {p.barcode && <small>{p.barcode}</small>}
                     <small>
                       {money(p.price)} / {p.unit} · {p.left / 1000} {p.unit}{' '}
                       left
@@ -375,6 +399,17 @@ export function Shop({
             />
           </label>
           <label>
+            Barcode (optional)
+            <input
+              inputMode="numeric"
+              name="barcode"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              placeholder="Digits below the barcode"
+            />
+          </label>
+          <Scanner onRead={setCode} />
+          <label>
             Unit
             <select
               name="unit"
@@ -394,6 +429,19 @@ export function Shop({
               name="price"
               defaultValue={selected ? amountText(selected.price) : ''}
             />
+          </label>
+          <label>
+            Unit cost for margin (₹, optional)
+            <input
+              inputMode="decimal"
+              name="unitCost"
+              defaultValue={
+                selected?.unitCost ? amountText(selected.unitCost) : ''
+              }
+            />
+            <small>
+              Set this manually. Changes apply to future sales only.
+            </small>
           </label>
           {!selected && (
             <label>
@@ -509,6 +557,10 @@ export function Shop({
           <strong aria-live="polite">
             Purchase total · {purchaseTotal || '—'}
           </strong>
+          <label>
+            Supplier (optional)
+            <input name="note" maxLength={40} placeholder="Supplier label" />
+          </label>
           <p>
             This adds stock and records a paid expense. Do not enter the expense
             again.
@@ -567,7 +619,7 @@ export function Shop({
             <label>
               Customer label
               <input name="note" maxLength={32} required />
-              No money received. Use Collection when paid.
+              No money received. Collect later in Customer khata.
             </label>
           )}
           {!buy && payment === 'Cash' && (

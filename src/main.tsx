@@ -69,7 +69,8 @@ import './style.css'
 import './counter.css'
 import { StockBar, Shop } from './Shop'
 import { Backup } from './Backup'
-import { lineTotal } from './inventory'
+import { lineTotal, trading } from './inventory'
+import { accounts } from './khata'
 
 const dateLabel = (key: string) =>
   new Date(key + 'T12:00').toLocaleDateString('en-GB', {
@@ -524,6 +525,10 @@ function ClosingBook({
   }, [modal])
   const day = book.days[date] ?? freshDay()
   const s = summarize(day)
+  const customers = useMemo(() => accounts(book), [book])
+  const [period, setPeriod] = useState('')
+  const month = modal === 'Trading summary' ? trading(book, period) : null
+  const [collectFrom, setCollectFrom] = useState('')
   const inbox = useMemo(
     () => alertAgent(trackingAgent(book, today), book.alertReads),
     [book, today],
@@ -578,6 +583,7 @@ function ClosingBook({
     }
   }
   function edit(e?: Entry) {
+    setCollectFrom('')
     setEntry(e)
     setKind(e?.kind ?? 'Sale')
     open(e?.lines ? 'Item details' : e ? 'Transaction details' : 'Add entry')
@@ -591,6 +597,10 @@ function ClosingBook({
       if (isEntry) {
         if (!amount()) throw Error('Enter an amount above zero.')
         const record: Entry = {
+          account:
+            kind === 'Credit sale' || kind === 'Collection'
+              ? field('account') || undefined
+              : undefined,
           id: entry?.id ?? crypto.randomUUID(),
           time: field('time'),
           kind,
@@ -646,6 +656,7 @@ function ClosingBook({
             (filter === 'All' || filter === e.kind) &&
             [
               e.title,
+              e.account ?? '',
               e.kind,
               e.kind === 'Credit sale' ? 'Khata' : channelName(e.channel),
               amountText(e.amount),
@@ -904,6 +915,17 @@ function ClosingBook({
                 manage={() => open('Stock')}
                 sell={() => open('Sell items')}
               />
+              <button
+                className="khata-link"
+                onClick={() => open('Customer khata')}
+              >
+                <BookOpen />
+                Customer khata{' '}
+                <strong>
+                  {money(customers.reduce((sum, c) => sum + c.due, 0))} due
+                </strong>
+                <ArrowRight />
+              </button>
               <div className="columns">
                 <section className="card recon">
                   <header>
@@ -1129,7 +1151,10 @@ function ClosingBook({
                         <ArrowDownLeft />
                       )}
                     </span>
-                    <b>{e.title}</b>
+                    <b>
+                      {e.account && !e.lines ? e.account + ' · ' : ''}
+                      {e.title}
+                    </b>
                   </span>
                   <span>{e.kind}</span>
                   <span className="row">
@@ -1168,6 +1193,15 @@ function ClosingBook({
             <section className="card list">
               <header>
                 <h2>Closing reports</h2>
+                <button
+                  className="outline"
+                  onClick={() => {
+                    setPeriod(date.slice(0, 7))
+                    open('Trading summary')
+                  }}
+                >
+                  Monthly
+                </button>
               </header>
               {book.reports.map((r) => (
                 <button
@@ -1262,6 +1296,145 @@ function ClosingBook({
           dismiss={() => open()}
         >
           <form onSubmit={submit}>
+            {month && (
+              <>
+                <label>
+                  Month
+                  <select
+                    value={period}
+                    onChange={(e) => setPeriod(e.target.value)}
+                  >
+                    {[
+                      ...new Set([
+                        date.slice(0, 7),
+                        ...Object.keys(book.days).map((d) => d.slice(0, 7)),
+                      ]),
+                    ]
+                      .sort()
+                      .reverse()
+                      .map((m) => (
+                        <option key={m}>{m}</option>
+                      ))}
+                  </select>
+                </label>
+                <div className="bill">
+                  <div>
+                    Sales including credit<b>{money(month.sales)}</b>
+                  </div>
+                  <div>
+                    Sales with unit cost<b>{money(month.covered)}</b>
+                  </div>
+                  <div>
+                    Estimated gross profit
+                    <b>{month.covered ? money(month.gross) : '—'}</b>
+                  </div>
+                  <div>
+                    Paid restocks<b>{money(month.purchases)}</b>
+                  </div>
+                </div>
+                <p>
+                  Profit uses the unit costs saved at checkout. It excludes
+                  sales without costs and operating expenses.
+                </p>
+                <strong>Purchase history</strong>
+                {!month.orders.length && <p>No paid restocks this month.</p>}
+                {month.orders.map((o) => (
+                  <div key={o.date + o.entry.id}>
+                    <strong>
+                      {o.supplier} · {money(o.entry.amount)}
+                    </strong>
+                    <p>
+                      {o.date} · {channelName(o.entry.channel)} ·{' '}
+                      {o.entry.title}
+                    </p>
+                  </div>
+                ))}
+              </>
+            )}
+            {modal === 'Customer khata' && (
+              <>
+                <p>
+                  Current balances for labelled credit and collections only. Use
+                  a unique nickname per customer. Earlier entries without labels
+                  are excluded.
+                </p>
+                {!customers.length && (
+                  <p>
+                    Add a customer label on a credit sale to start tracking.
+                  </p>
+                )}
+                {customers.map((c) => (
+                  <div key={c.label} className="customer">
+                    <details>
+                      <summary>
+                        {c.label} · {money(c.due)} due
+                      </summary>
+                      {c.history
+                        .slice()
+                        .reverse()
+                        .map(({ entry: e, date: d }) => (
+                          <p key={d + e.id}>
+                            {d} · {e.time} ·{' '}
+                            {e.kind === 'Collection'
+                              ? channelName(e.channel) + ' received'
+                              : 'Credit'}{' '}
+                            · {money(e.amount)}
+                          </p>
+                        ))}
+                    </details>
+                    {c.due > 0 && !day.locked && date === today && (
+                      <button
+                        type="button"
+                        className="outline"
+                        onClick={() => {
+                          setCollectFrom(c.label)
+                          setKind('Collection')
+                          setEntry(undefined)
+                          open('Add entry')
+                        }}
+                      >
+                        Collect from {c.label}
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </>
+            )}
+            {isEntry && (kind === 'Credit sale' || kind === 'Collection') && (
+              <label>
+                Customer label (khata)
+                {kind === 'Collection' ? (
+                  <select
+                    name="account"
+                    disabled={day.locked}
+                    required={!!collectFrom || !!entry?.account}
+                    defaultValue={entry?.account ?? collectFrom}
+                  >
+                    <option value="">Unlinked collection</option>
+                    {customers.map((c) => (
+                      <option key={c.label} value={c.label}>
+                        {c.label} · {money(c.due)} due
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    disabled={day.locked}
+                    name="account"
+                    list="customer-names"
+                    required={!!entry?.account}
+                    defaultValue={entry?.account}
+                    maxLength={32}
+                    placeholder="Optional · use a unique nickname"
+                  />
+                )}
+                <datalist id="customer-names">
+                  {customers.map((c) => (
+                    <option key={c.label} value={c.label} />
+                  ))}
+                </datalist>
+              </label>
+            )}
             {modal === 'Item details' && entry?.lines && (
               <>
                 <b>
@@ -1663,6 +1836,8 @@ function ClosingBook({
               </p>
             )}
             {![
+              'Customer khata',
+              'Trading summary',
               'Item details',
               'Guide',
               'Check UPI',

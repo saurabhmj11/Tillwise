@@ -1,5 +1,13 @@
 # Tillwise · Codex Evidence Pack
 
+## Shop counter · Local pilot branch only
+
+The branch adds product sales, purchases, stock counts, backups, customer balances, barcode lookup and monthly trading reports. The published 1.3.0 release and its physical Pixel test predate this preview.
+
+On the final build, `npm run check` passed 36 tests and built the single HTML file. `npm run smoke` passed the two offline widths, eight automated accessibility scans, rollover and 12 browser regressions. A separate browser regression added afterwards passed with `node --test --test-name-pattern "monthly report" tests/closing-review.mjs`. It checked that a later change from ₹40 to ₹42 per kg left estimated gross profit at ₹31.88 on a 1.25 kg sale for ₹81.88. A ₹84 supplier purchase appeared separately.
+
+The first simulated barcode test timed out waiting for exactly one camera stop. Clearing the stream reference after stopping fixed the duplicate cleanup. The retry passed for a match, cancellation and denied access. No physical camera or PhonePe notification capture was tested. Offline Chrome opened the extracted preview at 320, 375 and 1280 px. Home, customer khata, basket and monthly report had no horizontal overflow in those checks.
+
 ## Closing book 1.3.0 · Quick entry and phone navigation
 
 [Live demo](https://saurabhmj11.github.io/Tillwise/) · [Download 1.3.0](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.3.0) · [Seven-page evidence PDF](../output/pdf/Tillwise-Evidence.pdf) · [Phone dashboard](mobile.png) · [Cash form](quick-cash.png)

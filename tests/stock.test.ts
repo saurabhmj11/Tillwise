@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { freshBook, freshDay, summarize, updateDay } from '../src/ledger.ts'
 import { balance, quantity, lineTotal, postStock } from '../src/stock.ts'
+import { trading } from '../src/inventory.ts'
 const rice = {
   id: 'rice',
   name: 'Rice',
@@ -13,6 +14,54 @@ const rice = {
 const book = { ...freshBook('Test'), products: [rice] }
 const date = '2026-12-29'
 const line = { ...rice, qty: 1250 }
+test('month totals separate uncosted revenue, credit and supplier spend', () => {
+  const buy = postStock(
+    book,
+    date,
+    [{ ...line, price: 4000 }],
+    'Expense',
+    'cash',
+    'Depot',
+  )
+  const sold = postStock(
+    buy,
+    date,
+    [{ ...line, unitCost: 4000 }],
+    'Sale',
+    'cash',
+    '',
+  )
+  const mixed = postStock(sold, date, [line], 'Credit sale', 'cash', 'Blue')
+  const summary = trading(mixed, '2026-12')
+  assert.equal(summary.sales, 16376)
+  assert.equal(summary.covered, 8188)
+  assert.equal(summary.gross, 3188)
+  assert.equal(summary.purchases, 5000)
+  assert.equal(summary.orders[0].supplier, 'Depot')
+  assert.equal(trading(mixed, '2027-01').sales, 0)
+})
+test('product codes preserve zeros, reject typos and block duplicate UPC/EAN aliases', () => {
+  const coded = { ...rice, barcode: '036000291452' }
+  assert.equal(
+    balance({ ...book, products: [coded] })[0].barcode,
+    coded.barcode,
+  )
+  for (const barcode of [
+    '036000291453',
+    '12',
+    '9780306406158',
+    'tea',
+    12345678,
+  ]) {
+    assert.throws(() => balance({ ...book, products: [{ ...rice, barcode }] }))
+  }
+  assert.throws(() =>
+    balance({
+      ...book,
+      products: [coded, { ...rice, id: 'second', barcode: '0036000291452' }],
+    }),
+  )
+})
 test('weighed sales round each line to paise, packaged items are whole', () => {
   assert.equal(quantity('1.250', 'kg'), 1250)
   assert.equal(lineTotal(line), 8188)

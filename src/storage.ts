@@ -1,3 +1,4 @@
+import { validAccount, validAccounts } from './khata'
 import { validStock } from './inventory'
 import { dateKey, demoBook, freshBook } from './ledger'
 import type { Book } from './ledger'
@@ -36,7 +37,8 @@ function entry(v: unknown) {
     kind(v.kind) &&
     (v.channel === 'cash' || v.channel === 'upi') &&
     integer(v.amount) &&
-    v.amount > 0
+    v.amount > 0 &&
+    validAccount(v as import('./ledger').Entry)
   )
 }
 
@@ -113,7 +115,8 @@ export function book(v: unknown): v is Book {
     Object.entries(v.days).every(([key, value]) => date(key) && day(value)) &&
     Array.isArray(v.reports) &&
     v.reports.every(report) &&
-    validStock(v as Book)
+    validStock(v as Book) &&
+    validAccounts(v as Book)
   )
 }
 

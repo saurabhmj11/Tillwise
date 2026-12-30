@@ -1,7 +1,10 @@
+import { accounts } from './khata.ts'
 import { balance, type Product, type Line } from './inventory.ts'
 export type Channel = 'cash' | 'upi'
 export type Kind = 'Sale' | 'Credit sale' | 'Collection' | 'Expense'
 export type Entry = {
+  supplier?: string
+  account?: string
   lines?: Line[]
   id: string
   time: string
@@ -201,6 +204,7 @@ export function updateDay(
     days: { ...book.days, [date]: next },
   }
   balance(result)
+  accounts(result)
   return result
 }
 
