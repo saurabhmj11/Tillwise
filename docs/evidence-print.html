@@ -84,12 +84,12 @@ code{font:13px monospace}
 <p>During the three 1.1.2 fixes, Codex Desktop reported <b>gpt-6.3-astra</b> with <b>xhigh</b> effort. The earlier 1.1.0 observations showed <b>high</b>. These readings describe the active thread at those points.</p>
 <p style="margin-top:9px">The recorded 1.3.0 and 1.4.0 turns and the 1.4.1 alert fix (377f0f8) each used <b>gpt-6.3-astra</b> with <b>medium</b> effort. <a href="#ledger">Open the run ledger on page 9</a>.</p>
 <h3>1.1.2 · Protecting a damaged book</h3>
-<p>Claude Code found that damaged records could leave a blank page. Offline tests covered 16 damaged values. Downloads kept the original text, cancellation left it intact and starting fresh required confirmation. A saved 1.1.0 correction opened without a rewrite.</p>
+<p>Another AI tool found that damaged records could leave a blank page. Offline tests covered 16 damaged values. Downloads kept the original text, cancellation left it intact and starting fresh required confirmation. A saved 1.1.0 correction opened without a rewrite.</p>
 <h3>1.1.2 · Paise and touch controls</h3>
 <p>Two other findings concerned ₹500.50 losing its final zero and 11 small buttons. The amount now retains both digits in the editor. At 375 px, all dashboard buttons measured at least 24×24 px without horizontal scrolling.</p>
 <h3>1.1.1 · Checking the date after midnight</h3>
 <p>Two <a href="https://github.com/saurabhmj11/Tillwise/actions/runs/52339005091">failed attempts</a> saw the old date after saving. The revised test waits up to two seconds for the exact next date. The <a href="https://github.com/saurabhmj11/Tillwise/actions/runs/52340153288">next run</a> passed and deployed.</p>
-<div class="callout"><b>Contributions</b><p>Claude Code also helped with planning and external review, and packaged and published the v1.1.1 release after Codex reached its usage limit.</p></div>
+<div class="callout"><b>Contributions</b><p>Another AI tool also helped with planning and external review, and packaged and published the v1.1.1 release after Codex reached its usage limit.</p></div>
 <div class="nav"><a href="https://github.com/saurabhmj11/Tillwise/blob/v1.1.2/tests/closing-review.mjs">Regression tests</a><a href="https://github.com/saurabhmj11/Tillwise/blob/v1.1.2/docs/evidence.md">Results and limits</a></div>
 <footer><span>Solo project by saurabhmj11 · Workshop starter excluded</span><b>04 / 09</b></footer>
 </article>
@@ -112,8 +112,8 @@ code{font:13px monospace}
 <h3>Deployment check</h3>
 <p>GitHub Actions passed and deployed 654c9ef. The live check returned HTTP 200. Reading the ₹200 alert kept it visible on reload. Confirming the sample correction cleared it and advanced the checklist. The hosted HTML matched the local build.</p>
 <h3>Participant involvement and AI assistance</h3>
-<p style="font-size:14px">Several instructions in this project were drafted by Claude Code, then reviewed, approved and sent by the participant. These include the receipt and date fixes (2403dd9), leaving the follow-ups tracker out of the release (4815685), the midnight test correction (f480edf), the recovery, paise and touch-target fixes (4b4cbad) and the v1.1.2 release (3939d01). This shows participant approval, not that the participant originated these proposals or wrote the prompts.</p>
-<p style="font-size:14px;margin-top:6px">Claude Code also reviewed 1.3.0 and 1.4.0, researched similar products and contest rules, and drafted the prompts for the alert fix, run ledger and evidence table. Claude Code also drafted the prompt for the P2 fix. The participant reviewed and sent these prompts.</p>
+<p style="font-size:14px">Several instructions in this project were drafted by another AI tool, then reviewed, approved and sent by the participant. These include the receipt and date fixes (2403dd9), leaving the follow-ups tracker out of the release (4815685), the midnight test correction (f480edf), the recovery, paise and touch-target fixes (4b4cbad) and the v1.1.2 release (3939d01). This shows participant approval, not that the participant originated these proposals or wrote the prompts.</p>
+<p style="font-size:14px;margin-top:6px">The same AI tool also reviewed 1.3.0 and 1.4.0, researched similar products and contest rules, and drafted the prompts for the alert fix, run ledger, evidence table and P2 fix. The participant reviewed and sent these prompts.</p>
 <div class="nav"><a href="https://github.com/saurabhmj11/Tillwise/commit/654c9ef">Agent code and tests</a><a href="https://github.com/saurabhmj11/Tillwise/actions/runs/52448924018">GitHub Actions</a><a href="https://github.com/saurabhmj11/Tillwise/blob/v1.4.1/docs/evidence.md">Published evidence</a></div>
 <footer><span>Codex deployment session · gpt-6.3-astra · medium effort</span><b>05 / 09</b></footer>
 </article>
@@ -170,7 +170,7 @@ code{font:13px monospace}
 <header><strong>Tillwise</strong><span>1.4.1 &nbsp; / &nbsp; Alert review</span></header>
 <div class="kicker">30 December 2026 · Alert corrections</div>
 <h2>Run ledger and alert review</h2>
-<p>These entries come from docs/run-ledger.md. Settings apply only to the recorded work. For the P2 fix the participant chose low effort for a narrow reproduction. The session recorded medium.</p>
+<p>These entries come from docs/run-ledger.md. Settings apply only to the recorded work. P2 fix (dc7b414) · Effort was not changed for this task; the session ran at medium.</p>
 <table><thead><tr><th>Work</th><th>Model</th><th>Effort</th><th>Commit</th></tr></thead><tbody id="runs"></tbody></table>
 <h3>What changed in 377f0f8</h3>
 <p>After the owner read the ₹200 shortage, saving ₹9,480 again made it unread. Both targeted tests failed before the fix. Saving the same count now keeps the shortage visible and read. Changing it to ₹9,580 renews the alert for ₹100.</p>

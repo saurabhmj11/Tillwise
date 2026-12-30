@@ -81,11 +81,11 @@ The participant requested offline closing guidance, tracking and in-app owner al
 
 [Live demo](https://saurabhmj11.github.io/Tillwise/) · [Download 1.1.2](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.1.2) · [Archived four-page PDF](https://github.com/saurabhmj11/Tillwise/releases/download/v1.1.2/Tillwise-Evidence.pdf)
 
-**Claude Code** found these three issues in an external test of the live app, as reported by the participant. I reproduced them in offline Chrome with synthetic records on the unchanged 1.1.1 build at `2eba4ca`. The checks below cover the fixes developed on `fix/closing-book-recovery`.
+**Another AI tool** found these three issues in an external test of the live app, as reported by the participant. I reproduced them in offline Chrome with synthetic records on the unchanged 1.1.1 build at `2eba4ca`. The checks below cover the fixes developed on `fix/closing-book-recovery`.
 
-Claude Code also helped with planning and external review, and packaged and published the v1.1.1 release after Codex reached its usage limit.
+Another AI tool also helped with planning and external review, and packaged and published the v1.1.1 release after Codex reached its usage limit.
 
-**Model and effort.** Codex Desktop reported `gpt-6.3-astra` and `reasoningEffort: xhigh` for this thread when checked during reproduction and after verification. These observations apply to this Codex session. I have no model or effort record for the external Claude Code test.
+**Model and effort.** Codex Desktop reported `gpt-6.3-astra` and `reasoningEffort: xhigh` for this thread when checked during reproduction and after verification. These observations apply to this Codex session. I have no model or effort record for the external test.
 
 | Finding | Reproduction before the fix | Verified behavior after the fix |
 | --- | --- | --- |
@@ -180,6 +180,8 @@ Commit [377f0f8](https://github.com/saurabhmj11/Tillwise/commit/377f0f8447be0367
 
 **P2 fixed in 1.4.1** · [dc7b414](https://github.com/saurabhmj11/Tillwise/commit/dc7b41418856e36b254740248a1cbf41cb1a18f2). Codex review found that the comparison in `377f0f8` depended on JSON field order. A separate Node check returned zero unread alerts for `{pairs: 0, issues: []}` and one for `{issues: [], pairs: 0}` on the same acknowledged day. The [new regression test](../tests/agents.test.ts) failed first with one unread alert instead of zero. The [fix](../src/ledger.ts) compares field values recursively and preserves array order. Reordering the receipt fields or nested issue fields now keeps the alert read. A different pair count or amount renews it. See the [review method](run-ledger.md#review-method).
 
+Low effort was suggested by another AI tool for this narrow fix. The setting was not changed, and the session ran at medium.
+
 ## Model and reasoning-effort record
 
 The Codex Desktop thread metadata was read twice during the earlier 1.1.0 work, before implementation and after the public demo check. This is a transcription of the two relevant fields. Personal and session identifiers are excluded.
@@ -194,9 +196,9 @@ The review required judgment about whether equal amounts could hide the wrong pa
 
 ## Participant involvement and AI assistance
 
-Several instructions in this project were drafted by Claude Code, then reviewed, approved and sent by the participant. These include the receipt and date fixes (2403dd9), leaving the follow-ups tracker out of the release (4815685), the midnight test correction (f480edf), the recovery, paise and touch-target fixes (4b4cbad) and the v1.1.2 release (3939d01). This shows participant approval, not that the participant originated these proposals or wrote the prompts.
+Several instructions in this project were drafted by another AI tool, then reviewed, approved and sent by the participant. These include the receipt and date fixes (2403dd9), leaving the follow-ups tracker out of the release (4815685), the midnight test correction (f480edf), the recovery, paise and touch-target fixes (4b4cbad) and the v1.1.2 release (3939d01). This shows participant approval, not that the participant originated these proposals or wrote the prompts.
 
-Claude Code also reviewed 1.3.0 and 1.4.0, researched similar products and contest rules, and drafted the prompts for the alert fix, run ledger and evidence table. Claude Code also drafted the prompt for the P2 fix. The participant reviewed and sent these prompts.
+The same AI tool also reviewed 1.3.0 and 1.4.0, researched similar products and contest rules, and drafted the prompts for the alert fix, run ledger, evidence table and P2 fix. The participant reviewed and sent these prompts.
 
 ## Authorship and limits
 
