@@ -1,5 +1,5 @@
 import { chromium } from 'playwright'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, readFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 
 const browser = await chromium.launch({
@@ -8,6 +8,23 @@ const browser = await chromium.launch({
 try {
   const page = await browser.newPage({ offline: true })
   await page.goto(new URL('../docs/evidence-print.html', import.meta.url).href)
+  const ledger = await readFile(new URL('../docs/run-ledger.md', import.meta.url), 'utf8')
+  const runs = ledger.split(/\r?\n/).filter(line => /^\| 20\d\d-/.test(line)).map(line => {
+    const [, date, stage, task, model, effort, , , , revision] = line.split('|').map(s => s.trim())
+    const commit = revision.match(/\b[a-f0-9]{7}\b/)?.[0]
+    assert.ok(commit && model && effort, 'Incomplete ledger row for ' + task)
+    const label = commit === '377f0f8'
+      ? (stage === 'Review' ? '1.4.1 · Codex review' : '1.4.1 · Alert fix')
+      : task
+    return [date, label, model, effort, commit]
+  })
+  await page.evaluate(rows => {
+    const body = document.getElementById('runs')
+    for (const [, ...cells] of rows) {
+      const row = body.insertRow()
+      for (const value of cells) row.insertCell().textContent = value
+    }
+  }, runs.sort(([a], [b]) => a.localeCompare(b)))
   await page.emulateMedia({ media: 'print' })
   const errors = await page.evaluate(async () => {
     await document.fonts.ready

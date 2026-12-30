@@ -1,8 +1,14 @@
-# Tillwise · Codex Evidence Pack
+# Tillwise 1.4.1 · Codex Evidence Pack
+
+[Live demo](https://saurabhmj11.github.io/Tillwise/) · [Release 1.4.1](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.4.1) · [Nine-page PDF](../output/pdf/Tillwise-Evidence.pdf) · [Run ledger](run-ledger.md) · [Alert fix and review](#alert-fix-and-review)
+
+For 1.4.1, `npm ci --no-audit --no-fund` installed the locked dependencies. `npm run check` passed 38 unit tests, TypeScript and the production build. `npm run smoke` passed 13 browser regressions, both offline widths and midnight rollover. Eight automated accessibility scans reported zero findings.
+
+HTML SHA-256 `796bf5778038c22e56bd565f609f36aa87c7f31c610a5adb3098698729c6a54a`.
 
 ## Tillwise 1.4.0 · Stock, checkout and daily closing
 
-[Live demo](https://saurabhmj11.github.io/Tillwise/) · [Release](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.4.0) · [Eight-page PDF](../output/pdf/Tillwise-Evidence.pdf) · [Stock and backup](https://github.com/saurabhmj11/Tillwise/commit/d162646) · [Scanner, khata and trading reports](https://github.com/saurabhmj11/Tillwise/commit/2f2284c)
+[Live demo](https://saurabhmj11.github.io/Tillwise/) · [Release](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.4.0) · [Archived 1.4.0 PDF](https://github.com/saurabhmj11/Tillwise/releases/download/v1.4.0/Tillwise-Evidence.pdf) · [Stock and backup](https://github.com/saurabhmj11/Tillwise/commit/d162646) · [Scanner, khata and trading reports](https://github.com/saurabhmj11/Tillwise/commit/2f2284c)
 
 ### Physical shop counter test
 
@@ -153,18 +159,26 @@ Five receipts pair uniquely. The sixth matches a ₹200 cash sale at 19:10. Conf
 
 [Preview](review.png) · [Report](report.png) · [Duplicate file refusal](rejected.png) · [Repeatable steps](../README.md)
 
-## Eight stages across the project
+## Eight stages across 1.2.0–1.4.0
 
-| Stage | Codex capability and decision | Inspect the work |
-| --- | --- | --- |
-| Understand | Read the workshop project's orders, sales summary and credit ledger. A collection raises the drawer without a new sale. A sale on credit does the reverse. | [Problem and exclusions](plan.md) · [Starting commit](https://github.com/saurabhmj11/Tillwise/commit/c3d70eb) |
-| Plan | Wrote the zero-net example first and set rules for rejecting weak evidence before implementing receipt review. | [Decision record](receipt-review.md) · [Test-first change](https://github.com/saurabhmj11/Tillwise/commit/8facfda) |
-| Build | Implemented integer paise, dated snapshots, local CSV validation and grouping by signed amount and minute. Separated the matching function from the confirmation UI. | [Ledger](../src/ledger.ts) · [Matcher](../src/receipts.ts) · [Preview](../src/ReceiptReview.tsx) |
-| Test | Ran deterministic calculations in Node. Compared grouped matching with removing one exact match at a time. Used Playwright to test a real file input, a cancelled preview, locked days, reload, download and isolation of the demo. | [Unit cases](../tests/ledger.test.ts) · [Generated cases](../tests/receipts.test.ts) · [Browser tests](../tests/smoke.mjs) |
-| Review | Reproduced the false receipt confirmation and wrong-day sale. Checked the resulting report, cleared comparisons and draft dates. | [Receipt tests](../tests/receipt-status.test.ts) · [Midnight checks](../tests/rollover.mjs) |
-| Document | Described the CSV contract, data boundaries and example. Generated a linked PDF from HTML with browser screenshots and checked all four rendered pages. | [Guide](../README.md) · [Contributor rules](../AGENTS.md) · [PDF generator](../scripts/evidence.mjs) |
-| Ship | Verified the single-file build against the hosted demo and checked the sample correction after reload. | [Passing deployment](https://github.com/saurabhmj11/Tillwise/actions/runs/52340153288) · [Live check](../tests/live.mjs) |
-| Automate | GitHub Actions tests pushes and PRs. The deployment job depends on successful tests and publishes only the app build on main. | [Workflow](../.github/workflows/verify.yml) · [Deployment change](https://github.com/saurabhmj11/Tillwise/commit/69c7cb2) |
+The commit links show the work that implements each decision. The [run ledger](run-ledger.md) records observed model settings. Physical tests used fictional transactions.
+
+| Stage | Codex capability | Work and decision | Published evidence |
+| --- | --- | --- | --- |
+| Understand | Read the participant’s request and inspected the closing code. | The participant requested closing guidance, unresolved-day tracking and in-app owner alerts for 1.2.0. No shopkeeper has validated this need. | [654c9ef](https://github.com/saurabhmj11/Tillwise/commit/654c9ef5a203023212a01e596d54f42f447d74a7) · [e0728f6](https://github.com/saurabhmj11/Tillwise/commit/e0728f6fc35f95a9627a69735c7a97fa58047846) · [plan.md](plan.md) |
+| Plan | Reviewed the plan and receipt acceptance cases. | Separate read status from unresolved issues. Count stock from current entries only, excluding saved reports. | [654c9ef](https://github.com/saurabhmj11/Tillwise/commit/654c9ef5a203023212a01e596d54f42f447d74a7) · [d162646](https://github.com/saurabhmj11/Tillwise/commit/d16264643b9917dc7962afceffd53175513a7b8f) · [receipt-review.md](receipt-review.md) |
+| Build | Edited TypeScript and React files with patches. | Added phone shortcuts in 1.3.0 and stock, backups, barcode lookup, khata and monthly reports in 1.4.0. | [eb6580b](https://github.com/saurabhmj11/Tillwise/commit/eb6580b49cd43cc0382ce283280610254f1938fe) · [d162646](https://github.com/saurabhmj11/Tillwise/commit/d16264643b9917dc7962afceffd53175513a7b8f) · [2f2284c](https://github.com/saurabhmj11/Tillwise/commit/2f2284c9187ec9bb7ec216580dfeb647881cd09c) |
+| Test | Ran Node tests and Playwright offline. | The three release runs covered 7, 8 and 13 browser regressions respectively. | [1.2.0](https://github.com/saurabhmj11/Tillwise/actions/runs/52450191742) · [1.3.0](https://github.com/saurabhmj11/Tillwise/actions/runs/52502557913) · [1.4.0](https://github.com/saurabhmj11/Tillwise/actions/runs/52674396951) |
+| Review | Inspected test failures and drove Chrome over USB. | Investigated a closing timeout, duplicate camera cleanup and a physical scan interrupted by USB disconnection. | [45dfe5c](https://github.com/saurabhmj11/Tillwise/commit/45dfe5cd877767df6aa45307362b96def13fc094) · [2f2284c](https://github.com/saurabhmj11/Tillwise/commit/2f2284c9187ec9bb7ec216580dfeb647881cd09c) · [db63320](https://github.com/saurabhmj11/Tillwise/commit/db6332053aaff264ef1e8dbc82f33f5d73ae21c2) |
+| Document | Edited Markdown and inspected rendered PDF pages. | Recorded the limits of owner alerts and distinguished barcode detection from manual UPI confirmation. | [e0728f6](https://github.com/saurabhmj11/Tillwise/commit/e0728f6fc35f95a9627a69735c7a97fa58047846) · [45dfe5c](https://github.com/saurabhmj11/Tillwise/commit/45dfe5cd877767df6aa45307362b96def13fc094) · [db63320](https://github.com/saurabhmj11/Tillwise/commit/db6332053aaff264ef1e8dbc82f33f5d73ae21c2) · [AGENTS.md](../AGENTS.md) |
+| Ship | Published via GitHub CLI and compared file hashes. | Packaged each release. The 1.4.0 download matched the live page and Pixel build byte for byte. | [aae9a38](https://github.com/saurabhmj11/Tillwise/commit/aae9a3870c83cf453aae375aca65a40ac18adbf6) · [eb6580b](https://github.com/saurabhmj11/Tillwise/commit/eb6580b49cd43cc0382ce283280610254f1938fe) · [db63320](https://github.com/saurabhmj11/Tillwise/commit/db6332053aaff264ef1e8dbc82f33f5d73ae21c2) |
+| Automate | Reviewed workflow YAML and monitored Actions via GitHub CLI. | Main builds deployed after tests passed. Tag checks ran separately. | [1.2.0 main](https://github.com/saurabhmj11/Tillwise/actions/runs/52449879747) · [1.3.0 main](https://github.com/saurabhmj11/Tillwise/actions/runs/52502279062) · [1.4.0 main](https://github.com/saurabhmj11/Tillwise/actions/runs/52674163175) · [Workflow](../.github/workflows/verify.yml) |
+
+### Alert fix and review
+
+Commit [377f0f8](https://github.com/saurabhmj11/Tillwise/commit/377f0f8447be03675e2ea7c6c9813d2be598a3da) addressed the unchanged cash count. The unit test returned one unread alert instead of zero and the browser timed out waiting for zero after saving ₹9,480 unchanged. After the fix, saving that count kept the ₹200 shortage visible and read. Changing the count to ₹9,580 renewed the alert for ₹100. The existing midnight and reopen checks passed. No published run above includes this fix.
+
+**P2 fixed in 1.4.1** · [dc7b414](https://github.com/saurabhmj11/Tillwise/commit/dc7b41418856e36b254740248a1cbf41cb1a18f2). Codex review found that the comparison in `377f0f8` depended on JSON field order. A separate Node check returned zero unread alerts for `{pairs: 0, issues: []}` and one for `{issues: [], pairs: 0}` on the same acknowledged day. The [new regression test](../tests/agents.test.ts) failed first with one unread alert instead of zero. The [fix](../src/ledger.ts) compares field values recursively and preserves array order. Reordering the receipt fields or nested issue fields now keeps the alert read. A different pair count or amount renews it. See the [review method](run-ledger.md#review-method).
 
 ## Model and reasoning-effort record
 
@@ -181,6 +195,8 @@ The review required judgment about whether equal amounts could hide the wrong pa
 ## Participant involvement and AI assistance
 
 Several instructions in this project were drafted by Claude Code, then reviewed, approved and sent by the participant. These include the receipt and date fixes (2403dd9), leaving the follow-ups tracker out of the release (4815685), the midnight test correction (f480edf), the recovery, paise and touch-target fixes (4b4cbad) and the v1.1.2 release (3939d01). This shows participant approval, not that the participant originated these proposals or wrote the prompts.
+
+Claude Code also reviewed 1.3.0 and 1.4.0, researched similar products and contest rules, and drafted the prompts for the alert fix, run ledger and evidence table. Claude Code also drafted the prompt for the P2 fix. The participant reviewed and sent these prompts.
 
 ## Authorship and limits
 

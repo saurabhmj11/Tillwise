@@ -4,7 +4,11 @@
 
 Tillwise is a closing book for small shops that take cash, UPI and credit. Compare the register against a counted drawer and a day of UPI receipts. See the effect of a correction before committing it. Everything runs locally in the browser.
 
-**Tillwise 1.4.0 · Stock, checkout and daily closing** · [Try the live demo](https://saurabhmj11.github.io/Tillwise/) · [Download the offline ZIP](https://github.com/saurabhmj11/Tillwise/releases/download/v1.4.0/Tillwise-1.4.0.zip) · [1.4.0 release notes](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.4.0)
+**Tillwise 1.4.1 · Stock, checkout and daily closing** · [Evidence pack](output/pdf/Tillwise-Evidence.pdf) · [Run ledger](docs/run-ledger.md) · [Alert review](docs/evidence.md#alert-fix-and-review)
+
+Saving an unchanged count or repeating a receipt comparison with the same fields in a different order keeps a read alert acknowledged. Changing an amount, receipt issue or match count renews it.
+
+**Published 1.4.1** · [Live demo](https://saurabhmj11.github.io/Tillwise/) · [Download 1.4.1](https://github.com/saurabhmj11/Tillwise/releases/download/v1.4.1/Tillwise-1.4.1.zip) · [1.4.1 release notes](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.4.1)
 
 For offline use, extract the ZIP and open `index.html` in Chrome.
 
@@ -106,6 +110,6 @@ npm run smoke
 npm run evidence
 ```
 
-The checks cover 36 Node tests, TypeScript and a single-file production build. Offline Chrome exercises the closing flow at 1440 and 390 px, midnight in both shops and 13 browser regressions. The evidence command generates the PDF. After deployment, `npm run verify:live` checks the owner alert, reload, sample correction, closing checklist, quick cash sale, phone navigation, basket checkout, stock, khata and monthly reports. [Detailed results and limits](docs/evidence.md)
+The checks cover 38 Node tests, TypeScript and a single-file production build. Offline Chrome exercises the closing flow at 1440 and 390 px, midnight in both shops and 13 browser regressions. The evidence command generates the PDF. After deployment, `npm run verify:live` checks the owner alert, reload, sample correction, closing checklist, quick cash sale, phone navigation, basket checkout, stock, khata and monthly reports. [Detailed results and limits](docs/evidence.md)
 
 [AGENTS.md](AGENTS.md) · [Plan](docs/plan.md) · [Automated runs](https://github.com/saurabhmj11/Tillwise/actions) · [Releases](https://github.com/saurabhmj11/Tillwise/releases)
