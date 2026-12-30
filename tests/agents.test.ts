@@ -42,6 +42,34 @@ test('offsetting differences share one alert, acknowledgement expires at midnigh
   assert.deepEqual(read.days, current.days)
   assert.deepEqual(read.reports, current.reports)
 })
+test('saving an unchanged count or repeating a comparison preserves acknowledgement', () => {
+  const check = { pairs: 0, issues: [] }
+  const compared = updateDay(current, date, day, check)
+  const read = markRead(compared, inbox(compared).alerts[0])
+  const saved = updateDay(read, date, { ...read.days[date], cash: day.cash })
+  assert.equal(inbox(saved).unread, 0)
+  const repeated = updateDay(
+    saved,
+    date,
+    saved.days[date],
+    structuredClone(check),
+  )
+  assert.deepEqual(inbox(repeated), inbox(read))
+  const changed = updateDay(repeated, date, repeated.days[date], {
+    pairs: 0,
+    issues: [
+      {
+        time: '10:00',
+        amount: 20000,
+        reason: 'Receipt only',
+        receipts: 1,
+        upi: 0,
+      },
+    ],
+  })
+  assert.equal(inbox(changed).unread, 1)
+})
+
 test('closed issues stay visible until corrected, earlier reports stay intact', () => {
   const closed = closeDay(current, date, 'Recheck')
   assert.equal(inbox(closed).alerts[0].status, 'closed')

@@ -199,6 +199,14 @@ export function updateDay(
     (previous.upi !== next.upi || !sameEntries(previous.entries, next.entries))
   )
     delete next.receiptCheck
+  // Compare the persisted day after receipt and correction cleanup. A no-op
+  // save should not ask the owner to acknowledge the same alert again.
+  if (
+    previous &&
+    book.alertReads?.[date] &&
+    JSON.stringify(previous) === JSON.stringify(next)
+  )
+    return book
   const result = {
     ...clearRead(book, date),
     days: { ...book.days, [date]: next },
