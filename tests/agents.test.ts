@@ -8,6 +8,7 @@ import {
 } from '../src/agents.ts'
 import {
   freshBook,
+  type ReceiptCheck,
   freshDay,
   closeDay,
   reopenDay,
@@ -68,6 +69,31 @@ test('saving an unchanged count or repeating a comparison preserves acknowledgem
     ],
   })
   assert.equal(inbox(changed).unread, 1)
+})
+
+test('reordered receipt fields stay read but changed values renew the alert', () => {
+  const issue = {
+    time: '10:00',
+    amount: 20000,
+    reason: 'Receipt only' as const,
+    receipts: 1,
+    upi: 0,
+  }
+  const compared = updateDay(current, date, day, { pairs: 0, issues: [issue] })
+  const read = markRead(compared, inbox(compared).alerts[0])
+  const repeat = (check: ReceiptCheck) =>
+    inbox(updateDay(read, date, read.days[date], check)).unread
+  assert.equal(repeat({ issues: [issue], pairs: 0 }), 0)
+  const reordered = {
+    upi: 0,
+    receipts: 1,
+    reason: issue.reason,
+    amount: 20000,
+    time: '10:00',
+  }
+  assert.equal(repeat({ pairs: 0, issues: [reordered] }), 0)
+  assert.equal(repeat({ pairs: 1, issues: [issue] }), 1)
+  assert.equal(repeat({ pairs: 0, issues: [{ ...issue, amount: 20100 }] }), 1)
 })
 
 test('closed issues stay visible until corrected, earlier reports stay intact', () => {

@@ -173,6 +173,31 @@ function sameEntries(a: Entry[], b: Entry[]) {
   )
 }
 
+// Stored objects have unordered fields. Lists keep their recorded order.
+function sameContent(a: unknown, b: unknown): boolean {
+  if (a === b) return true
+  if (Array.isArray(a))
+    return (
+      Array.isArray(b) &&
+      a.length === b.length &&
+      a.every((value, i) => sameContent(value, b[i]))
+    )
+  if (
+    !a ||
+    !b ||
+    typeof a !== 'object' ||
+    typeof b !== 'object' ||
+    Array.isArray(b)
+  )
+    return false
+  const left = a as Record<string, unknown>
+  const right = b as Record<string, unknown>
+  // Optional fields set to undefined disappear when a book is saved.
+  const keys = new Set([...Object.keys(left), ...Object.keys(right)])
+  for (const key of keys) if (!sameContent(left[key], right[key])) return false
+  return true
+}
+
 // Reading a notification never edits a day. A changed day needs a fresh review.
 function clearRead(book: Book, date: string): Book {
   if (!book.alertReads?.[date]) return book
@@ -201,11 +226,7 @@ export function updateDay(
     delete next.receiptCheck
   // Compare the persisted day after receipt and correction cleanup. A no-op
   // save should not ask the owner to acknowledge the same alert again.
-  if (
-    previous &&
-    book.alertReads?.[date] &&
-    JSON.stringify(previous) === JSON.stringify(next)
-  )
+  if (previous && book.alertReads?.[date] && sameContent(previous, next))
     return book
   const result = {
     ...clearRead(book, date),
