@@ -73,7 +73,9 @@ export function ReceiptReview({
         <>
           <p>
             Compare your register with every completed UPI payment on{' '}
-            <b>{date}</b>. Include expenses as negative amounts.
+            <b>{date}</b>. Include expenses as negative amounts. Convert your
+            payment app export to the CSV format below first. Other column
+            names won’t work.
           </p>
           {demo && (
             <button

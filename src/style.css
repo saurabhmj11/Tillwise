@@ -520,7 +520,7 @@ main {
   border-top: 1px dashed #d8dfe2;
 }
 .lines small {
-  font-size: 11px;
+  font-size: 12px;
   border-radius: 4px;
   padding: 3px 6px;
   background: #f2f5f7;
@@ -1200,9 +1200,6 @@ form footer button.short {
   }
   .card header {
     padding-block: 16px;
-  }
-  .lines small {
-    font-size: 10px;
   }
   .recon footer {
     font-size: 12px;

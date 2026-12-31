@@ -254,6 +254,7 @@ test('quick entries keep the selected payment, amount and shop, and hide on lock
     ['Credit sale', 'Credit sale', 'cash'],
   ]) {
     await click(name)
+    if (kind === 'Credit sale') await dialog.locator('[name=account]').fill('Blue')
     await button(dialog, '₹50').click()
     await click('Save entry')
     const state = JSON.parse(await read(page))
@@ -465,6 +466,93 @@ test('customer khata tracks labelled credit and blocks excess collections', asyn
   await page.locator('.khata-link').click()
   await page.getByText('Blue · ₹75 due').click()
   await page.getByText(/UPI received · ₹25/).waitFor()
+})
+
+test('360px quick credit blocks description-only sales and keeps the customer balance after reload', async (t) => {
+  const page = await open(t)
+  await page.setViewportSize({ width: 360, height: 800 })
+  const click = (name) => button(page, name).click()
+  await click('Show menu')
+  await click('Sharma Kirana Demo shop')
+  await click('Switch to My shop')
+  const before = await read(page)
+  await click('Credit sale')
+  const dlg = page.getByRole('dialog')
+  await dlg.locator('[name=amount]').fill('300')
+  await dlg.locator('[name=title]').fill('Sharma ji')
+  for (const label of ['', '   ']) {
+    await dlg.locator('[name=account]').fill(label)
+    await click('Save entry')
+    assert.ok(await dlg.isVisible(), 'A description alone must not save quick credit')
+    assert.equal(await read(page), before)
+  }
+  await dlg.locator('[name=account]').fill(' Sharma ji ')
+  await dlg.locator('[name=title]').fill('चावल')
+  await click('Save entry')
+  const state = JSON.parse(await read(page))
+  const entries = state.personal.days[dateKey()].entries
+  assert.equal(entries.length, 1)
+  assert.equal(entries[0].title, 'चावल')
+  assert.equal(entries[0].account, 'Sharma ji')
+  assert.deepEqual(state.demo, JSON.parse(before).demo)
+  await page.reload()
+  await page.locator('.khata-link').click()
+  await page.getByText('Sharma ji · ₹300 due').waitFor()
+  await click('Collect from Sharma ji')
+  await dlg.locator('[name=amount]').fill('100')
+  await click('Save entry')
+  await page.reload()
+  await page.locator('.khata-link').click()
+  await page.getByText('Sharma ji · ₹200 due').waitFor()
+})
+
+test('360px Add entry explains unlinked credit and leaves it outside customer balances', async (t) => {
+  const page = await open(t)
+  await page.setViewportSize({ width: 360, height: 800 })
+  await button(page, 'Add entry').click()
+  const dlg = page.getByRole('dialog')
+  await dlg.getByLabel('Entry type').selectOption('Credit sale')
+  assert.match(await dlg.innerText(), /without a customer label/i)
+  await dlg.locator('[name=amount]').fill('50')
+  await dlg.locator('[name=title]').fill('Tea')
+  await button(dlg, 'Save entry').click()
+  const entries = JSON.parse(await read(page)).demo.days[dateKey()].entries
+  const sale = entries.find((e) => e.title === 'Tea' && e.kind === 'Credit sale')
+  assert.equal(sale.amount, 5000)
+  assert.equal(sale.account, undefined)
+})
+
+test('360px home text is at least 12px without sideways scrolling', async (t) => {
+  const page = await open(t)
+  await page.setViewportSize({ width: 360, height: 800 })
+  const small = await page.evaluate(async () => {
+    await document.fonts.ready
+    return [...document.body.querySelectorAll('*')]
+      .filter((el) => el.checkVisibility() && parseFloat(getComputedStyle(el).fontSize) < 12 &&
+        [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))
+      .map((el) => el.textContent.trim())
+  })
+  assert.deepEqual(small, [])
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+})
+
+test('360px UPI instructions explain payment app CSV conversion before import', async (t) => {
+  const page = await open(t)
+  await page.setViewportSize({ width: 360, height: 800 })
+  await button(page, 'Check UPI').click()
+  const text = await page.getByRole('dialog').innerText()
+  assert.match(text, /convert.*payment app.*export/i)
+  assert.match(text, /date,time,amount,reference/)
+})
+
+test('360px guide distinguishes hosted loading from the offline download', async (t) => {
+  const page = await open(t)
+  await page.setViewportSize({ width: 360, height: 800 })
+  await button(page, 'Show menu').click()
+  await button(page, 'How it works').click()
+  const text = await page.getByRole('dialog').innerText()
+  assert.match(text, /website needs internet/i)
+  assert.match(text, /index\.html/i)
 })
 
 test('monthly report keeps the sale cost and the supplier after a price edit', async (t) => {

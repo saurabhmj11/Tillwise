@@ -160,7 +160,7 @@ function QuickEntry({
         </div>
       )}
       {choice.kind === 'Credit sale' && (
-        <p>Recorded on khata. No money received today.</p>
+        <p>Credit goes to this customer’s khata. No money received today.</p>
       )}
       <input type="hidden" name="channel" value={channel} />
       <label>
@@ -168,11 +168,7 @@ function QuickEntry({
         <input
           name="title"
           maxLength={60}
-          placeholder={
-            choice.kind === 'Credit sale'
-              ? 'Customer or item'
-              : 'What was it for?'
-          }
+          placeholder="What was it for?"
         />
       </label>
     </div>
@@ -596,6 +592,12 @@ function ClosingBook({
     try {
       if (isEntry) {
         if (!amount()) throw Error('Enter an amount above zero.')
+        if (
+          modal === 'Quick entry' &&
+          kind === 'Credit sale' &&
+          !field('account')
+        )
+          throw Error('Enter a customer nickname for this khata.')
         const record: Entry = {
           account:
             kind === 'Credit sale' || kind === 'Collection'
@@ -1422,10 +1424,14 @@ function ClosingBook({
                     disabled={day.locked}
                     name="account"
                     list="customer-names"
-                    required={!!entry?.account}
+                    required={modal === 'Quick entry' || !!entry?.account}
                     defaultValue={entry?.account}
                     maxLength={32}
-                    placeholder="Optional · use a unique nickname"
+                    placeholder={
+                      modal === 'Quick entry'
+                        ? 'Required · use a unique nickname'
+                        : 'Optional · use a unique nickname'
+                    }
                   />
                 )}
                 <datalist id="customer-names">
@@ -1533,7 +1539,10 @@ function ClosingBook({
                   </select>
                 </label>
                 {kind === 'Credit sale' && (
-                  <p>Recorded on khata. No money received today.</p>
+                  <p>
+                    Without a customer label, this sale counts as credit but
+                    won’t appear in customer khata. No money received today.
+                  </p>
                 )}
                 {kind === 'Collection' && (
                   <p>Payment received against an earlier credit sale.</p>
@@ -1799,6 +1808,13 @@ function ClosingBook({
             )}
             {modal === 'Guide' && (
               <>
+                <b>Working offline</b>
+                <p>
+                  The website needs internet to open or reload. You can keep
+                  working while it stays open. To start offline, extract the
+                  release ZIP and open index.html in Chrome. The website and
+                  file have separate books. Back up My shop before switching.
+                </p>
                 <b>1. Set the opening cash</b>
                 <p>
                   Use the pencil in Day summary to enter the float you started
