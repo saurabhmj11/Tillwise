@@ -64,6 +64,8 @@ test('reject the entire file on malformed or duplicate rows', () => {
     date + ',24:00,2,A',
     date + ',11:12,0,A',
     date + ',11:12,1.001,A',
+    date + ',11:12,1,250,A',
+    date + ',11:12,"1,25,000",A',
     date + ',11:12,4,',
     valid,
     date + ',11:12,2,abc',

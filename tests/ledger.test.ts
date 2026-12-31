@@ -55,7 +55,18 @@ test('money prints two digits for paise, whole rupees and Indian grouping', () =
 
 test('decimal amounts are exact and invalid input is rejected', () => {
   assert.equal(paise('0.1') + paise('0.20'), 30)
-  for (const value of ['', '1e4', '1.234', '-0.1', 'NaN', '123456789', '1,000'])
+  for (const value of ['', '1e4', '1.234', '-0.1', 'NaN', '123456789'])
+    assert.throws(() => paise(value))
+})
+test('accept Indian and western digit grouping in rupee amounts', () => {
+  assert.equal(paise('1,250'), 125000)
+  assert.equal(paise('1,25,000'), 12500000)
+  assert.equal(paise('125,000'), 12500000)
+  assert.equal(paise(' 9,99,99,999.99 '), 9999999999)
+  assert.equal(paise('99,999,999.5'), 9999999950)
+})
+test('reject misplaced commas and amounts above the eight-digit limit', () => {
+  for (const value of ['1,2,5', '12,50', '123,45,678', '1.2,5', '100,000,000'])
     assert.throws(() => paise(value))
 })
 test('cash and UPI reconcile independently even with no net variance', () => {

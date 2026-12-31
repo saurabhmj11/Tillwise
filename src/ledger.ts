@@ -82,9 +82,11 @@ export function shift(key: string, days: number) {
 }
 
 export function paise(value: string) {
-  if (!/^\d{1,8}(\.\d{1,2})?$/.test(value.trim()))
+  const grouped = /^(\d{1,2}(,\d{2})*,\d{3}|\d{1,3}(,\d{3})+)(?=\.|$)/
+  const normalized = value.trim().replace(grouped, (s) => s.replaceAll(',', ''))
+  if (!/^\d{1,8}(\.\d{1,2})?$/.test(normalized))
     throw Error('Enter 0 to 99,999,999.99 with up to two decimal places.')
-  const [whole, fraction = ''] = value.trim().split('.')
+  const [whole, fraction = ''] = normalized.split('.')
   return Number(whole) * 100 + Number(fraction.padEnd(2, '0'))
 }
 
