@@ -81,9 +81,7 @@ The participant requested offline closing guidance, tracking and in-app owner al
 
 [Live demo](https://saurabhmj11.github.io/Tillwise/) · [Download 1.1.2](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.1.2) · [Archived four-page PDF](https://github.com/saurabhmj11/Tillwise/releases/download/v1.1.2/Tillwise-Evidence.pdf)
 
-**Another AI tool** found these three issues in an external test of the live app, as reported by the participant. I reproduced them in offline Chrome with synthetic records on the unchanged 1.1.1 build at `2eba4ca`. The checks below cover the fixes developed on `fix/closing-book-recovery`.
-
-Another AI tool also helped with planning and external review, and packaged and published the v1.1.1 release after Codex reached its usage limit.
+Codex reproduced three externally reported issues in offline Chrome with synthetic records on the unchanged 1.1.1 build at `2eba4ca`. The checks below cover the fixes developed on `fix/closing-book-recovery`.
 
 **Model and effort.** Codex Desktop reported `gpt-6.3-astra` and `reasoningEffort: xhigh` for this thread when checked during reproduction and after verification. These observations apply to this Codex session. I have no model or effort record for the external test.
 
@@ -171,7 +169,7 @@ The commit links show the work that implements each decision. The [run ledger](r
 | Test | Ran Node tests and Playwright offline. | The three release runs covered 7, 8 and 13 browser regressions respectively. | [1.2.0](https://github.com/saurabhmj11/Tillwise/actions/runs/52450191742) · [1.3.0](https://github.com/saurabhmj11/Tillwise/actions/runs/52502557913) · [1.4.0](https://github.com/saurabhmj11/Tillwise/actions/runs/52674396951) |
 | Review | Inspected test failures and drove Chrome over USB. | Investigated a closing timeout, duplicate camera cleanup and a physical scan interrupted by USB disconnection. | [45dfe5c](https://github.com/saurabhmj11/Tillwise/commit/45dfe5cd877767df6aa45307362b96def13fc094) · [2f2284c](https://github.com/saurabhmj11/Tillwise/commit/2f2284c9187ec9bb7ec216580dfeb647881cd09c) · [db63320](https://github.com/saurabhmj11/Tillwise/commit/db6332053aaff264ef1e8dbc82f33f5d73ae21c2) |
 | Document | Edited Markdown and inspected rendered PDF pages. | Recorded the limits of owner alerts and distinguished barcode detection from manual UPI confirmation. | [e0728f6](https://github.com/saurabhmj11/Tillwise/commit/e0728f6fc35f95a9627a69735c7a97fa58047846) · [45dfe5c](https://github.com/saurabhmj11/Tillwise/commit/45dfe5cd877767df6aa45307362b96def13fc094) · [db63320](https://github.com/saurabhmj11/Tillwise/commit/db6332053aaff264ef1e8dbc82f33f5d73ae21c2) · [AGENTS.md](../AGENTS.md) |
-| Ship | Published via GitHub CLI and compared file hashes. | Packaged each release. The 1.4.0 download matched the live page and Pixel build byte for byte. | [aae9a38](https://github.com/saurabhmj11/Tillwise/commit/aae9a3870c83cf453aae375aca65a40ac18adbf6) · [eb6580b](https://github.com/saurabhmj11/Tillwise/commit/eb6580b49cd43cc0382ce283280610254f1938fe) · [db63320](https://github.com/saurabhmj11/Tillwise/commit/db6332053aaff264ef1e8dbc82f33f5d73ae21c2) |
+| Ship | Published via GitHub CLI and compared file hashes. | Packaged 1.2.0, 1.3.0 and 1.4.0. The 1.4.0 download matched the live page and Pixel build byte for byte. | [aae9a38](https://github.com/saurabhmj11/Tillwise/commit/aae9a3870c83cf453aae375aca65a40ac18adbf6) · [eb6580b](https://github.com/saurabhmj11/Tillwise/commit/eb6580b49cd43cc0382ce283280610254f1938fe) · [db63320](https://github.com/saurabhmj11/Tillwise/commit/db6332053aaff264ef1e8dbc82f33f5d73ae21c2) |
 | Automate | Reviewed workflow YAML and monitored Actions via GitHub CLI. | Main builds deployed after tests passed. Tag checks ran separately. | [1.2.0 main](https://github.com/saurabhmj11/Tillwise/actions/runs/52449879747) · [1.3.0 main](https://github.com/saurabhmj11/Tillwise/actions/runs/52502279062) · [1.4.0 main](https://github.com/saurabhmj11/Tillwise/actions/runs/52674163175) · [Workflow](../.github/workflows/verify.yml) |
 
 ### Alert fix and review
@@ -180,7 +178,7 @@ Commit [377f0f8](https://github.com/saurabhmj11/Tillwise/commit/377f0f8447be0367
 
 **P2 fixed in 1.4.1** · [dc7b414](https://github.com/saurabhmj11/Tillwise/commit/dc7b41418856e36b254740248a1cbf41cb1a18f2). Codex review found that the comparison in `377f0f8` depended on JSON field order. A separate Node check returned zero unread alerts for `{pairs: 0, issues: []}` and one for `{issues: [], pairs: 0}` on the same acknowledged day. The [new regression test](../tests/agents.test.ts) failed first with one unread alert instead of zero. The [fix](../src/ledger.ts) compares field values recursively and preserves array order. Reordering the receipt fields or nested issue fields now keeps the alert read. A different pair count or amount renews it. See the [review method](run-ledger.md#review-method).
 
-Low effort was suggested by another AI tool for this narrow fix. The setting was not changed, and the session ran at medium.
+Effort was not changed for this task; the session ran at medium.
 
 ## Model and reasoning-effort record
 
@@ -194,14 +192,10 @@ The two observations agree. They describe the active thread at those points. No 
 
 The review required judgment about whether equal amounts could hide the wrong payment or a draft could move to another day. Scripts handled repeated checks. One [bounded test](../tests/receipts.test.ts) compared grouped matching against a second calculation that removes matches one at a time. They agreed across 1,024 generated small books. Larger books and other input patterns remain outside that comparison.
 
-## Participant involvement and AI assistance
-
-Several instructions in this project were drafted by another AI tool, then reviewed, approved and sent by the participant. These include the receipt and date fixes (2403dd9), leaving the follow-ups tracker out of the release (4815685), the midnight test correction (f480edf), the recovery, paise and touch-target fixes (4b4cbad) and the v1.1.2 release (3939d01). This shows participant approval, not that the participant originated these proposals or wrote the prompts.
-
-The same AI tool also reviewed 1.3.0 and 1.4.0, researched similar products and contest rules, and drafted the prompts for the alert fix, run ledger, evidence table and P2 fix. The participant reviewed and sent these prompts.
-
 ## Authorship and limits
 
-The participant supplied the challenge brief, workshop date, publication decisions and feedback that the trial went smoothly. Codex generated the implementation, tests, artwork and documentation under that direction. The workshop [ShopLedger invoice PR](https://github.com/JayanGupta/ShopLedger/pull/846) is separate. No workshop code, store records or repo history were copied into Tillwise.
+Other assistance: Claude Code helped with planning, external review and testing, drafting some prompts, and publishing v1.1.1. The application code was written with Codex.
+
+The participant supplied the challenge brief, workshop date, publication decisions and feedback that the trial went smoothly. The workshop [ShopLedger invoice PR](https://github.com/JayanGupta/ShopLedger/pull/846) is separate. No workshop code, store records or repo history were copied into Tillwise.
 
 No independent shopkeeper study, time saving or field accuracy is claimed. A future [field test](plan.md) should observe whether users recognize an ambiguous match. The current release assumes a normalized CSV, one device and a single operator.

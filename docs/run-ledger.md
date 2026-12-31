@@ -21,3 +21,7 @@ Dates use local time in India. Model and effort come from this Codex session’s
 ## Review method
 
 The default CLI model was unavailable. The next `codex review --commit` attempt could not start Git in the Windows runner. Neither attempt produced a code verdict. The completed `codex review` received the full patch for `377f0f8447be03675e2ea7c6c9813d2be598a3da` and relevant files from that commit through standard input. Its header reported `gpt-6.3-astra` and `medium`. The reviewer inspected source only. The reproduction was run separately.
+
+## Release PDF comparison
+
+2026-12-31 (India) · Review · `gpt-6.3-astra` · medium (observed session setting). Compared SHA-256 hashes and extracted text across all nine pages. The v1.4.1 release differed from main at `578c944` on pages 4, 5 and 9 and from the unpublished local PDF on pages 3, 4, 5 and 9. No release asset was changed during this comparison.

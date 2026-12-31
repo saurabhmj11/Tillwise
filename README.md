@@ -99,6 +99,17 @@ The app checks the exact minute and signed amount. It offers one cash-to-UPI cha
 
 Use synthetic data for the hosted demo. For real records, prefer a dedicated local browser profile. No login, analytics, bank connection or cloud backup. Tillwise does not retain imported receipt files or their reference fields. Restoring a shop backup saves the book in this browser. Stock records may include product codes, supplier labels and customer nicknames. Browser storage holds the book, closing notes, corrections, matched counts and unresolved groups by minute, signed amount, reason and counts. Keep private identifiers out of free-text fields. Other users of that profile can see them. Different profiles, file paths and the hosted site have separate storage. Avoid concurrent edits. Clearing storage may lose the book. Downloaded reports are human-readable snapshots and cannot be imported.
 
+## Upcoming updates
+
+These are proposed priorities for future versions. They are not included in 1.4.1, and release dates are open.
+
+1. **Check UPI payments on Android.** Start with PhonePe Business. With the owner's permission, use on-device notifications to suggest matches for recorded sales. Flag duplicates and uncertain matches for review. A notification alone cannot verify settlement. Keep manual entry and CSV checks available for other payment apps.
+2. **Record returns at the counter.** Select items from the original sale, record a partial or full refund and return only resellable units to stock. Keep the original closed report intact.
+3. **Plan restocks.** Turn low-stock warnings into a shopping list grouped by supplier. Let the owner adjust quantities before recording what actually arrived.
+4. **Track supplier dues.** Record purchases on credit, partial payments and outstanding balances. Show the cash or UPI outflow on the day the shop pays.
+
+Before prioritising these changes, test a full day of sales and closing with a shopkeeper on their own phone using fictional transactions. Record where they need help and which steps take the most time.
+
 ## Local checks
 
 On Windows with Node 24.21.0, npm 11.19.0 and Chrome, we ran the following commands in an isolated checkout.
