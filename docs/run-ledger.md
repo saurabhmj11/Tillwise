@@ -25,3 +25,7 @@ The default CLI model was unavailable. The next `codex review --commit` attempt 
 ## Release PDF comparison
 
 2026-12-31 (India) · Review · `gpt-6.3-astra` · medium (observed session setting). Compared SHA-256 hashes and extracted text across all nine pages. The v1.4.1 release differed from main at `578c944` on pages 4, 5 and 9 and from the unpublished local PDF on pages 3, 4, 5 and 9. No release asset was changed during this comparison.
+
+## 1.4.2 release checks
+
+2026-12-31 (India) · Test, Build, Document · `gpt-6.3-astra` · medium (observed in Codex Desktop). Four new 360 px tests failed against 1.4.1 and passed after the first changes. A fifth failed on the full entry form’s khata wording. After correction, `npm run check` passed 38 tests and built the app. `npm run smoke` passed both offline widths, midnight rollover and 18 browser regressions. [Code and tests](https://github.com/saurabhmj11/Tillwise/commit/c759717c43b012fbc7e52a78d10d954ac81744c6).

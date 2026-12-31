@@ -4,13 +4,13 @@
 
 Tillwise is a closing book for small shops that take cash, UPI and credit. Compare the register against a counted drawer and a day of UPI receipts. See the effect of a correction before committing it. Everything runs locally in the browser.
 
-**Tillwise 1.4.1 · Stock, checkout and daily closing** · [Evidence pack](output/pdf/Tillwise-Evidence.pdf) · [Run ledger](docs/run-ledger.md) · [Alert review](docs/evidence.md#alert-fix-and-review)
+**Tillwise 1.4.2 · Quick credit and customer khata** · [Evidence pack](output/pdf/Tillwise-Evidence.pdf) · [Run ledger](docs/run-ledger.md) · [Alert review](docs/evidence.md#alert-fix-and-review)
 
 Saving an unchanged count or repeating a receipt comparison with the same fields in a different order keeps a read alert acknowledged. Changing an amount, receipt issue or match count renews it.
 
-**Published 1.4.1** · [Live demo](https://saurabhmj11.github.io/Tillwise/) · [Download 1.4.1](https://github.com/saurabhmj11/Tillwise/releases/download/v1.4.1/Tillwise-1.4.1.zip) · [1.4.1 release notes](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.4.1)
+**Published 1.4.2** · [Live demo](https://saurabhmj11.github.io/Tillwise/) · [Download 1.4.2](https://github.com/saurabhmj11/Tillwise/releases/download/v1.4.2/Tillwise-1.4.2.zip) · [1.4.2 release notes](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.4.2)
 
-For offline use, extract the ZIP and open `index.html` in Chrome.
+The hosted site needs internet to open or reload. An already open page can keep working offline. For an offline start, extract the ZIP and open `index.html` in Chrome. To build from source, run the build below and open `dist/index.html`. The hosted site and local file have separate storage. Back up My shop before switching. Opening the ZIP from a phone file manager has not been verified.
 
 [Local checks](#local-checks) · [Codex evidence pack](docs/evidence.md) · [Current PDF](output/pdf/Tillwise-Evidence.pdf)
 
@@ -31,6 +31,8 @@ Use one device and one tab. For the examples, start with a fresh demo. If you us
 Tillwise has no automatic bank or notification feed, multi-device synchronization, supplier credit or tax invoicing. Verify with synthetic data before a shop pilot.
 
 ## Quick entry on a phone
+
+In 1.4.2, **Credit sale** requires a customer nickname. Use the same nickname for each sale to that customer. Description is for the item. A ₹300 credit sale followed by a ₹100 collection leaves ₹200 due in **Customer khata**. To intentionally record credit without a customer, use **Add entry → Credit sale** and leave the label blank. This affects credit totals only. Previous descriptions are never converted to customer names automatically.
 
 Choose **Cash sale**, **UPI sale**, **Expense** or **Credit sale**. Tap a preset from ₹10 to ₹500 or enter a custom amount. Check the date and tap **Save entry**. Expenses can be paid in cash or by UPI. UPI sales are manual entries. Use **Check UPI** to compare receipts separately.
 
@@ -83,7 +85,7 @@ Two earlier fixes are included. A missing demo day gets fresh sample entries wit
 
 ### Optional UPI comparison
 
-Use all completed payments for the selected local date. Convert the export to this exact UTF-8 CSV template first. Replace the date with your selected day.
+Use all completed payments for the selected local date. Tillwise cannot map payment app columns automatically. Convert the export locally to this exact UTF-8 CSV template first. Replace the date with your selected day. If you cannot convert it, enter the net UPI count manually. A matching total alone does not verify receipts.
 
 ```csv
 date,time,amount,reference
@@ -101,7 +103,7 @@ Use synthetic data for the hosted demo. For real records, prefer a dedicated loc
 
 ## Upcoming updates
 
-These are proposed priorities for future versions. They are not included in 1.4.1, and release dates are open.
+These are proposed priorities for future versions. They are not included in 1.4.2, and release dates are open.
 
 1. **Check UPI payments on Android.** Start with PhonePe Business. With the owner's permission, use on-device notifications to suggest matches for recorded sales. Flag duplicates and uncertain matches for review. A notification alone cannot verify settlement. Keep manual entry and CSV checks available for other payment apps.
 2. **Record returns at the counter.** Select items from the original sale, record a partial or full refund and return only resellable units to stock. Keep the original closed report intact.
@@ -112,7 +114,7 @@ Before prioritising these changes, test a full day of sales and closing with a s
 
 ## Local checks
 
-On Windows with Node 24.21.0, npm 11.19.0 and Chrome, we ran the following commands in an isolated checkout.
+For a clean checkout, use Node 24 and Chrome. The check command builds the local app.
 
 ```sh
 npm ci --no-audit --no-fund
@@ -121,6 +123,6 @@ npm run smoke
 npm run evidence
 ```
 
-The checks cover 38 Node tests, TypeScript and a single-file production build. Offline Chrome exercises the closing flow at 1440 and 390 px, midnight in both shops and 13 browser regressions. The evidence command generates the PDF. After deployment, `npm run verify:live` checks the owner alert, reload, sample correction, closing checklist, quick cash sale, phone navigation, basket checkout, stock, khata and monthly reports. [Detailed results and limits](docs/evidence.md)
+The checks cover 38 Node tests, TypeScript and a single-file production build. Offline Chrome exercises the closing flow at 1440 and 390 px, midnight in both shops and 18 browser regressions, including five at 360 px. The evidence command generates the PDF. After deployment, `npm run verify:live` checks the owner alert, reload, sample correction, closing checklist, quick cash sale, phone navigation, basket checkout, stock, khata and monthly reports. [Detailed results and limits](docs/evidence.md)
 
 [AGENTS.md](AGENTS.md) · [Plan](docs/plan.md) · [Automated runs](https://github.com/saurabhmj11/Tillwise/actions) · [Releases](https://github.com/saurabhmj11/Tillwise/releases)

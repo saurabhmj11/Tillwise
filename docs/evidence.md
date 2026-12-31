@@ -1,6 +1,20 @@
-# Tillwise 1.4.1 · Codex Evidence Pack
+# Tillwise 1.4.2 · Codex Evidence Pack
 
-[Live demo](https://saurabhmj11.github.io/Tillwise/) · [Release 1.4.1](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.4.1) · [Nine-page PDF](../output/pdf/Tillwise-Evidence.pdf) · [Run ledger](run-ledger.md) · [Alert fix and review](#alert-fix-and-review)
+**31 December 2026** · [Release 1.4.2](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.4.2) · [Code and tests](https://github.com/saurabhmj11/Tillwise/commit/c759717c43b012fbc7e52a78d10d954ac81744c6) · [PDF, page 10](../output/pdf/Tillwise-Evidence.pdf#page=10) · [Browser tests](../tests/closing-review.mjs) · [Run ledger](run-ledger.md) · [Credit form at 360 px](credit-360.png)
+
+The participant supplied a simulated kirana day from an external review. It used fictional transactions. No shopkeeper participated. Codex tested selected cases in offline Chrome with Playwright. The original live script was not rerun.
+
+**Test first.** Against the 1.4.1 build, `node --test --test-name-pattern=360px tests/closing-review.mjs` failed all four new tests. A description alone saved credit, eight home text items measured below 12 px, and the CSV and offline explanations were missing. All four passed after the first changes. A separate fifth test then failed because Add entry promised a khata posting even without a customer label.
+
+**What changed.** Quick credit already had a customer field. It now rejects missing and whitespace-only nicknames. A fictional ₹300 sale with a separate Hindi description appeared in My shop under Sharma ji. Collecting ₹100 left ₹200 due after reload. Add entry still accepts unlinked credit and explains its effect. Previous descriptions remain untouched. Home text measured at least 12 px without sideways scrolling at 360 px.
+
+**Limits.** The hosted site needs internet to load. The downloaded HTML can start offline in Chrome. The CSV template requires one date and four specific columns. The tests checked the guidance and offline build. No new phone file-manager trial, real payment export or field validation was performed.
+
+**Local verification.** `npm run check` passed 38 unit tests, TypeScript and the production build. `npm run smoke` passed offline Chrome at 1440 and 390 px, midnight rollover and 18 browser regressions. Eight automated accessibility scans returned zero findings. Local HTML SHA-256 `b3e893611858fe893518b31be75b9e5c373b21d60c2c47289fdf894413aa73a2`.
+
+## Published 1.4.1
+
+[Live demo](https://saurabhmj11.github.io/Tillwise/) · [Release 1.4.1](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.4.1) · [Archived 1.4.1 PDF](https://github.com/saurabhmj11/Tillwise/releases/download/v1.4.1/Tillwise-Evidence.pdf) · [Run ledger](run-ledger.md) · [Alert fix and review](#alert-fix-and-review)
 
 For 1.4.1, `npm ci --no-audit --no-fund` installed the locked dependencies. `npm run check` passed 38 unit tests, TypeScript and the production build. `npm run smoke` passed 13 browser regressions, both offline widths and midnight rollover. Eight automated accessibility scans reported zero findings.
 
