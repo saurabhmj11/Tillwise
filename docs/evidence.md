@@ -1,4 +1,16 @@
-# Tillwise 1.4.2 · Codex Evidence Pack
+# Tillwise 1.4.3 · Codex Evidence Pack
+
+**31 December 2026** · [Release 1.4.3](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.4.3) · [Code and tests](https://github.com/saurabhmj11/Tillwise/commit/f16f079f1f3f524b38b5e79cb453f3fa0047491d) · [PDF, page 11](../output/pdf/Tillwise-Evidence.pdf#page=11) · [Run ledger](run-ledger.md)
+
+**Original CLI run, as recorded in the ledger.** The new amount test failed on `1,250` before the fix. The shared parser now accepts Indian and Western grouping. Tests cover malformed commas and CSV rejection of grouped amounts. The sandbox blocked `npm ci`, `npm run check` and `npm run smoke` with `spawn EPERM`. Approved retries outside the sandbox succeeded on Node 24.21.0 with 40 unit tests, the build, offline checks at 1440 and 390 px, rollover and 18 browser regressions.
+
+**Release checks.** After `npm ci --no-audit --no-fund`, `npm run check` passed 40 unit tests, TypeScript and the build. `npm run smoke` passed both offline widths, midnight rollover and 18 browser regressions. Eight automated accessibility scans reported zero findings.
+
+**Cash entry at 360 px.** An additional Chrome check with synthetic records rejected `12,50`. After reload, `1,250` was stored as 125000 paise. Both `1,25,000.50` and `125,000.50` were stored as 12500050 paise. The CSV template still requires ungrouped amounts.
+
+HTML SHA-256 `e5bd393a0bbb37a9f0cf68919d0f90079341b00b08550ecec54b388e7153b4a4`.
+
+## Published 1.4.2
 
 **31 December 2026** · [Release 1.4.2](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.4.2) · [Code and tests](https://github.com/saurabhmj11/Tillwise/commit/c759717c43b012fbc7e52a78d10d954ac81744c6) · [PDF, page 10](../output/pdf/Tillwise-Evidence.pdf#page=10) · [Browser tests](../tests/closing-review.mjs) · [Run ledger](run-ledger.md) · [Credit form at 360 px](credit-360.png)
 
@@ -208,7 +220,7 @@ The review required judgment about whether equal amounts could hide the wrong pa
 
 ## Authorship and limits
 
-Other assistance: Claude Code helped with planning, external review and testing, drafting some prompts, and publishing v1.1.1. The application code was written with Codex.
+Other assistance: Claude Code helped with planning, external review and testing, drafting some prompts, and publishing v1.1.1. For 1.4.3, Claude Code found the comma issue in a simulation, drafted the prompt and launched Codex CLI at medium effort. The application code was written with Codex.
 
 The participant supplied the challenge brief, workshop date, publication decisions and feedback that the trial went smoothly. The workshop [ShopLedger invoice PR](https://github.com/JayanGupta/ShopLedger/pull/846) is separate. No workshop code, store records or repo history were copied into Tillwise.
 

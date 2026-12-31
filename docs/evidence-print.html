@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Tillwise | Codex Evidence Pack | 1.4.2</title>
+<head><meta charset="utf-8"><title>Tillwise | Codex Evidence Pack | 1.4.3</title>
 <link rel="stylesheet" href="../node_modules/@fontsource-variable/dm-sans/index.css">
 <style>
 @page{size:A4;margin:0}
@@ -44,14 +44,14 @@ code{font:13px monospace}
 #ledger td,#ledger th{text-align:left;padding:6px 6px;font-size:14px;vertical-align:top}
 </style></head><body>
 <article id="overview">
-<header><strong>Tillwise</strong><span>Codex Evidence Pack &nbsp; / &nbsp; 1.4.2</span></header>
+<header><strong>Tillwise</strong><span>Codex Evidence Pack &nbsp; / &nbsp; 1.4.3</span></header>
 <div class="kicker">Solo project &nbsp; / &nbsp; Workshop 28 December 2026</div>
 <h1>The total was right.<br>The drawer was ₹200 short.</h1>
 <p class="lede">Tillwise helps small shops check cash and UPI separately at closing time. A receipt comparison can explain a shortage before the owner writes it off.</p>
 <img class="dashboard" src="desktop.png" alt="Tillwise dashboard showing a shortage in the demo shop">
-<p>Open the demo, select <b>Check UPI</b>, then <b>Try sample receipts</b>. The example uses synthetic data and runs in the browser. The website needs internet to load. Open the downloaded HTML for an offline start. <a href="#credit">See the local 1.4.2 checks on page 10.</a></p>
-<div class="nav"><a href="https://saurabhmj11.github.io/Tillwise/">1.4.2 demo</a><a href="https://github.com/saurabhmj11/Tillwise/tree/v1.4.2">1.4.2 source</a><a href="https://github.com/saurabhmj11/Tillwise/releases/tag/v1.4.2">Published release 1.4.2</a></div>
-<footer><span>github.com/saurabhmj11/Tillwise</span><b>01 / 10</b></footer>
+<p>Open the demo, select <b>Check UPI</b>, then <b>Try sample receipts</b>. The example uses synthetic data and runs in the browser. The website needs internet to load. Open the downloaded HTML for an offline start. <a href="#amounts">See the 1.4.3 comma fix on page 11.</a></p>
+<div class="nav"><a href="https://saurabhmj11.github.io/Tillwise/">1.4.3 demo</a><a href="https://github.com/saurabhmj11/Tillwise/tree/v1.4.3">1.4.3 source</a><a href="https://github.com/saurabhmj11/Tillwise/releases/tag/v1.4.3">Published release 1.4.3</a></div>
+<footer><span>github.com/saurabhmj11/Tillwise</span><b>01 / 11</b></footer>
 </article>
 <article id="case">
 <header><strong>Tillwise</strong><span>Reproducible example &nbsp; / &nbsp; Synthetic data</span></header>
@@ -67,13 +67,13 @@ code{font:13px monospace}
 <h3>3. Keep the explanation</h3><p>Close the day and view the report. It records the corrected entry without retaining the receipt reference. Reopening requires a reason and preserves the previous close.</p>
 <h3>When to stop</h3><p>Shared minutes and amounts can be coincidences. Ambiguous groups, incomplete counts and unresolved differences block the suggestion. A person must check the source receipt.</p></div>
 </div>
-<footer><a href="https://github.com/saurabhmj11/Tillwise/blob/v1.4.0/docs/receipt-review.md">Read the acceptance cases</a><b>02 / 10</b></footer>
+<footer><a href="https://github.com/saurabhmj11/Tillwise/blob/v1.4.0/docs/receipt-review.md">Read the acceptance cases</a><b>02 / 11</b></footer>
 </article>
 <article id="stages">
 <header><strong>Tillwise</strong><span>Engineering record &nbsp; / &nbsp; Eight stages</span></header>
 <div class="kicker">Versions 1.2.0–1.4.0</div>
 <h2>Where Codex contributed</h2>
-<table><colgroup><col style="width:15%"><col style="width:25%"><col style="width:39%"><col style="width:21%"></colgroup><tr><th>Stage</th><th>Codex capability</th><th>Work and decision</th><th>Published evidence</th></tr><tr><td>Understand</td><td>Read the participant’s request and inspected the closing code.</td><td>The participant requested closing guidance, unresolved-day tracking and in-app owner alerts for 1.2.0. No shopkeeper has validated this need.</td><td><a href="https://github.com/saurabhmj11/Tillwise/commit/654c9ef5a203023212a01e596d54f42f447d74a7">654c9ef</a> · <a href="https://github.com/saurabhmj11/Tillwise/commit/e0728f6fc35f95a9627a69735c7a97fa58047846">e0728f6</a> · <a href="https://github.com/saurabhmj11/Tillwise/blob/v1.4.0/docs/plan.md">plan.md</a></td></tr><tr><td>Plan</td><td>Reviewed the plan and receipt acceptance cases.</td><td>Separate read status from unresolved issues. Count stock from current entries only, excluding saved reports.</td><td><a href="https://github.com/saurabhmj11/Tillwise/commit/654c9ef5a203023212a01e596d54f42f447d74a7">654c9ef</a> · <a href="https://github.com/saurabhmj11/Tillwise/commit/d16264643b9917dc7962afceffd53175513a7b8f">d162646</a> · <a href="https://github.com/saurabhmj11/Tillwise/blob/v1.4.0/docs/receipt-review.md">receipt-review.md</a></td></tr><tr><td>Build</td><td>Edited TypeScript and React files with patches.</td><td>Added phone shortcuts in 1.3.0 and stock, backups, barcode lookup, khata and monthly reports in 1.4.0.</td><td><a href="https://github.com/saurabhmj11/Tillwise/commit/eb6580b49cd43cc0382ce283280610254f1938fe">eb6580b</a> · <a href="https://github.com/saurabhmj11/Tillwise/commit/d16264643b9917dc7962afceffd53175513a7b8f">d162646</a> · <a href="https://github.com/saurabhmj11/Tillwise/commit/2f2284c9187ec9bb7ec216580dfeb647881cd09c">2f2284c</a></td></tr><tr><td>Test</td><td>Ran Node tests and Playwright offline.</td><td>The three release runs covered 7, 8 and 13 browser regressions respectively.</td><td><a href="https://github.com/saurabhmj11/Tillwise/actions/runs/52450191742">1.2.0</a> · <a href="https://github.com/saurabhmj11/Tillwise/actions/runs/52502557913">1.3.0</a> · <a href="https://github.com/saurabhmj11/Tillwise/actions/runs/52674396951">1.4.0</a></td></tr><tr><td>Review</td><td>Inspected test failures and drove Chrome over USB.</td><td>Investigated a closing timeout, duplicate camera cleanup and a physical scan interrupted by USB disconnection.</td><td><a href="https://github.com/saurabhmj11/Tillwise/commit/45dfe5cd877767df6aa45307362b96def13fc094">45dfe5c</a> · <a href="https://github.com/saurabhmj11/Tillwise/commit/2f2284c9187ec9bb7ec216580dfeb647881cd09c">2f2284c</a> · <a href="https://github.com/saurabhmj11/Tillwise/commit/db6332053aaff264ef1e8dbc82f33f5d73ae21c2">db63320</a></td></tr><tr><td>Document</td><td>Edited Markdown and inspected rendered PDF pages.</td><td>Recorded the limits of owner alerts and distinguished barcode detection from manual UPI confirmation.</td><td><a href="https://github.com/saurabhmj11/Tillwise/commit/e0728f6fc35f95a9627a69735c7a97fa58047846">e0728f6</a> · <a href="https://github.com/saurabhmj11/Tillwise/commit/45dfe5cd877767df6aa45307362b96def13fc094">45dfe5c</a> · <a href="https://github.com/saurabhmj11/Tillwise/commit/db6332053aaff264ef1e8dbc82f33f5d73ae21c2">db63320</a> · <a href="https://github.com/saurabhmj11/Tillwise/blob/v1.4.0/AGENTS.md">AGENTS.md</a></td></tr><tr><td>Ship</td><td>Published via GitHub CLI and compared file hashes.</td><td>Packaged 1.2.0, 1.3.0 and 1.4.0. The 1.4.0 download matched the live page and Pixel build byte for byte.</td><td><a href="https://github.com/saurabhmj11/Tillwise/commit/aae9a3870c83cf453aae375aca65a40ac18adbf6">aae9a38</a> · <a href="https://github.com/saurabhmj11/Tillwise/commit/eb6580b49cd43cc0382ce283280610254f1938fe">eb6580b</a> · <a href="https://github.com/saurabhmj11/Tillwise/commit/db6332053aaff264ef1e8dbc82f33f5d73ae21c2">db63320</a></td></tr><tr><td>Automate</td><td>Reviewed workflow YAML and monitored Actions via GitHub CLI.</td><td>Main builds deployed after tests passed. Tag checks ran separately.</td><td><a href="https://github.com/saurabhmj11/Tillwise/actions/runs/52449879747">1.2.0 main</a> · <a href="https://github.com/saurabhmj11/Tillwise/actions/runs/52502279062">1.3.0 main</a> · <a href="https://github.com/saurabhmj11/Tillwise/actions/runs/52674163175">1.4.0 main</a> · <a href="https://github.com/saurabhmj11/Tillwise/blob/v1.4.0/.github/workflows/verify.yml">Workflow</a></td></tr></table><footer><a href="https://github.com/saurabhmj11/Tillwise/commits/main/">Inspect commit history</a><b>03 / 10</b></footer>
+<table><colgroup><col style="width:15%"><col style="width:25%"><col style="width:39%"><col style="width:21%"></colgroup><tr><th>Stage</th><th>Codex capability</th><th>Work and decision</th><th>Published evidence</th></tr><tr><td>Understand</td><td>Read the participant’s request and inspected the closing code.</td><td>The participant requested closing guidance, unresolved-day tracking and in-app owner alerts for 1.2.0. No shopkeeper has validated this need.</td><td><a href="https://github.com/saurabhmj11/Tillwise/commit/654c9ef5a203023212a01e596d54f42f447d74a7">654c9ef</a> · <a href="https://github.com/saurabhmj11/Tillwise/commit/e0728f6fc35f95a9627a69735c7a97fa58047846">e0728f6</a> · <a href="https://github.com/saurabhmj11/Tillwise/blob/v1.4.0/docs/plan.md">plan.md</a></td></tr><tr><td>Plan</td><td>Reviewed the plan and receipt acceptance cases.</td><td>Separate read status from unresolved issues. Count stock from current entries only, excluding saved reports.</td><td><a href="https://github.com/saurabhmj11/Tillwise/commit/654c9ef5a203023212a01e596d54f42f447d74a7">654c9ef</a> · <a href="https://github.com/saurabhmj11/Tillwise/commit/d16264643b9917dc7962afceffd53175513a7b8f">d162646</a> · <a href="https://github.com/saurabhmj11/Tillwise/blob/v1.4.0/docs/receipt-review.md">receipt-review.md</a></td></tr><tr><td>Build</td><td>Edited TypeScript and React files with patches.</td><td>Added phone shortcuts in 1.3.0 and stock, backups, barcode lookup, khata and monthly reports in 1.4.0.</td><td><a href="https://github.com/saurabhmj11/Tillwise/commit/eb6580b49cd43cc0382ce283280610254f1938fe">eb6580b</a> · <a href="https://github.com/saurabhmj11/Tillwise/commit/d16264643b9917dc7962afceffd53175513a7b8f">d162646</a> · <a href="https://github.com/saurabhmj11/Tillwise/commit/2f2284c9187ec9bb7ec216580dfeb647881cd09c">2f2284c</a></td></tr><tr><td>Test</td><td>Ran Node tests and Playwright offline.</td><td>The three release runs covered 7, 8 and 13 browser regressions respectively.</td><td><a href="https://github.com/saurabhmj11/Tillwise/actions/runs/52450191742">1.2.0</a> · <a href="https://github.com/saurabhmj11/Tillwise/actions/runs/52502557913">1.3.0</a> · <a href="https://github.com/saurabhmj11/Tillwise/actions/runs/52674396951">1.4.0</a></td></tr><tr><td>Review</td><td>Inspected test failures and drove Chrome over USB.</td><td>Investigated a closing timeout, duplicate camera cleanup and a physical scan interrupted by USB disconnection.</td><td><a href="https://github.com/saurabhmj11/Tillwise/commit/45dfe5cd877767df6aa45307362b96def13fc094">45dfe5c</a> · <a href="https://github.com/saurabhmj11/Tillwise/commit/2f2284c9187ec9bb7ec216580dfeb647881cd09c">2f2284c</a> · <a href="https://github.com/saurabhmj11/Tillwise/commit/db6332053aaff264ef1e8dbc82f33f5d73ae21c2">db63320</a></td></tr><tr><td>Document</td><td>Edited Markdown and inspected rendered PDF pages.</td><td>Recorded the limits of owner alerts and distinguished barcode detection from manual UPI confirmation.</td><td><a href="https://github.com/saurabhmj11/Tillwise/commit/e0728f6fc35f95a9627a69735c7a97fa58047846">e0728f6</a> · <a href="https://github.com/saurabhmj11/Tillwise/commit/45dfe5cd877767df6aa45307362b96def13fc094">45dfe5c</a> · <a href="https://github.com/saurabhmj11/Tillwise/commit/db6332053aaff264ef1e8dbc82f33f5d73ae21c2">db63320</a> · <a href="https://github.com/saurabhmj11/Tillwise/blob/v1.4.0/AGENTS.md">AGENTS.md</a></td></tr><tr><td>Ship</td><td>Published via GitHub CLI and compared file hashes.</td><td>Packaged 1.2.0, 1.3.0 and 1.4.0. The 1.4.0 download matched the live page and Pixel build byte for byte.</td><td><a href="https://github.com/saurabhmj11/Tillwise/commit/aae9a3870c83cf453aae375aca65a40ac18adbf6">aae9a38</a> · <a href="https://github.com/saurabhmj11/Tillwise/commit/eb6580b49cd43cc0382ce283280610254f1938fe">eb6580b</a> · <a href="https://github.com/saurabhmj11/Tillwise/commit/db6332053aaff264ef1e8dbc82f33f5d73ae21c2">db63320</a></td></tr><tr><td>Automate</td><td>Reviewed workflow YAML and monitored Actions via GitHub CLI.</td><td>Main builds deployed after tests passed. Tag checks ran separately.</td><td><a href="https://github.com/saurabhmj11/Tillwise/actions/runs/52449879747">1.2.0 main</a> · <a href="https://github.com/saurabhmj11/Tillwise/actions/runs/52502279062">1.3.0 main</a> · <a href="https://github.com/saurabhmj11/Tillwise/actions/runs/52674163175">1.4.0 main</a> · <a href="https://github.com/saurabhmj11/Tillwise/blob/v1.4.0/.github/workflows/verify.yml">Workflow</a></td></tr></table><footer><a href="https://github.com/saurabhmj11/Tillwise/commits/main/">Inspect commit history</a><b>03 / 11</b></footer>
 </article>
 <article id="evidence">
 <header><strong>Tillwise</strong><span>1.4.1 &nbsp; / &nbsp; Model and effort</span></header>
@@ -89,9 +89,9 @@ code{font:13px monospace}
 <p>Two other findings concerned ₹500.50 losing its final zero and 11 small buttons. The amount now retains both digits in the editor. At 375 px, all dashboard buttons measured at least 24×24 px without horizontal scrolling.</p>
 <h3>1.1.1 · Checking the date after midnight</h3>
 <p>Two <a href="https://github.com/saurabhmj11/Tillwise/actions/runs/52339005091">failed attempts</a> saw the old date after saving. The revised test waits up to two seconds for the exact next date. The <a href="https://github.com/saurabhmj11/Tillwise/actions/runs/52340153288">next run</a> passed and deployed.</p>
-<div class="callout"><p>Other assistance: Claude Code helped with planning, external review and testing, drafting some prompts, and publishing v1.1.1. The application code was written with Codex.</p></div>
+<div class="callout"><p>Other assistance: Claude Code helped with planning, external review and testing, drafting some prompts, and publishing v1.1.1. For 1.4.3, Claude Code found the comma issue in a simulation, drafted the prompt and launched Codex CLI at medium effort. The application code was written with Codex.</p></div>
 <div class="nav"><a href="https://github.com/saurabhmj11/Tillwise/blob/v1.1.2/tests/closing-review.mjs">Regression tests</a><a href="https://github.com/saurabhmj11/Tillwise/blob/v1.1.2/docs/evidence.md">Results and limits</a></div>
-<footer><span>Solo project by saurabhmj11 · Workshop starter excluded</span><b>04 / 10</b></footer>
+<footer><span>Solo project by saurabhmj11 · Workshop starter excluded</span><b>04 / 11</b></footer>
 </article>
 <article id="owner">
 <header><strong>Tillwise</strong><span>Owner desk &nbsp; / &nbsp; 29 December 2026</span></header>
@@ -112,7 +112,7 @@ code{font:13px monospace}
 <h3>Deployment check</h3>
 <p>GitHub Actions passed and deployed 654c9ef. The live check returned HTTP 200. Reading the ₹200 alert kept it visible on reload. Confirming the sample correction cleared it and advanced the checklist. The hosted HTML matched the local build.</p>
 <div class="nav"><a href="https://github.com/saurabhmj11/Tillwise/commit/654c9ef">Agent code and tests</a><a href="https://github.com/saurabhmj11/Tillwise/actions/runs/52448924018">GitHub Actions</a><a href="https://github.com/saurabhmj11/Tillwise/blob/v1.4.1/docs/evidence.md">Published evidence</a></div>
-<footer><span>Codex deployment session · gpt-6.3-astra · medium effort</span><b>05 / 10</b></footer>
+<footer><span>Codex deployment session · gpt-6.3-astra · medium effort</span><b>05 / 11</b></footer>
 </article>
 <article id="quick">
 <header><strong>Tillwise</strong><span>Closing book 1.3.0 &nbsp; / &nbsp; Phone workflow</span></header>
@@ -127,7 +127,7 @@ code{font:13px monospace}
 <p>The first phone test could not find Cash sale. After adding the shortcuts, I fixed the shop selector’s accessible name and adjusted the table at 320 px. Offline Chrome checks covered six widths from 320 to 1280 px.</p>
 <p>All 30 unit tests and eight browser regressions passed. Eight automated accessibility scans found no issues. These checks used simulated screens.</p>
 <div class="nav"><a href="https://github.com/saurabhmj11/Tillwise/blob/v1.3.0/tests/closing-review.mjs">Browser tests</a><a href="https://github.com/saurabhmj11/Tillwise/blob/v1.4.1/docs/evidence.md">Evidence index</a></div>
-<footer><span>Fictional demo transactions</span><b>06 / 10</b></footer>
+<footer><span>Fictional demo transactions</span><b>06 / 11</b></footer>
 </article>
 <article id="pixel">
 <header><strong>Tillwise</strong><span>Physical phone test &nbsp; / &nbsp; 29 December 2026</span></header>
@@ -144,7 +144,7 @@ code{font:13px monospace}
 <h3>Scope</h3>
 <p>This was one automated device test. It did not measure independent shopkeeper usability, bank connectivity or automatic payment capture.</p>
 <div class="nav"><a href="https://github.com/saurabhmj11/Tillwise/commit/eb6580b">Tested app</a><a href="https://github.com/saurabhmj11/Tillwise/blob/v1.4.1/docs/evidence.md">Device test details</a><a href="https://github.com/saurabhmj11/Tillwise/actions/runs/52502279062">Build and deployment</a></div>
-<footer><span>USB test with synthetic demo data</span><b>07 / 10</b></footer>
+<footer><span>USB test with synthetic demo data</span><b>07 / 11</b></footer>
 </article>
 <article id="counter">
 <header><strong>Tillwise</strong><span>Shop counter &nbsp; / &nbsp; 1.4.0</span></header>
@@ -161,10 +161,10 @@ code{font:13px monospace}
 <h3>Release checks</h3>
 <p>The HTML matched the phone build byte for byte. All 36 unit tests and 13 browser regressions passed. Eight automated accessibility scans reported zero findings.</p>
 <div class="nav"><a href="https://github.com/saurabhmj11/Tillwise/commit/2f2284c">Phone build source</a><a href="https://github.com/saurabhmj11/Tillwise/blob/v1.4.0/docs/evidence.md">Results and checksum</a><a href="https://github.com/saurabhmj11/Tillwise/releases/tag/v1.4.0">Published release 1.4.0</a></div>
-<footer><span>Pixel 7 · Chrome 159 · Synthetic shop records</span><b>08 / 10</b></footer>
+<footer><span>Pixel 7 · Chrome 159 · Synthetic shop records</span><b>08 / 11</b></footer>
 </article>
 <article id="ledger">
-<header><strong>Tillwise</strong><span>1.4.1 &nbsp; / &nbsp; Alert review</span></header>
+<header><strong>Tillwise</strong><span>1.4.1–1.4.3 &nbsp; / &nbsp; Run ledger</span></header>
 <div class="kicker">30 December 2026 · Alert corrections</div>
 <h2>Run ledger and alert review</h2>
 <p>These entries come from docs/run-ledger.md. Settings apply only to the recorded work. P2 fix (dc7b414) · Effort was not changed for this task; the session ran at medium.</p>
@@ -174,8 +174,8 @@ code{font:13px monospace}
 <div class="callout"><b>P2 fixed · Receipt comparison field order</b><p>The new test failed before the fix. Receipt fields now compare by value regardless of field order. Lists retain their order. Changing a match count or an amount renews the alert.</p></div>
 <h3>How the review ran</h3>
 <p>The CLI could not inspect Git directly. Codex reviewed the commit diff and supporting files supplied through standard input. The reviewer did not run the tests. Local checks passed 38 unit tests and 13 browser regressions.</p>
-<div class="nav"><a href="#evidence">Model readings</a><a href="#stages">Eight stages</a><a href="https://github.com/saurabhmj11/Tillwise/blob/v1.4.1/docs/run-ledger.md">Full run ledger</a></div>
-<footer><span>Tillwise 1.4.1 · Alert corrections</span><b>09 / 10</b></footer>
+<div class="nav"><a href="#evidence">Model readings</a><a href="#stages">Eight stages</a><a href="https://github.com/saurabhmj11/Tillwise/blob/v1.4.3/docs/run-ledger.md">Full run ledger</a></div>
+<footer><span>Tillwise 1.4.1 · Alert corrections</span><b>09 / 11</b></footer>
 </article>
 <article id="credit">
 <header><strong>Tillwise</strong><span>1.4.2 · 31 December 2026</span></header>
@@ -194,6 +194,27 @@ code{font:13px monospace}
 </div></div>
 <div class="callout"><b>Local checks · gpt-6.3-astra · medium</b><p>38 unit tests and 18 browser regressions passed, along with the build, two offline widths and midnight rollover. Eight automated accessibility scans found zero issues.</p></div>
 <p style="margin-top:12px">The external simulation used fictional sales. Codex checked selected cases locally. No shopkeeper trial, phone file-manager test or real payment export was verified.</p>
-<footer><span><a href="https://github.com/saurabhmj11/Tillwise/commit/c759717c43b012fbc7e52a78d10d954ac81744c6">1.4.2 code and tests · c759717</a></span><b>10 / 10</b></footer>
+<footer><span><a href="https://github.com/saurabhmj11/Tillwise/commit/c759717c43b012fbc7e52a78d10d954ac81744c6">1.4.2 code and tests · c759717</a></span><b>10 / 11</b></footer>
+</article>
+<article id="amounts">
+<header><strong>Tillwise</strong><span>1.4.3 · 31 December 2026</span></header>
+<div class="kicker">Money entry · Browser verification</div>
+<h2>Two ways to enter the same sale</h2>
+<p class="lede">The old amount field rejected 1,250. The new parser checks comma placement before removing separators and converting rupees to integer paise.</p>
+<h3>Cash sales in Chrome at 360 px</h3>
+<table><thead><tr><th>Typed amount</th><th>Grouping</th><th>Result after reload</th></tr></thead><tbody>
+<tr><td>1,250</td><td>Thousands</td><td>125000 paise</td></tr>
+<tr><td>1,25,000.50</td><td>Indian</td><td>12500050 paise</td></tr>
+<tr><td>125,000.50</td><td>Western</td><td>12500050 paise</td></tr>
+<tr><td>12,50</td><td>Misplaced comma</td><td>Rejected before saving</td></tr>
+</tbody></table>
+<div class="callout"><b>Receipt imports keep a stricter format</b><p>Commas separate CSV columns. Enter 125000.50 in the amount column. Regression tests reject grouped values, including quoted amounts.</p></div>
+<h3>Original fix · Codex CLI</h3>
+<p>The run ledger records a failing test for 1,250. Initial checks hit a process permission error. Approved retries passed. The tests also cover the eight-digit rupee limit and two decimal places.</p>
+<h3>Release checks · Codex Desktop</h3>
+<p>After a clean install, 40 unit tests, TypeScript and the build passed. Offline checks covered 1440 and 390 px, midnight rollover and 18 browser regressions. Eight automated accessibility scans found zero issues.</p>
+<p style="margin-top:12px">Both runs recorded gpt-6.3-astra at medium effort. The separate 360 px check used synthetic sales in Chrome. No independent shopkeeper trial is claimed.</p>
+<div class="nav"><a href="https://github.com/saurabhmj11/Tillwise/commit/f16f079f1f3f524b38b5e79cb453f3fa0047491d">Code and tests · f16f079</a><a href="#ledger">Run ledger</a><a href="#evidence">Assistance disclosure</a></div>
+<footer><span>Tillwise 1.4.3 · Grouped rupee amounts</span><b>11 / 11</b></footer>
 </article>
 </body></html>
