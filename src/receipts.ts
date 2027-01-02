@@ -1,3 +1,4 @@
+import { amounts, movement } from './payments.ts'
 import { paise, summarize } from './ledger.ts'
 import type { Day, Entry, ReceiptCheck, ReceiptIssue } from './ledger.ts'
 
@@ -49,6 +50,45 @@ export function parseCSV(text: string, date: string): Payment[] {
   })
 }
 
+// Opt-in conversion for single-day, already completed merchant transactions.
+// Never return the source rows, unknown columns or provider identifiers.
+export function merchantCSV(text: string, date: string) {
+  const lines = text.trim().split(/\r?\n/)
+  const keys = lines
+    .shift()!
+    .split(',')
+    .map((s) => s.toLowerCase().trim())
+  if (
+    !lines.length ||
+    lines.length > 5000 ||
+    keys.length !== 6 ||
+    new Set(keys).size !== 6 ||
+    !['date', 'time', 'amount', 'reference', 'status', 'type'].every((k) =>
+      keys.includes(k),
+    )
+  )
+    throw Error('Check merchant columns.')
+  const normalized = lines.map((line) => {
+    const cells = line.split(',').map((s) => s.trim())
+    const get = (name: string) => cells[keys.indexOf(name)]
+    if (
+      cells.length !== 6 ||
+      !/^(success|completed|successful)$/i.test(get('status')) ||
+      !/^(credit|debit|refund)$/i.test(get('type')) ||
+      !/^\d{1,8}(\.\d\d?)?$/.test(get('amount'))
+    )
+      throw Error(
+        'Use completed payments with positive amounts and credit, debit or refund.',
+      )
+    const clock = get('time')
+    if (!/^\d\d:\d\d(:[0-5]\d)?$/.test(clock))
+      throw Error('Use 24-hour time HH:MM.')
+    const value = (/^credit$/i.test(get('type')) ? '' : '-') + get('amount')
+    return [get('date'), clock.slice(0, 5), value, get('reference')].join(',')
+  })
+  return parseCSV([header, ...normalized].join('\n'), date)
+}
+
 type Group = Payment & { receipts: number; cash: Entry[]; upi: Entry[] }
 export function inspectReceipts(day: Day, payments: Payment[]) {
   const groups = new Map<string, Group>()
@@ -59,10 +99,10 @@ export function inspectReceipts(day: Day, payments: Payment[]) {
     return groups.get(key)!
   }
   for (const row of day.entries) {
-    if (row.kind === 'Credit sale') continue
-    group(row.time, row.kind === 'Expense' ? -row.amount : row.amount)[
-      row.channel
-    ].push(row)
+    if (movement(row)) continue
+    const { cash, upi } = amounts(row)
+    if (upi) group(row.time, upi).upi.push(row)
+    else if (cash) group(row.time, cash).cash.push(row)
   }
   let total = 0
   for (const p of payments) {
@@ -88,7 +128,8 @@ export function inspectReceipts(day: Day, payments: Payment[]) {
         ? 'Receipt only'
         : 'Ledger only'
     issues.push({ time, amount, receipts, upi: upi.length, reason })
-    if (!ambiguous && receipts === 1 && cash.length === 1) possible = cash[0]
+    if (!ambiguous && receipts === 1 && cash.length === 1 && !cash[0].returnOf)
+      possible = cash[0]
   }
   const before = summarize({ ...day, upi: total })
   const candidate =

@@ -9,6 +9,8 @@ export function postStock(
   kind: 'Expense' | 'Sale' | 'Credit sale',
   channel: Channel,
   note: string,
+  splitUpi?: number,
+  dueOn?: string,
 ) {
   const day = book.days[date] ?? freshDay()
   if (kind === 'Credit sale' && !note.trim())
@@ -21,6 +23,8 @@ export function postStock(
     .filter(Boolean)
     .join(' · ')
   const entry: Entry = {
+    splitUpi,
+    dueOn,
     supplier: kind === 'Expense' ? note.trim() || undefined : undefined,
     account: kind === 'Credit sale' ? note.trim() : undefined,
     id: crypto.randomUUID(),

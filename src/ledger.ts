@@ -1,8 +1,24 @@
+import {
+  validOperations,
+  settlementMismatch,
+  type Settlement,
+  type Handover,
+  type Reminder,
+} from './operations.ts'
+import { amounts, validPayment } from './payments.ts'
 import { accounts } from './khata.ts'
 import { balance, type Product, type Line } from './inventory.ts'
 export type Channel = 'cash' | 'upi'
-export type Kind = 'Sale' | 'Credit sale' | 'Collection' | 'Expense'
+export type Kind =
+  'Sale' | 'Credit sale' | 'Collection' | 'Expense' | 'Cash in' | 'Cash out'
 export type Entry = {
+  splitUpi?: number
+  dueOn?: string
+  invoiceNo?: string
+  deferred?: boolean
+  pays?: string
+  returnOf?: string
+  resell?: boolean
   supplier?: string
   account?: string
   lines?: Line[]
@@ -21,7 +37,17 @@ export type ReceiptIssue = {
   upi: number
 }
 export type ReceiptCheck = { pairs: number; issues: ReceiptIssue[] }
+export type Change = {
+  at: string
+  reason: string
+  before?: Entry
+  after?: Entry
+  opening?: [number, number]
+}
 export type Day = {
+  settlement?: Settlement
+  handovers?: Handover[]
+  history?: Change[]
   opening: number
   cash: number | null
   upi: number | null
@@ -46,8 +72,17 @@ export type Report = {
   reopened?: string
 }
 export type Book = {
+  reminders?: Reminder[]
+  favourites?: string[]
+  quietBelow?: number
   products?: Product[]
-  adjustments?: { id: string; delta: number; reason: string; at: string }[]
+  adjustments?: {
+    openingMonth?: string
+    id: string
+    delta: number
+    reason: string
+    at: string
+  }[]
   name: string
   days: Record<string, Day>
   reports: Report[]
@@ -96,19 +131,23 @@ export function summarize(day: Day) {
     sales = 0,
     credit = 0,
     collections = 0,
+    drawer = 0,
     expenses = 0
   for (const entry of day.entries) {
     const { amount, kind } = entry
-    if (kind === 'Credit sale') {
-      credit += amount
+    if (entry.deferred) continue
+    if (kind === 'Credit sale' || (entry.returnOf && entry.account)) {
+      credit += entry.returnOf ? -amount : amount
       continue
     }
     if (kind === 'Sale') sales += amount
     if (kind === 'Collection') collections += amount
-    if (kind === 'Expense') expenses += amount
-    const delta = kind === 'Expense' ? -amount : amount
-    if (entry.channel === 'cash') cash += delta
-    else upi += delta
+    if (entry.returnOf) sales -= amount
+    else if (kind === 'Expense') expenses += amount
+    const delta = amounts(entry)
+    if (kind === 'Cash in' || kind === 'Cash out') drawer += delta.cash
+    cash += delta.cash
+    upi += delta.upi
   }
   const cashDiff = day.cash === null ? null : day.cash - cash
   const upiDiff = day.upi === null ? null : day.upi - upi
@@ -123,6 +162,7 @@ export function summarize(day: Day) {
     credit,
     collections,
     expenses,
+    ...(drawer ? { drawer } : {}),
     expected: cash + upi,
     counted,
     cashDiff,
@@ -130,7 +170,13 @@ export function summarize(day: Day) {
     variance: counted === null ? null : counted - cash - upi,
     mismatch,
     issueCount,
-    requiresNote: mismatch || issueCount > 0,
+    requiresNote:
+      mismatch ||
+      issueCount > 0 ||
+      settlementMismatch(day) ||
+      !!day.handovers?.some(
+        (h) => h.cash !== h.expected || h.review?.cash !== h.cash,
+      ),
   }
 }
 
@@ -139,6 +185,7 @@ function validCorrections(previous: Day | undefined, day: Day) {
   const entries = new Map(day.entries.map((e) => [e.id, e]))
   const corrections = day.corrections.filter((c) => {
     const matches = (e: Entry) =>
+      !e.deferred &&
       e.channel === 'upi' &&
       e.kind !== 'Credit sale' &&
       e.title === c.title &&
@@ -165,8 +212,10 @@ function sameEntries(a: Entry[], b: Entry[]) {
         const other = b[i]
         return (
           e.id === other.id &&
+          e.deferred === other.deferred &&
           e.kind === other.kind &&
           e.channel === other.channel &&
+          e.splitUpi === other.splitUpi &&
           e.amount === other.amount &&
           e.time === other.time &&
           e.title === other.title
@@ -213,12 +262,37 @@ export function updateDay(
   date: string,
   day: Day,
   comparison?: ReceiptCheck,
+  reason?: string,
 ) {
   const previous = book.days[date]
   if (previous?.locked) throw Error('Reopen the day before editing.')
   if (day.opening < 0 || (day.cash ?? 0) < 0)
     throw Error('Cash cannot be negative.')
+  if (!validOperations(day)) throw Error('Check settlement or handover.')
+  if (day.entries.some((e) => !validPayment(e) || (e.dueOn && e.dueOn < date)))
+    throw Error('Check payment or due date.')
   const next = { ...validCorrections(previous, day) }
+  if (previous) {
+    const changes: Change[] = []
+    const at = new Date().toISOString()
+    const why =
+      reason?.trim() ||
+      (comparison ? 'Confirmed receipt correction' : 'Record updated')
+    const byId = new Map(next.entries.map((e) => [e.id, e]))
+    for (const before of previous.entries) {
+      const after = byId.get(before.id)
+      if (!sameContent(before, after))
+        changes.push({ at, reason: why, before, after })
+    }
+    if (previous.opening !== next.opening)
+      changes.push({
+        at,
+        reason: why,
+        opening: [previous.opening, next.opening],
+      })
+    if (changes.length || previous.history)
+      next.history = [...(previous.history ?? []), ...changes]
+  }
   // Only a fresh CSV comparison may attest to a changed ledger or UPI count.
   if (comparison) next.receiptCheck = comparison
   else if (
@@ -228,6 +302,8 @@ export function updateDay(
     delete next.receiptCheck
   // Compare the persisted day after receipt and correction cleanup. A no-op
   // save should not ask the owner to acknowledge the same alert again.
+  if (previous && !sameEntries(previous.entries, next.entries))
+    delete next.settlement
   if (previous && book.alertReads?.[date] && sameContent(previous, next))
     return book
   const result = {
@@ -247,6 +323,10 @@ export function closeDay(book: Book, date: string, note: string): Book {
     throw Error('Explain the unverified receipts before closing.')
   if (summary.mismatch && !note.trim())
     throw Error('Explain the difference before closing.')
+  if (day.handovers?.some((h) => !h.review))
+    throw Error('Review the cash handover before closing.')
+  if (summary.requiresNote && !note.trim())
+    throw Error('Explain the settlement or handover difference.')
   const next = updateDay(book, date, { ...day, locked: true })
   const report = {
     shop: book.name,

@@ -1,3 +1,6 @@
+import { OpeningFile } from './StockFile'
+import { local as L } from './GapReview'
+import { t } from './language'
 import { useMemo, useState } from 'react'
 import {
   Package,
@@ -39,10 +42,17 @@ export function StockBar({
       <button onClick={manage}>
         <Package />
         <span>
-          Stock
+          {t('Stock')}
           <small>
-            {list.length ? list.length + ' products' : 'Add products'}
-            {low > 0 && <em> · {low} low</em>}
+            {list.length
+              ? list.length + ' ' + t('products')
+              : t('Add products')}
+            {low > 0 && (
+              <em>
+                {' '}
+                · {low} {t('low')}
+              </em>
+            )}
           </small>
         </span>
         <ChevronRight />
@@ -50,7 +60,7 @@ export function StockBar({
       {canSell && list.length > 0 && (
         <button className="primary" onClick={sell}>
           <ShoppingBasket />
-          Sell items
+          {t('Sell items')}
         </button>
       )}
     </div>
@@ -61,11 +71,15 @@ export function Shop({
   book,
   date,
   start,
+  staff = false,
+  paymentAmount,
   save,
 }: {
   book: Book
   date: string
   start: 'Stock' | 'Sell items'
+  staff?: boolean
+  paymentAmount?: number
   save: (b: Book, msg: string) => void
 }) {
   const [mode, setMode] = useState<Mode>(start)
@@ -75,8 +89,9 @@ export function Shop({
   const [low, filter] = useState(false)
   const [cart, setCart] = useState<Record<string, string>>({})
   const [error, fail] = useState('')
-  const [payment, pay] = useState('Cash')
+  const [payment, pay] = useState(paymentAmount ? 'UPI' : 'Cash')
   const [confirmed, confirm] = useState(false)
+  const [share, setShare] = useState('')
   const [tender, setTender] = useState('')
   const [purchase, setPurchase] = useState({ qty: '', cost: '' })
   let purchaseTotal = ''
@@ -101,6 +116,7 @@ export function Shop({
   function go(next: Mode, p?: Product) {
     setCode(p?.barcode ?? '')
     setTender('')
+    setShare('')
     setPurchase({ qty: '', cost: '' })
     pick(p)
     setMode(next)
@@ -108,7 +124,7 @@ export function Shop({
     search('')
     filter(false)
     confirm(false)
-    pay('Cash')
+    pay(paymentAmount ? 'UPI' : 'Cash')
   }
   const basket: Line[] = []
   let invalid = '',
@@ -124,7 +140,7 @@ export function Shop({
       total += lineTotal(l)
       basket.push(l)
     } catch (err) {
-      invalid = name + ' · ' + (err as Error).message
+      invalid = name + ' · ' + t((err as Error).message)
       break
     }
   }
@@ -136,6 +152,16 @@ export function Shop({
       change = NaN
     }
   }
+  let upiShare = 0
+  if (payment === 'Split') {
+    try {
+      upiShare = paise(share)
+    } catch {
+      upiShare = 0
+    }
+  }
+  const invalidShare =
+    payment === 'Split' && (upiShare <= 0 || upiShare >= total)
   const short = change !== null && (!Number.isFinite(change) || change < 0)
   const exact = products.find(
     (p) =>
@@ -149,6 +175,7 @@ export function Shop({
       (exact
         ? exact.id === p.id
         : p.name.toLowerCase().includes(query.toLowerCase().trim()) ||
+          p.alias?.toLowerCase().includes(query.toLowerCase().trim()) ||
           p.barcode?.includes(query.trim())),
   )
   return (
@@ -175,6 +202,14 @@ export function Shop({
             )
               throw Error('Use a unique product name.')
             const item = {
+              alias: get('alias') || undefined,
+              quickQty: get('quickQty')
+                ? quantity(get('quickQty'), unit)
+                : undefined,
+              countedOn: get('count') || !selected ? date : selected.countedOn,
+              expiry: selected?.expiry,
+              since: selected ? selected.since : date.slice(0, 7),
+              openingRates: selected?.openingRates,
               barcode: get('barcode') || undefined,
               id: selected?.id ?? crypto.randomUUID(),
               unit,
@@ -207,12 +242,13 @@ export function Shop({
                 ]
             }
             balance(next)
-            save(next, name + ' saved')
+            save(next, name + ' ' + t('saved'))
             return
           }
           if (!buy && mode !== 'Checkout') return
           if (short) throw Error('Check cash received.')
-          if (payment === 'UPI' && !confirmed)
+          if (invalidShare) throw Error('Check payment or due date.')
+          if ((payment === 'UPI' || payment === 'Split') && !confirmed)
             throw Error('Confirm the payment in your UPI app first.')
           const lines = buy
             ? [
@@ -233,13 +269,16 @@ export function Shop({
             buy ? 'Expense' : payment === 'Credit' ? 'Credit sale' : 'Sale',
             payment === 'UPI' ? 'upi' : 'cash',
             get('note'),
+            payment === 'Split' ? upiShare : undefined,
+            get('dueOn') || undefined,
           )
           save(
             next,
-            (buy ? 'Purchase' : payment + ' sale') +
+            t(buy ? 'Purchase' : payment + ' sale') +
               ' · ' +
               money(buy ? lineTotal(lines[0]) : total) +
-              ' saved',
+              ' ' +
+              t('saved'),
           )
         } catch (err) {
           fail((err as Error).message)
@@ -253,7 +292,7 @@ export function Shop({
             onClick={() => go(mode === 'Checkout' ? 'Sell items' : 'Stock')}
           >
             <ArrowLeft />
-            Back
+            {t('Back')}
           </button>
         ) : (
           <b>{book.name}</b>
@@ -265,7 +304,9 @@ export function Shop({
           {mode === 'Stock' &&
             (!allowed ? (
               <p>
-                Current stock. Select today and open the day to make changes.
+                {t(
+                  'Current stock. Select today and open the day to make changes.',
+                )}
               </p>
             ) : (
               <button
@@ -274,15 +315,18 @@ export function Shop({
                 onClick={() => go('Product')}
               >
                 <Plus />
-                Add product
+                {t('Add product')}
               </button>
             ))}
+          {mode === 'Stock' && allowed && (
+            <OpeningFile book={book} date={date} save={save} />
+          )}
           {products.length > 0 ? (
             <div className="findstock">
               <input
                 type="search"
-                aria-label="Find product"
-                placeholder="Name or barcode"
+                aria-label={t('Find product')}
+                placeholder={t('Name or barcode')}
                 value={query}
                 onChange={(e) => search(e.target.value)}
               />
@@ -292,14 +336,15 @@ export function Shop({
                   aria-pressed={low}
                   onClick={() => filter(!low)}
                 >
-                  Low stock
+                  {t('Low stock')}
                 </button>
               )}
             </div>
           ) : (
             <p>
-              Add what is on your shelves now. Opening stock does not change
-              your cash balance.
+              {t(
+                'Add what is on your shelves now. Opening stock does not change your cash balance.',
+              )}
             </p>
           )}
           {products.length > 0 && (
@@ -320,14 +365,14 @@ export function Shop({
                     <strong>{p.name}</strong>
                     {p.barcode && <small>{p.barcode}</small>}
                     <small>
-                      {money(p.price)} / {p.unit} · {p.left / 1000} {p.unit}{' '}
-                      left
+                      {money(p.price)} / {t(p.unit)} · {p.left / 1000}{' '}
+                      {t(p.unit)} {t('left')}
                     </small>
-                    {status && <em>{status}</em>}
+                    {status && <em>{t(status)}</em>}
                   </div>
                   {sale ? (
                     <input
-                      aria-label={'Quantity of ' + p.name}
+                      aria-label={t('Quantity of') + ' ' + p.name}
                       inputMode={
                         p.unit === 'kg' || p.unit === 'L'
                           ? 'decimal'
@@ -345,17 +390,17 @@ export function Shop({
                       <div className="stockbuttons">
                         <button
                           type="button"
-                          aria-label={'Edit ' + p.name}
+                          aria-label={t('Edit') + ' ' + p.name}
                           onClick={() => go('Product', p)}
                         >
-                          Edit
+                          {t('Edit')}
                         </button>
                         <button
                           type="button"
-                          aria-label={'Restock ' + p.name}
+                          aria-label={t('Restock') + ' ' + p.name}
                           onClick={() => go('Restock', p)}
                         >
-                          Restock
+                          {t('Restock')}
                         </button>
                       </div>
                     )
@@ -364,25 +409,55 @@ export function Shop({
               )
             })}
             {!visible.length && !!products.length && (
-              <p>No matching products.</p>
+              <p>{t('No matching products.')}</p>
             )}
           </div>
           {sale ? (
             <div className="shopfoot">
-              {invalid && <p role="alert">{invalid}</p>}
+              {paymentAmount && paymentAmount !== total && (
+                <p>
+                  {total > paymentAmount
+                    ? L('UPI part', 'UPI हिस्सा')
+                    : t('Basket must match this payment.')}{' '}
+                  {money(paymentAmount)}
+                </p>
+              )}
+              {!!paymentAmount &&
+                total > paymentAmount &&
+                !!basket.length &&
+                !invalid && (
+                  <button
+                    type="button"
+                    className="outline"
+                    onClick={() => {
+                      go('Checkout')
+                      pay('Split')
+                      setShare(amountText(paymentAmount))
+                    }}
+                  >
+                    {L('Also received cash', 'नकद भी मिला')} ·{' '}
+                    {money(total - paymentAmount)}
+                  </button>
+                )}
+              {invalid && <p role="alert">{t(invalid)}</p>}
               <button
                 type="button"
                 className="primary"
-                disabled={!!invalid || !basket.length}
+                disabled={
+                  !!invalid ||
+                  !basket.length ||
+                  (!!paymentAmount && total !== paymentAmount)
+                }
                 onClick={() => go('Checkout')}
               >
-                Review sale · {money(total)}
+                {t('Review sale ·')} {money(total)}
               </button>
             </div>
           ) : (
             <p>
-              Use Sell items to deduct stock. Amount-only entries leave
-              quantities unchanged.
+              {t(
+                'Use Sell items to deduct stock. Amount-only entries leave quantities unchanged.',
+              )}
             </p>
           )}
         </>
@@ -390,7 +465,7 @@ export function Shop({
       {edit && (
         <>
           <label>
-            Product name
+            {t('Product name')}
             <input
               name="product"
               required
@@ -399,30 +474,53 @@ export function Shop({
             />
           </label>
           <label>
-            Barcode (optional)
+            {t('Shortcut name (optional)')}
+            <input
+              name="alias"
+              maxLength={40}
+              defaultValue={selected?.alias}
+              placeholder={L('e.g. chai', 'जैसे चाय')}
+            />
+          </label>
+          <label>
+            {t('Barcode (optional)')}
             <input
               inputMode="numeric"
               name="barcode"
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              placeholder="Digits below the barcode"
+              placeholder={t('Digits below the barcode')}
             />
           </label>
           <Scanner onRead={setCode} />
           <label>
-            Unit
+            {t('Unit')}
             <select
               name="unit"
               disabled={!!selected}
               defaultValue={selected?.unit}
             >
               {units.map((u) => (
-                <option key={u}>{u}</option>
+                <option key={u} value={u}>
+                  {t(u)}
+                </option>
               ))}
             </select>
           </label>
           <label>
-            Selling price per unit (₹)
+            {L(
+              'Quick sale quantity (optional)',
+              'त्वरित बिक्री की मात्रा (वैकल्पिक)',
+            )}
+            <input
+              name="quickQty"
+              inputMode="decimal"
+              placeholder="1"
+              defaultValue={selected?.quickQty ? selected.quickQty / 1000 : ''}
+            />
+          </label>
+          <label>
+            {t('Selling price per unit (₹)')}
             <input
               required
               inputMode="decimal"
@@ -431,7 +529,7 @@ export function Shop({
             />
           </label>
           <label>
-            Unit cost for margin (₹, optional)
+            {t('Unit cost for margin (₹, optional)')}
             <input
               inputMode="decimal"
               name="unitCost"
@@ -440,12 +538,12 @@ export function Shop({
               }
             />
             <small>
-              Set this manually. Changes apply to future sales only.
+              {t('Set this manually. Changes apply to future sales only.')}
             </small>
           </label>
           {!selected && (
             <label>
-              Opening quantity
+              {t('Opening quantity')}
               <input
                 required
                 name="opening"
@@ -455,7 +553,7 @@ export function Shop({
             </label>
           )}
           <label>
-            Low stock at or below
+            {t('Low stock at or below')}
             <input
               required
               name="low"
@@ -465,13 +563,14 @@ export function Shop({
           </label>
           {selected && (
             <details>
-              <summary>Correct stock count</summary>
+              <summary>{t('Correct stock count')}</summary>
               <p>
-                For damage or counting errors only. This does not change money
-                received or spent.
+                {t(
+                  'For damage or counting errors only. This does not change money received or spent.',
+                )}
               </p>
               <label>
-                Actual quantity on hand
+                {t('Actual quantity on hand')}
                 <input
                   name="count"
                   inputMode="decimal"
@@ -481,20 +580,20 @@ export function Shop({
                 />
               </label>
               <label>
-                Reason
+                {t('Reason')}
                 <input
                   name="reason"
                   maxLength={80}
-                  placeholder="e.g. Damaged pack"
+                  placeholder={t('e.g. Damaged pack')}
                 />
               </label>
             </details>
           )}
           {selected && (
             <details>
-              <summary>Stock movements</summary>
+              <summary>{t('Stock movements')}</summary>
               <p>
-                Opening · {selected.opening / 1000} {selected.unit}
+                {t('Opening ·')} {selected.opening / 1000} {t(selected.unit)}
               </p>
               {Object.entries(book.days)
                 .sort(([a], [b]) => b.localeCompare(a))
@@ -505,33 +604,47 @@ export function Shop({
                       l && (
                         <p key={day + e.id}>
                           {day} · {e.time} ·{' '}
-                          {e.kind === 'Expense' ? 'Purchase' : e.kind} ·{' '}
-                          {e.kind === 'Expense' ? '+' : '−'}
-                          {l.qty / 1000} {l.unit} · {money(lineTotal(l))}
+                          {t(
+                            e.returnOf
+                              ? 'Refund'
+                              : e.kind === 'Expense'
+                                ? 'Purchase'
+                                : e.kind,
+                          )}{' '}
+                          ·{' '}
+                          {e.returnOf && !e.resell
+                            ? '0 × '
+                            : e.kind === 'Expense'
+                              ? '+'
+                              : '−'}
+                          {l.qty / 1000} {t(l.unit)} · {money(lineTotal(l))}
                         </p>
                       )
                     )
                   }),
                 )}
-              <b>Count corrections</b>
+              <b>{t('Count corrections')}</b>
               {book.adjustments
                 ?.filter((a) => a.id === selected.id)
                 .map((a, i) => (
                   <p key={i}>
                     {new Date(a.at).toLocaleString()} · {a.delta > 0 ? '+' : ''}
-                    {a.delta / 1000} {selected.unit} · {a.reason}
+                    {a.delta / 1000} {t(selected.unit)} · {a.reason}
                   </p>
                 ))}
             </details>
           )}
-          <button className="primary">Save product</button>
+          <button className="primary">{t('Save product')}</button>
         </>
       )}
       {buy && selected && (
         <>
-          <strong>Restock · {selected.name}</strong>
+          <strong>
+            {t('Restock ·')} {selected.name}
+          </strong>
           <label>
-            Quantity purchased ({selected.unit})
+            {t('Quantity purchased (')}
+            {t(selected.unit)})
             <input
               required
               inputMode="decimal"
@@ -543,7 +656,7 @@ export function Shop({
             />
           </label>
           <label>
-            Cost per {selected.unit} (₹)
+            {t('Cost per')} {t(selected.unit)} (₹)
             <input
               required
               inputMode="decimal"
@@ -555,15 +668,20 @@ export function Shop({
             />
           </label>
           <strong aria-live="polite">
-            Purchase total · {purchaseTotal || '—'}
+            {t('Purchase total ·')} {t(purchaseTotal || '—')}
           </strong>
           <label>
-            Supplier (optional)
-            <input name="note" maxLength={40} placeholder="Supplier label" />
+            {t('Supplier (optional)')}
+            <input
+              name="note"
+              maxLength={40}
+              placeholder={t('Supplier label')}
+            />
           </label>
           <p>
-            This adds stock and records a paid expense. Do not enter the expense
-            again.
+            {t(
+              'This adds stock and records a paid expense. Do not enter the expense again.',
+            )}
           </p>
         </>
       )}
@@ -574,37 +692,70 @@ export function Shop({
               <span>
                 {l.name}
                 <small>
-                  {l.qty / 1000} {l.unit} × {money(l.price)}
+                  {l.qty / 1000} {t(l.unit)} × {money(l.price)}
                 </small>
               </span>
               <b>{money(lineTotal(l))}</b>
             </div>
           ))}
           <div>
-            <b>Total</b>
+            <b>{t('Total')}</b>
             <b>{money(total)}</b>
           </div>
         </div>
       )}
       {(buy || mode === 'Checkout') && (
         <>
-          <div className="paychoice">
-            {(buy ? ['Cash', 'UPI'] : ['Cash', 'UPI', 'Credit']).map((p) => (
-              <button
-                key={p}
-                type="button"
-                aria-pressed={p === payment}
-                onClick={() => {
-                  pay(p)
-                  confirm(false)
-                  fail('')
-                }}
-              >
-                {p}
-              </button>
-            ))}
-          </div>
-          {payment === 'UPI' && (
+          {!paymentAmount && (
+            <div className="paychoice">
+              {(buy
+                ? ['Cash', 'UPI']
+                : staff
+                  ? ['Cash', 'UPI', 'Split']
+                  : ['Cash', 'UPI', 'Split', 'Credit']
+              ).map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  aria-pressed={p === payment}
+                  onClick={() => {
+                    pay(p)
+                    confirm(false)
+                    fail('')
+                  }}
+                >
+                  {t(p)}
+                </button>
+              ))}
+            </div>
+          )}
+          {payment === 'Split' && (
+            <>
+              <label>
+                {t('UPI share (₹)')}
+                <input
+                  inputMode="decimal"
+                  required
+                  readOnly={!!paymentAmount}
+                  value={share}
+                  onChange={(e) => {
+                    setShare(e.target.value)
+                    confirm(false)
+                  }}
+                />
+              </label>
+              <strong aria-live="polite">
+                {invalidShare
+                  ? L('Enter less than the bill total.', 'बिल से कम राशि भरें।')
+                  : t('Cash') +
+                    ' ' +
+                    money(total - upiShare) +
+                    ' · UPI ' +
+                    money(upiShare)}
+              </strong>
+            </>
+          )}
+          {(payment === 'UPI' || payment === 'Split') && (
             <label className="upiverify">
               <input
                 type="checkbox"
@@ -612,19 +763,31 @@ export function Shop({
                 checked={confirmed}
                 onChange={(e) => confirm(e.target.checked)}
               />
-              I confirmed {buy ? 'payment' : 'receipt'} in my UPI app.
+              {t('I confirmed')} {t(buy ? 'payment' : 'receipt')}{' '}
+              {t('in my UPI app.')}{' '}
+              {payment === 'Split' &&
+                L(
+                  'I also received the cash shown.',
+                  'दिखाई गई नकद रकम भी मिली।',
+                )}
             </label>
           )}
           {payment === 'Credit' && (
             <label>
-              Customer label
+              {t('Customer label')}
               <input name="note" maxLength={32} required />
-              No money received. Collect later in Customer khata.
+              {t('No money received. Collect later in Customer khata.')}
+            </label>
+          )}
+          {payment === 'Credit' && (
+            <label>
+              {t('Due date (optional)')}
+              <input name="dueOn" type="date" min={date} />
             </label>
           )}
           {!buy && payment === 'Cash' && (
             <label>
-              Cash received (₹, optional)
+              {t('Cash received (₹, optional)')}
               <input
                 inputMode="decimal"
                 placeholder={amountText(total)}
@@ -634,8 +797,9 @@ export function Shop({
               {change !== null && (
                 <span aria-live="polite">
                   {Number.isNaN(change)
-                    ? 'Check amount'
-                    : (short ? 'Still due · ' : 'Change · ') +
+                    ? t('Check amount')
+                    : t(short ? 'Still due' : 'Change') +
+                      ' · ' +
                       money(Math.abs(change))}
                 </span>
               )}
@@ -643,17 +807,23 @@ export function Shop({
           )}
           <button
             className="primary"
-            disabled={short || (payment === 'UPI' && !confirmed)}
+            disabled={
+              short ||
+              invalidShare ||
+              ((payment === 'UPI' || payment === 'Split') && !confirmed)
+            }
           >
-            {buy
-              ? 'Save purchase'
-              : 'Record ' +
-                (payment === 'UPI' ? payment : payment.toLowerCase()) +
-                ' sale'}
+            {t(
+              buy
+                ? 'Save purchase'
+                : 'Record ' +
+                    (payment === 'UPI' ? payment : payment.toLowerCase()) +
+                    ' sale',
+            )}
           </button>
         </>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{t(error)}</p>}
     </form>
   )
 }

@@ -1,3 +1,4 @@
+import { t } from './language'
 import { useState } from 'react'
 import {
   Bell,
@@ -37,19 +38,19 @@ export function OwnerNotice({
           {inbox.unread ? <BellRing /> : <Bell />}
         </span>
         <span className="owner-summary">
-          <b>Owner desk</b>
+          <b>{t('Owner desk')}</b>
           {first && (
             <span className="owner-count">
               {inbox.unread
-                ? inbox.unread + ' new'
-                : inbox.alerts.length + ' tracked'}
+                ? inbox.unread + ' ' + t('new')
+                : inbox.alerts.length + ' ' + t('tracked')}
             </span>
           )}
           <span className="owner-detail">
             {first
               ? (first.date === date ? '' : dateLabel(first.date) + ' · ') +
-                first.issues.join(' · ')
-              : 'Closing checklist · ' + plan.label}
+                first.issues.map(t).join(' · ')
+              : t('Closing checklist') + ' · ' + t(plan.label)}
           </span>
         </span>
         <ChevronRight />
@@ -79,28 +80,30 @@ export function OwnerDesk({
       <section className="card owner-alerts">
         <header>
           <h2 className="row">
-            <Bell /> Owner alerts
+            <Bell /> {t('Owner alerts')}
           </h2>
           <span role="status" className="owner-count">
-            {inbox.unread} unread
+            {inbox.unread} {t('unread')}
           </span>
         </header>
         <p className="owner-intro">
-          One alert per day in this shop. Read alerts stay here until the issue
-          clears.
+          {t(
+            'One alert per day in this shop. Read alerts stay here until the issue clears.',
+          )}
         </p>
         {error && (
           <p className="short owner-intro" role="alert">
-            {error}
+            {t(error)}
           </p>
         )}
         {!inbox.alerts.length && (
           <div className="owner-clear">
             <CircleCheck />
-            <b>No outstanding alerts</b>
+            <b>{t('No outstanding alerts')}</b>
             <p>
-              Differences, unverified receipts and unfinished past days will
-              appear here.
+              {t(
+                'Differences, unverified receipts and unfinished past days will appear here.',
+              )}
             </p>
           </div>
         )}
@@ -109,26 +112,28 @@ export function OwnerDesk({
             <div className="spread">
               <b>{dateLabel(item.date)}</b>
               <span className={'owner-state ' + item.status}>
-                {item.status === 'overdue'
-                  ? 'Overdue'
-                  : item.status === 'closed'
-                    ? 'Closed with issues'
-                    : 'Open'}
+                {t(
+                  item.status === 'overdue'
+                    ? 'Overdue'
+                    : item.status === 'closed'
+                      ? 'Closed with issues'
+                      : 'Open',
+                )}
               </span>
             </div>
             <ul>
               {item.issues.map((reason) => (
-                <li key={reason}>{reason}</li>
+                <li key={reason}>{t(reason)}</li>
               ))}
             </ul>
             <div className="spread">
               <button className="link" onClick={() => openDay(item.date)}>
-                Open day <ArrowRight />
+                {t('Open day')} <ArrowRight />
               </button>
               {item.read ? (
                 <span className="row muted">
                   <Check />
-                  Read
+                  {t('Read')}
                 </span>
               ) : (
                 <button
@@ -144,7 +149,7 @@ export function OwnerDesk({
                     }
                   }}
                 >
-                  Mark as read
+                  {t('Mark as read')}
                 </button>
               )}
             </div>
@@ -154,7 +159,7 @@ export function OwnerDesk({
       <section className="card owner-plan">
         <header>
           <h2 className="row">
-            <ClipboardCheck /> Closing checklist
+            <ClipboardCheck /> {t('Closing checklist')}
           </h2>
         </header>
         <button className="link" onClick={() => openDay(date)}>
@@ -164,21 +169,23 @@ export function OwnerDesk({
           {plan.checks.map((check) => (
             <li className="row" key={check.label}>
               {check.done ? (
-                <CircleCheck className="positive" aria-label="Done" />
+                <CircleCheck className="positive" aria-label={t('Done')} />
               ) : (
-                <Circle aria-label="Pending" />
+                <Circle aria-label={t('Pending')} />
               )}
-              {check.label}
+              {t(check.label)}
             </li>
           ))}
         </ul>
-        <p>{plan.receipts}</p>
+        <p>{t(plan.receipts)}</p>
         <button className="primary" onClick={() => start(plan.action)}>
-          {plan.label} <ArrowRight />
+          {t(plan.label)} <ArrowRight />
         </button>
         <p className="owner-local">
-          <ShieldCheck /> Offline checks run in this app. Only you can change
-          entries or close a day.
+          <ShieldCheck />{' '}
+          {t(
+            'Offline checks run in this app. Only you can change entries or close a day.',
+          )}
         </p>
       </section>
     </div>

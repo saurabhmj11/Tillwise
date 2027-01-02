@@ -1,3 +1,5 @@
+import { validOperations } from './operations'
+import { validPayment } from './payments'
 import { validAccount, validAccounts } from './khata'
 import { validStock } from './inventory'
 import { dateKey, demoBook, freshBook } from './ledger'
@@ -26,7 +28,12 @@ const date = (v: unknown) =>
   dateKey(new Date(v + 'T12:00')) === v
 const timestamp = (v: unknown) => text(v) && Number.isFinite(Date.parse(v))
 const kind = (v: unknown) =>
-  v === 'Sale' || v === 'Credit sale' || v === 'Collection' || v === 'Expense'
+  v === 'Cash in' ||
+  v === 'Cash out' ||
+  v === 'Sale' ||
+  v === 'Credit sale' ||
+  v === 'Collection' ||
+  v === 'Expense'
 
 function entry(v: unknown) {
   return (
@@ -38,6 +45,7 @@ function entry(v: unknown) {
     (v.channel === 'cash' || v.channel === 'upi') &&
     integer(v.amount) &&
     v.amount > 0 &&
+    validPayment(v as import('./ledger').Entry) &&
     validAccount(v as import('./ledger').Entry)
   )
 }
@@ -72,6 +80,21 @@ function day(v: unknown) {
   if (!record(v)) return false
   const check = v.receiptCheck
   return (
+    (v.history === undefined ||
+      (Array.isArray(v.history) &&
+        v.history.every(
+          (h) =>
+            record(h) &&
+            timestamp(h.at) &&
+            text(h.reason) &&
+            (h.after === undefined || entry(h.after)) &&
+            (h.opening === undefined
+              ? entry(h.before)
+              : Array.isArray(h.opening) &&
+                h.opening.length === 2 &&
+                h.opening.every(nonnegative)),
+        ))) &&
+    validOperations(v as import('./ledger').Day) &&
     nonnegative(v.opening) &&
     (v.cash === null || nonnegative(v.cash)) &&
     (v.upi === null || integer(v.upi)) &&
@@ -104,6 +127,21 @@ export function book(v: unknown): v is Book {
   return (
     record(v) &&
     text(v.name) &&
+    (v.reminders === undefined ||
+      (Array.isArray(v.reminders) &&
+        v.reminders.every(
+          (r) =>
+            record(r) &&
+            date(r.date) &&
+            time(r.time) &&
+            integer(r.amount) &&
+            r.amount > 0 &&
+            text(r.id) &&
+            /^[a-f0-9-]{36}$/.test(r.id),
+        ))) &&
+    (v.favourites === undefined ||
+      (Array.isArray(v.favourites) && v.favourites.every(text))) &&
+    (v.quietBelow === undefined || nonnegative(v.quietBelow)) &&
     (v.alertReads === undefined ||
       (record(v.alertReads) &&
         Object.entries(v.alertReads).every(
@@ -112,7 +150,14 @@ export function book(v: unknown): v is Book {
             (status === 'open' || status === 'overdue' || status === 'closed'),
         ))) &&
     record(v.days) &&
-    Object.entries(v.days).every(([key, value]) => date(key) && day(value)) &&
+    Object.entries(v.days).every(
+      ([key, value]) =>
+        date(key) &&
+        day(value) &&
+        (value as import('./ledger').Day).entries.every(
+          (e) => !e.dueOn || e.dueOn >= key,
+        ),
+    ) &&
     Array.isArray(v.reports) &&
     v.reports.every(report) &&
     validStock(v as Book) &&

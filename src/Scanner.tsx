@@ -1,3 +1,4 @@
+import { t } from './language'
 import { useEffect, useRef, useState } from 'react'
 import { ScanLine } from 'lucide-react'
 import { barcodeKey } from './inventory'
@@ -89,12 +90,19 @@ export function Scanner({ onRead }: { onRead: (code: string) => void }) {
   }, [active, Detector])
   if (!Detector || !navigator.mediaDevices?.getUserMedia)
     return (
-      <small>Camera scanning unavailable here. Type the barcode instead.</small>
+      <small>
+        {t('Camera scanning unavailable here. Type the barcode instead.')}
+      </small>
     )
   return (
     <div className="reader">
       {active && (
-        <video aria-label="Barcode preview" ref={video} muted playsInline />
+        <video
+          aria-label={t('Barcode preview')}
+          ref={video}
+          muted
+          playsInline
+        />
       )}
       <button
         type="button"
@@ -105,13 +113,15 @@ export function Scanner({ onRead }: { onRead: (code: string) => void }) {
         }}
       >
         <ScanLine />
-        {active ? 'Stop scan' : 'Scan'}
+        {t(active ? 'Stop scan' : 'Scan')}
       </button>
       <small role="status">
-        {message ||
-          (active
-            ? 'Point the camera at one barcode.'
-            : 'Camera only while scanning. No photos saved.')}
+        {t(
+          message ||
+            (active
+              ? 'Point the camera at one barcode.'
+              : 'Camera only while scanning. No photos saved.'),
+        )}
       </small>
     </div>
   )

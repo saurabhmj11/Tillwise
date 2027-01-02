@@ -1,0 +1,214 @@
+/* Translucent shells, opaque inputs and high contrast amounts. */
+:root {
+  --lift: inset 0 1px 0 #fff9, 0 2px 5px #1d426506, 0 12px 32px -18px #11395238;
+  --line: #d1e0e6;
+  background: #edf6f6;
+}
+body {
+  margin: 0;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at 6% 8%, #a7eada 0, transparent 46%),
+    radial-gradient(ellipse at 90% 26%, #c3dcff 0, transparent 51%),
+    radial-gradient(ellipse at 75% 100%, #ebe3ff 0, transparent 55%), #ecf6f5;
+}
+.card,
+.shortcuts,
+.shop-tools,
+.owner-notice:not(.attention),
+.date,
+.language-switch,
+.hamburger,
+.phone-shop,
+aside .store,
+dialog[open] {
+  border: 1px solid #ffffffed;
+  background: linear-gradient(126deg, #fffffff0, #ffffffac);
+  box-shadow: var(--lift);
+}
+aside,
+.phone-nav,
+dialog[open] {
+  background: #f9fcffed;
+}
+dialog[open] {
+  box-shadow: 0 24px 76px #0b263841;
+}
+.hero {
+  border: 1px solid #ffffffa1;
+  box-shadow:
+    inset 0 1px 0 #ffffff45,
+    0 10px 24px -12px #09334f88;
+}
+.hero::after {
+  position: absolute;
+  content: '';
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: linear-gradient(
+    122deg,
+    #ffffff13 4%,
+    transparent 42%,
+    #ffffff0e 42.3%,
+    transparent 72%
+  );
+}
+.hero .split span {
+  border: 1px solid #def8ff55;
+  box-shadow: inset 0 1px 0 #fff2;
+  color: white;
+  background: #102f43bb;
+}
+.counter-launch,
+.counter-launch:hover:not(:disabled) {
+  color: #113e49;
+  background: linear-gradient(123deg, #ffffffde, #dff9f4ca 55%, #e9f0ffcb);
+  border: 1px solid white;
+  box-shadow: var(--lift);
+  padding: 12px 16px;
+}
+.counter-launch small {
+  color: #34596a;
+}
+.counter-launch svg {
+  background: #006959;
+  color: #fff;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  padding: 7px;
+}
+.shortcuts button span {
+  box-shadow:
+    inset 0 1px 1px #ffffffc2,
+    0 5px 12px -5px #0d3c6266;
+}
+.phone-nav button[aria-current] {
+  background: #cceee6;
+  box-shadow: inset 0 1px 1px #1468641a;
+}
+@supports (backdrop-filter: blur(1px)) {
+  aside,
+  .phone-nav,
+  dialog[open] {
+    background: #f9fcffdf;
+    backdrop-filter: blur(20px) saturate(150%);
+  }
+  .shortcuts,
+  .hero .split span {
+    backdrop-filter: blur(10px);
+  }
+}
+.screen-lock {
+  margin: 0 auto;
+  max-width: 530px;
+  padding: clamp(12px, 4vw, 32px);
+}
+.screen-lock section {
+  padding: 18px;
+}
+.owner-tools summary,
+.incoming-dialog summary {
+  min-height: 44px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 16px;
+  font-weight: 650;
+}
+.owner-tools summary::after,
+.incoming-dialog summary::after {
+  content: '+';
+  color: var(--teal);
+  font-size: 20px;
+}
+.owner-tools details[open] summary::after,
+.incoming-dialog details[open] summary::after {
+  content: '−';
+}
+.owner-tools details > * + * {
+  margin-top: 10px;
+}
+.owner-tools details {
+  border-top: 1px solid var(--line);
+}
+.shop .paychoice button {
+  white-space: normal;
+  min-width: 0;
+  padding: 6px 3px;
+  min-height: 44px;
+}
+.shop .paychoice button[aria-pressed='true'] {
+  background: #006858;
+  color: white;
+}
+.shop .paychoice {
+  flex-wrap: wrap;
+}
+.shop .paychoice button {
+  flex: 1 1 54px;
+}
+.shop-assistant button.primary,
+.shop-assistant article button.primary {
+  color: white;
+  background: #006858;
+}
+.screen-lock .shop input {
+  width: 100%;
+  min-width: 0;
+}
+.screen-lock .shop .stockitem input {
+  width: 84px;
+}
+.screen-lock .shop .upiverify input {
+  width: 22px;
+}
+@media (max-width: 420px) {
+  .paychoice:has(button:nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hero .split span {
+    font-size: 13px;
+  }
+  .owner-tools {
+    padding: 15px;
+  }
+}
+@media (prefers-reduced-transparency: reduce),
+  (prefers-contrast: more),
+  (forced-colors: active) {
+  body::before,
+  .hero::after {
+    display: none;
+  }
+  .card,
+  .shortcuts,
+  .shop-tools,
+  .owner-notice,
+  .date,
+  .language-switch,
+  .hamburger,
+  .phone-shop,
+  aside,
+  aside .store,
+  dialog[open],
+  .counter-launch,
+  .phone-nav {
+    background: white;
+    backdrop-filter: none;
+    border: 1px solid #90a6ae;
+  }
+  .hero .split span {
+    background: #09283a;
+    backdrop-filter: none;
+  }
+}

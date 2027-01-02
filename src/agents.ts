@@ -1,3 +1,4 @@
+import { settlementMismatch } from './operations.ts'
 import { summarize } from './ledger.ts'
 import type { Book, Day } from './ledger.ts'
 import { money } from './money.ts'
@@ -68,6 +69,13 @@ export function trackingAgent(book: Book, today: string): TrackedDay[] {
             (diff < 0 ? ' short' : ' over'),
         )
     }
+    if (settlementMismatch(day)) issues.push('Settlement difference')
+    if (
+      day.handovers?.some(
+        (h) => !h.review || h.cash !== h.expected || h.cash !== h.review.cash,
+      )
+    )
+      issues.push('Check handover')
     if (s.issueCount)
       issues.push(
         s.issueCount +
