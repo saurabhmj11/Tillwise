@@ -1,4 +1,54 @@
-# Tillwise 1.4.3 · Codex Evidence Pack
+# Tillwise 1.5.0 · Codex Evidence Pack
+
+## Web release · 2 January 2027
+
+[Live demo](https://saurabhmj11.github.io/Tillwise/) · [Release](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.5.0) · [Code and tests · d61a6f2](https://github.com/saurabhmj11/Tillwise/commit/d61a6f25a67035543605e5149ab376d50ba614db) · [Practice shift](counter-pilot.md)
+
+The participant asked for a simpler shop counter with Hindi and English screens, stock files, payment checks and an assistant. The browser accepts typed commands, manual entries and two specific receipt CSV formats. It does not read phone notifications or check a bank account. The download contains one HTML file.
+
+After `npm ci --no-audit --no-fund`, `npm run check` passed all 62 unit tests, TypeScript and the single-file build. Vite ignored two module directives from the icon library. `npm run smoke` passed offline at 390 and 1440 px, midnight rollover and 32 [browser regressions](../tests/closing-review.mjs). Eight automated accessibility scans found zero issues. The live-demo script also passed against the local HTML with a local file URL and response check. The release session’s exact model and effort were not recorded.
+
+**Release HTML SHA-256** `e7fea6e3c1c11ed939df01abfc556155e5d37980702ef3699353abe6aab510d1`
+
+## Physical counter checks · Pixel 7 · 2 January 2027
+
+USB automation drove a pre-release Tillwise page in an installed Android WebView at 411 × 914 CSS pixels. Temporary storage held fictional demo and empty shop books. The Android document picker handled real files. This was an engineering test with synthetic records. No shopkeeper participated.
+
+The tested page had SHA-256 `6f570f179eca5a600f90cb3a0e7ce8374eb7ab67f81d495b89b4a9064dbe0041`. The release uses neutral wording for two optional payment prompts and their translations. The final HTML was checked in Chrome. It was not reinstalled on the Pixel.
+
+| Check | Observed on the Pixel |
+| --- | --- |
+| Split checkout and returns | A ₹90 basket required confirmation of ₹60 cash and ₹30 UPI. Returning one unit refunded ₹45 cash and restored one unit. A damaged return reduced ₹62 of credit to ₹31 without adding stock. An excessive return was blocked. A separate ₹250 amount-only sale stored ₹100 UPI and ₹150 cash. |
+| Closing and staff | A ₹1 payout gap disappeared after correcting the test deposit. The UPI count stayed independent. ₹200 in and ₹50 out changed drawer cash by ₹150 and cleared the prior settlement. The staff screen hid owner navigation. Staff cash, owner recount and expected cash were all ₹9,865. A wrong password failed. The WebView requested a 300,000 ms idle timer. An accelerated test fired it after 1.7 seconds and the book locked. |
+| Credit and stock | A ₹100 credit note left ₹200 due on ₹300. Another fixture showed ₹31 current, ₹30 overdue by 1–30 days and ₹50 overdue by more than 30 days. ₹180 supplier credit less ₹20 left ₹160. Alias lookup worked. Selling two ₹21 packs and repeating that basket left eight of twelve. Insufficient stock blocked a repeat. Incomplete coverage and a stale count suppressed ordering. A seeded three-day history with a fresh count suggested eight packs and flagged expiry. |
+| Files and reports | A six-column CSV with ₹100 received and ₹5 refunded gave ₹95 and eight unmatched groups against deliberately different entries. The references were absent from the saved day. Recount and the unexplained close were exercised. The accountant CSV separated cash, UPI and credit changes and omitted the tested names. Opening stock preview left the book unchanged until accepted. A second import was rejected. The exported stock CSV showed eight tea packs and six salt packs, with two damaged units recorded separately. |
+| Recovery and language | A wrong backup password left the empty target unchanged. Correct decryption required explicit replacement confirmation. The restored shop matched the exported book exactly on the same phone, including a ₹214 cash and ₹100 UPI report. Reopening kept that report locked. The checked English and Hindi screens fit the viewport. |
+
+Notification access stayed off by request. Synthetic messages sent directly to the WebView exercised reminder retention and clearing without posting a sale, and a ₹45 UPI plus ₹45 cash basket and matching refund. No Android notification delivery, real merchant detection, live payment, second-device transfer, microphone or new OCR test was performed. USB disconnected mid-test and was reconnected. After testing, the original demo opened with no temporary keys or lock, the five temporary files were removed, and the original USB stay-awake setting was restored.
+
+## Development and review before release
+
+- Four new [counter tests](../tests/counter-ops.test.ts) failed before implementation. A ₹250 bill went entirely to cash, credit had no due date, adding and removing cash both raised the balance, and a product shortcut was unknown. They passed after the changes. The suite also covers refunds, credit notes, sales coverage, ageing, settlement differences, completed payment rows and accountant exports.
+
+A separate 360 px offline Chrome check found no horizontal overflow on Home, split checkout or the English and Hindi settlement screens. The lock hides screens. It does not encrypt the working book. The browser suite also tests password-protected backup transfer between isolated profiles. A real second phone remains untested.
+
+### Earlier Pixel 7 checks · 1 January 2027
+
+The original file input returned to Home during automation. The participant also reported the sample was missing from the picker. After a picker change, the phone opened a two-row stock CSV. An earlier fictional payment example sold two of ten biscuit packs for ₹42. The monthly CSV showed eight left and salt unchanged at 5 kg. A second import was rejected. A ₹9,480 recount offered the previous count and the 19:10 sale as checks. The separate UPI count stayed at ₹14,900. These earlier tests do not establish live merchant payment detection.
+
+### Closing review
+
+The supplied design brief proposed a recount before showing possible causes. [Rule tests](../tests/gaps.test.ts) initially failed because the module did not exist. They now exercise signed amounts, exact digit errors, repeated amounts, a 30-minute boundary, both tender directions and history after reopening. [Browser tests](../tests/closing-review.mjs) verify masked expectations, a reason required before editing, unexplained cash and UPI gaps preserved after reload and a Hindi recount. An initial smoke run matched the same sale in both history and transactions. The test now checks the exact transaction label. Two new test cases needed a corrected UPI fixture and a card-specific button selection.
+
+The [owner pilot](closing-pilot.md) is proposed. These synthetic cases do not establish how often a hint is right or whether people find it helpful.
+
+### Hindi and English
+
+The English and Hindi interface is local. [Three offline Chrome regressions](../tests/closing-review.mjs) cover switching languages, credit and collection, receipt comparison, report download, stock units and layout widths from 320 to 1440 px. A customer named “Cash” kept that name in Hindi. The tests compare stored data before and after switching languages.
+
+The first smoke run reported contrast failures while dialogs faded in. Removing the opacity transition kept the text readable immediately. The repeat `npm run check` passed 40 unit tests, TypeScript and the build. `npm run smoke` passed both widths, midnight rollover and 21 regressions. Eight standard scans and six additional 360 px Hindi scans returned zero automated accessibility findings. These were simulated browser checks. No field trial or independent Hindi language review was performed.
+
+## Published 1.4.3
 
 **31 December 2026** · [Release 1.4.3](https://github.com/saurabhmj11/Tillwise/releases/tag/v1.4.3) · [Code and tests](https://github.com/saurabhmj11/Tillwise/commit/f16f079f1f3f524b38b5e79cb453f3fa0047491d) · [PDF, page 11](../output/pdf/Tillwise-Evidence.pdf#page=11) · [Run ledger](run-ledger.md)
 
@@ -224,4 +274,4 @@ Other assistance: Claude Code helped with planning, external review and testing,
 
 The participant supplied the challenge brief, workshop date, publication decisions and feedback that the trial went smoothly. The workshop [ShopLedger invoice PR](https://github.com/JayanGupta/ShopLedger/pull/846) is separate. No workshop code, store records or repo history were copied into Tillwise.
 
-No independent shopkeeper study, time saving or field accuracy is claimed. A future [field test](plan.md) should observe whether users recognize an ambiguous match. The current release assumes a normalized CSV, one device and a single operator.
+No independent shopkeeper study, time saving or field accuracy is claimed. A future [field test](plan.md) should observe whether users recognize an ambiguous match. The current release assumes a normalized CSV, one active book on one device and one operator at a time.
